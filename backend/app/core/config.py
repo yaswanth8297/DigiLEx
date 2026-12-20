@@ -2,10 +2,13 @@
 
 import json
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+_DEFAULT_DEV_JWT_SECRET = "change-me-local-dev-secret-key-min-32-chars"
+_DEFAULT_DEV_STORAGE_SECRET = "change-me-local-storage-signing-secret"
 
 
 class Settings(BaseSettings):
@@ -31,6 +34,25 @@ class Settings(BaseSettings):
     ]
     database_url: str = "postgresql+psycopg://digilex:digilex@localhost:5432/digilex"
 
+    # Auth / JWT
+    jwt_secret_key: str = _DEFAULT_DEV_JWT_SECRET
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
+    refresh_token_expire_days: int = 7
+    login_rate_limit_per_minute: int = 5
+
+    # Storage
+    storage_backend: Literal["local", "s3"] = "local"
+    storage_local_dir: str = "./storage"
+    storage_signing_secret: str = _DEFAULT_DEV_STORAGE_SECRET
+    signed_url_expire_seconds: int = 900
+    max_upload_mb: int = 15
+    s3_endpoint_url: str = ""
+    s3_bucket_name: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+    s3_region: str = "auto"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: object) -> list[str]:
@@ -49,6 +71,42 @@ class Settings(BaseSettings):
         raise ValueError(
             "CORS_ORIGINS must be a list, JSON array string, or comma-separated string"
         )
+
+    @property
+    def max_upload_bytes(self) -> int:
+        """Maximum allowed upload size in bytes."""
+        return self.max_upload_mb * 1024 * 1024
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        """Reject insecure default secrets and incomplete S3 config outside local dev."""
+        is_prod = self.environment.lower() not in {"local", "dev", "test"}
+        if is_prod and (
+            self.jwt_secret_key == _DEFAULT_DEV_JWT_SECRET or len(self.jwt_secret_key) < 32
+        ):
+            raise ValueError("JWT_SECRET_KEY must be a strong secret in non-local environments")
+        if is_prod and self.storage_backend == "local" and (
+            self.storage_signing_secret == _DEFAULT_DEV_STORAGE_SECRET
+        ):
+            raise ValueError(
+                "STORAGE_SIGNING_SECRET must be set when using local storage outside dev"
+            )
+        if self.storage_backend == "s3":
+            missing = [
+                name
+                for name, val in [
+                    ("S3_ENDPOINT_URL", self.s3_endpoint_url),
+                    ("S3_BUCKET_NAME", self.s3_bucket_name),
+                    ("S3_ACCESS_KEY_ID", self.s3_access_key_id),
+                    ("S3_SECRET_ACCESS_KEY", self.s3_secret_access_key),
+                ]
+                if not val
+            ]
+            if missing:
+                raise ValueError(
+                    f"Missing required S3 configuration: {', '.join(missing)}"
+                )
+        return self
 
 
 @lru_cache(maxsize=1)

@@ -1,34 +1,1362 @@
 # DigiLEx API Contract
 
-> **Status:** Phase 0 skeleton. Full OpenAPI export and endpoint documentation will be generated from FastAPI starting in Phase 1.
+> **Generated file.** Do not edit by hand.
+> Regenerate with: `cd backend && python scripts/generate_api_docs.py`
 
-Base path: `/api/v1`
+- **Version:** `0.1.0`
+- **Base path:** `/api/v1`
+- **OpenAPI:** `/openapi.json` (interactive Swagger UI at `/docs`)
 
-## Error Shape
+## Standard Error Shape
 
-All error responses follow one JSON format:
+All error responses use one JSON envelope:
 
 ```json
 {
   "error": {
-    "code": "string",
-    "message": "string"
+    "code": "STRING_CODE",
+    "message": "Human-readable error message"
   }
 }
 ```
 
-## Phase 0 Endpoints
+## Endpoints
+
+### `POST /api/v1/auth/login`
+
+**Login**
+
+Authenticate an existing user with email and password (rate limited 5/min).
+
+- **Auth:** Public
+- **Request body:** `application/json` → `LoginRequest`
+- **Responses:**
+  - `200`: Successful Response (`AuthResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/auth/refresh`
+
+**Refresh Tokens**
+
+Rotate access and refresh tokens using a valid refresh token.
+
+- **Auth:** Public
+- **Request body:** `application/json` → `RefreshRequest`
+- **Responses:**
+  - `200`: Successful Response (`TokenResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/auth/register`
+
+**Register**
+
+Register a new user account and issue initial access and refresh tokens.
+
+- **Auth:** Public
+- **Request body:** `application/json` → `RegisterRequest`
+- **Responses:**
+  - `201`: Successful Response (`AuthResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/documents`
+
+**List Documents**
+
+List documents owned by the authenticated user, newest first.
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (array of `DocumentListItem`)
+
+### `POST /api/v1/documents`
+
+**Upload Document**
+
+Validate and store a document, enqueue a processing job, and return HTTP 202.
+
+- **Auth:** Bearer JWT
+- **Request body:** `multipart/form-data` → `Body_upload_document_api_v1_documents_post`
+- **Responses:**
+  - `202`: Successful Response (`DocumentUploadResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/documents/{document_id}`
+
+**Get Document**
+
+Return metadata, latest job status, and a signed URL for an owned document.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`DocumentDetailResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/documents/{document_id}`
+
+**Delete Document**
+
+Delete an owned document, its stored file, and all related database rows.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/files/{token}`
+
+**Download Signed File**
+
+Serve a private file for a valid, unexpired local HMAC signed token.
+
+- **Auth:** Public
+- **Parameters:** `token` (path, required)
+- **Responses:**
+  - `200`: Successful Response (—)
+  - `422`: Validation Error (`HTTPValidationError`)
 
 ### `GET /api/v1/health`
 
-Liveness check used by hosting, UptimeRobot, and the mobile startup screen.
+**Health Check**
 
-**Response `200 OK`**
+Return service liveness status, version, and current UTC time.
+
+- **Auth:** Public
+- **Responses:**
+  - `200`: Successful Response (`HealthResponse`)
+
+### `GET /api/v1/me`
+
+**Get Me**
+
+Return the authenticated user's profile and preferences.
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`UserResponse`)
+
+### `PATCH /api/v1/me`
+
+**Update Me**
+
+Update the authenticated user's preferred language or text size.
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `UserUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`UserResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/me`
+
+**Delete Me**
+
+Permanently delete the authenticated user's account, files, and all data.
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `204`: Successful Response
+
+## Schemas
+
+### `AuthResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `access_token` | `string` | yes |
+| `refresh_token` | `string` | yes |
+| `token_type` | `string` | no |
+| `expires_in` | `integer` | yes |
+| `user` | `UserResponse` | yes |
+
+### `Body_upload_document_api_v1_documents_post`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `file` | `string` | yes |
+| `title` | `string` | `null` | no |
+| `doc_type` | `string` | `null` | no |
+| `case_id` | `string` | `null` | no |
+| `language` | `string` | `null` | no |
+
+### `DocumentDetailResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `title` | `string` | yes |
+| `doc_type` | `string` | `null` | no |
+| `language` | `string` | yes |
+| `case_id` | `string` | `null` | no |
+| `status` | `string` | yes |
+| `ocr_confidence` | `number` | `null` | no |
+| `created_at` | `string` | yes |
+| `latest_job` | `JobSummary` | `null` | no |
+| `download_url` | `string` | yes |
+
+### `DocumentListItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `title` | `string` | yes |
+| `doc_type` | `string` | `null` | no |
+| `language` | `string` | yes |
+| `case_id` | `string` | `null` | no |
+| `status` | `string` | yes |
+| `ocr_confidence` | `number` | `null` | no |
+| `created_at` | `string` | yes |
+| `latest_job` | `JobSummary` | `null` | no |
+
+### `DocumentUploadResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `document_id` | `string` | yes |
+| `job_id` | `string` | yes |
+| `title` | `string` | yes |
+| `status` | `string` | yes |
+
+### `HTTPValidationError`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `detail` | array of `ValidationError` | no |
+
+### `HealthResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `status` | `string` | yes |
+| `version` | `string` | yes |
+| `time` | `string` | yes |
+
+### `JobSummary`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `step` | `string` | yes |
+| `status` | `string` | yes |
+| `error` | `string` | `null` | no |
+| `updated_at` | `string` | yes |
+
+### `LoginRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+| `password` | `string` | yes |
+
+### `RefreshRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `refresh_token` | `string` | yes |
+
+### `RegisterRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+| `password` | `string` | yes |
+| `language` | `string` | no |
+| `text_size` | `string` | no |
+
+### `TokenResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `access_token` | `string` | yes |
+| `refresh_token` | `string` | yes |
+| `token_type` | `string` | no |
+| `expires_in` | `integer` | yes |
+
+### `UserResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `email` | `string` | yes |
+| `language` | `string` | yes |
+| `text_size` | `string` | yes |
+| `created_at` | `string` | yes |
+
+### `UserUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `language` | `string` | `null` | no |
+| `text_size` | `string` | `null` | no |
+
+### `ValidationError`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `loc` | array of `string` | `integer` | yes |
+| `msg` | `string` | yes |
+| `type` | `string` | yes |
+
+## Raw OpenAPI Schema
+
+<details>
+<summary>Click to expand OpenAPI JSON</summary>
 
 ```json
 {
-  "status": "ok",
-  "version": "0.1.0",
-  "time": "2026-12-20T13:30:00Z"
+  "components": {
+    "schemas": {
+      "AuthResponse": {
+        "description": "Authentication response including the user profile.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "AuthResponse",
+        "type": "object"
+      },
+      "Body_upload_document_api_v1_documents_post": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "file": {
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_document_api_v1_documents_post",
+        "type": "object"
+      },
+      "DocumentDetailResponse": {
+        "description": "Full document metadata including a short-lived signed file URL.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "download_url": {
+            "title": "Download Url",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "latest_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ocr_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Confidence"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "language",
+          "status",
+          "created_at",
+          "download_url"
+        ],
+        "title": "DocumentDetailResponse",
+        "type": "object"
+      },
+      "DocumentListItem": {
+        "description": "Document summary item returned by GET /api/v1/documents.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "latest_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ocr_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Confidence"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "language",
+          "status",
+          "created_at"
+        ],
+        "title": "DocumentListItem",
+        "type": "object"
+      },
+      "DocumentUploadResponse": {
+        "description": "HTTP 202 response returned after uploading a document.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "document_id",
+          "job_id",
+          "title",
+          "status"
+        ],
+        "title": "DocumentUploadResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Response returned by GET /api/v1/health.",
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "time"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "JobSummary": {
+        "description": "Status snapshot for a document processing job.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "step",
+          "status",
+          "updated_at"
+        ],
+        "title": "JobSummary",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "description": "Payload to authenticate with email and password.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "description": "Payload to exchange a refresh token for new tokens.",
+        "properties": {
+          "refresh_token": {
+            "minLength": 1,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "description": "Payload to register a new user account.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "text_size": {
+            "default": "normal",
+            "enum": [
+              "normal",
+              "large",
+              "xlarge"
+            ],
+            "title": "Text Size",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "RegisterRequest",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "description": "JWT access and refresh token pair.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
+      "UserResponse": {
+        "description": "Public profile representation returned to the authenticated user.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "text_size": {
+            "enum": [
+              "normal",
+              "large",
+              "xlarge"
+            ],
+            "title": "Text Size",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "language",
+          "text_size",
+          "created_at"
+        ],
+        "title": "UserResponse",
+        "type": "object"
+      },
+      "UserUpdateRequest": {
+        "description": "Editable user profile preferences.",
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "text_size": {
+            "anyOf": [
+              {
+                "enum": [
+                  "normal",
+                  "large",
+                  "xlarge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Size"
+          }
+        },
+        "title": "UserUpdateRequest",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "DigiLEx API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "description": "Authenticate an existing user with email and password (rate limited 5/min).",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "description": "Rotate access and refresh tokens using a valid refresh token.",
+        "operationId": "refresh_tokens_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Tokens",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "description": "Register a new user account and issue initial access and refresh tokens.",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/documents": {
+      "get": {
+        "description": "List documents owned by the authenticated user, newest first.",
+        "operationId": "list_documents_api_v1_documents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentListItem"
+                  },
+                  "title": "Response List Documents Api V1 Documents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Documents",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "description": "Validate and store a document, enqueue a processing job, and return HTTP 202.",
+        "operationId": "upload_document_api_v1_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_api_v1_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}": {
+      "delete": {
+        "description": "Delete an owned document, its stored file, and all related database rows.",
+        "operationId": "delete_document_api_v1_documents__document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Document",
+        "tags": [
+          "documents"
+        ]
+      },
+      "get": {
+        "description": "Return metadata, latest job status, and a signed URL for an owned document.",
+        "operationId": "get_document_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/files/{token}": {
+      "get": {
+        "description": "Serve a private file for a valid, unexpired local HMAC signed token.",
+        "operationId": "download_signed_file_api_v1_files__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Signed File",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "description": "Return service liveness status, version, and current UTC time.",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "delete": {
+        "description": "Permanently delete the authenticated user's account, files, and all data.",
+        "operationId": "delete_me_api_v1_me_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Me",
+        "tags": [
+          "auth"
+        ]
+      },
+      "get": {
+        "description": "Return the authenticated user's profile and preferences.",
+        "operationId": "get_me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Me",
+        "tags": [
+          "auth"
+        ]
+      },
+      "patch": {
+        "description": "Update the authenticated user's preferred language or text size.",
+        "operationId": "update_me_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    }
+  }
 }
 ```
+
+</details>

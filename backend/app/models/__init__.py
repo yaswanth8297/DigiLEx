@@ -1,1 +1,31 @@
-"""SQLAlchemy models package (populated in Phase 1)."""
+"""Export all SQLAlchemy ORM models so Alembic metadata includes every table."""
+
+from app.models.entities import (
+    EMBEDDING_DIMENSIONS,
+    Analysis,
+    Chat,
+    Clause,
+    ContentItem,
+    Deadline,
+    Document,
+    DocumentPage,
+    Job,
+    LawChunk,
+    Message,
+    User,
+)
+
+__all__ = [
+    "EMBEDDING_DIMENSIONS",
+    "Analysis",
+    "Chat",
+    "Clause",
+    "ContentItem",
+    "Deadline",
+    "Document",
+    "DocumentPage",
+    "Job",
+    "LawChunk",
+    "Message",
+    "User",
+]
