@@ -136,6 +136,12 @@ class Document(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    pii_map: Mapped["DocumentPiiMap | None"] = relationship(
+        back_populates="document",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
 
 class DocumentPage(Base):
@@ -312,6 +318,27 @@ class ContentItem(Base):
     kind: Mapped[str] = mapped_column(String(32), nullable=False)
     language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
     data_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class DocumentPiiMap(Base):
+    """Reversible PII placeholder map stored separately from API responses (FR15)."""
+
+    __tablename__ = "document_pii_maps"
+
+    document_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    mapping_json: Mapped[dict[str, str]] = mapped_column(JSON, nullable=False, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+        onupdate=_utcnow,
+    )
+
+    document: Mapped["Document"] = relationship(back_populates="pii_map")
 
 
 class Job(Base):

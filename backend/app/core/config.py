@@ -53,6 +53,20 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_region: str = "auto"
 
+    # LLM providers (Phase 2a)
+    llm_provider: Literal["gemini", "disabled"] = "disabled"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    llm_fallback_provider: Literal["openai_compatible", "disabled"] = "disabled"
+    llm_fallback_base_url: str = "https://api.groq.com/openai/v1"
+    llm_fallback_api_key: str = ""
+    llm_fallback_model: str = "llama-3.3-70b-versatile"
+    llm_rpm_limit: int = 10
+    llm_max_retries: int = 3
+    llm_timeout_seconds: float = 45.0
+    llm_cache_max_items: int = 256
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: object) -> list[str]:

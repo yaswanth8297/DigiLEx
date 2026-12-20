@@ -13,3 +13,6 @@ known-first-party = ["app"]
 testpaths = ["tests"]
 addopts = "-v"
 pythonpath = ["."]
+markers = [
+    "integration: opt-in tests that call real external LLM APIs",
+]

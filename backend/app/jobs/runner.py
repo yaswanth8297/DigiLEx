@@ -1,59 +1,158 @@
-"""Background document processing job runner (no-op pipeline in Phase 1)."""
+"""Background document processing pipeline (PRD section 5 steps 1 to 4)."""
 
 import logging
 from datetime import UTC, datetime
 
+from sqlalchemy import delete
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.database import get_session_factory
-from app.models import Document, Job
+from app.models import Clause, Document, DocumentPage, DocumentPiiMap, Job
+from app.services.analysis import normalize_output_language, run_and_persist_analysis
+from app.services.clauses import segment_clauses
+from app.services.language import detect_language_and_script
+from app.services.llm import LLMProvider, get_llm_provider
+from app.services.ocr import TesseractNotAvailableError, extract_document_pages
+from app.services.pii import mask_pages
+from app.services.storage import StorageService, get_storage_service
 
 logger = logging.getLogger(__name__)
+
+
+def _update_job(
+    session: Session,
+    job: Job,
+    step: str,
+    status: str = "running",
+    error: str | None = None,
+) -> None:
+    job.step = step
+    job.status = status
+    job.error = error
+    job.updated_at = datetime.now(UTC)
+    session.commit()
 
 
 def run_document_job(
     job_id: str,
     document_id: str,
     session_factory: sessionmaker[Session] | None = None,
+    storage: StorageService | None = None,
+    llm_provider: LLMProvider | None = None,
 ) -> None:
-    """Process a queued document job and persist step and status transitions.
-
-    Phase 1 intentionally runs a no-op pipeline that marks the job completed and
-    the document ready. OCR, PII masking, clause segmentation, and AI analysis
-    steps plug into this function in Phases 1b and 2.
-    """
+    """Run extraction, OCR, language detection, PII masking, and clause segmentation."""
     factory = session_factory or get_session_factory()
+    storage_service = storage or get_storage_service()
+    provider = llm_provider or get_llm_provider()
     session = factory()
+
     try:
         job = session.get(Job, job_id)
         document = session.get(Document, document_id)
         if job is None or document is None:
             return
 
-        job.step = "noop_pipeline"
-        job.status = "running"
-        job.updated_at = datetime.now(UTC)
         document.status = "processing"
+        _update_job(session, job, step="extracting_text", status="running")
+
+        file_bytes = storage_service.read_object(document.file_path)
+        extraction = extract_document_pages(
+            file_bytes=file_bytes,
+            filename=document.file_path,
+            language_hint=document.language,
+            llm_provider=provider,
+        )
+
+        _update_job(session, job, step="detecting_language", status="running")
+        full_text = "\n".join(page.text for page in extraction.pages if page.text)
+        detection = detect_language_and_script(full_text)
+        if full_text.strip():
+            document.language = detection.language
+        document.ocr_confidence = extraction.average_confidence
         session.commit()
 
-        # Phase 1 no-op pipeline: future phases add OCR, PII masking, clauses, and analysis here.
-        job.step = "completed"
-        job.status = "completed"
-        job.error = None
-        job.updated_at = datetime.now(UTC)
-        document.status = "ready"
+        _update_job(session, job, step="masking_pii", status="running")
+        masked_texts, pii_mapping = mask_pages([page.text for page in extraction.pages])
+
+        # Replace previous page/clause/PII records atomically so retries stay idempotent.
+        session.execute(delete(DocumentPage).where(DocumentPage.document_id == document.id))
+        session.execute(delete(Clause).where(Clause.document_id == document.id))
+        session.execute(delete(DocumentPiiMap).where(DocumentPiiMap.document_id == document.id))
+
+        for extracted_page, masked_text in zip(extraction.pages, masked_texts, strict=True):
+            session.add(
+                DocumentPage(
+                    document_id=document.id,
+                    page_no=extracted_page.page_no,
+                    text=extracted_page.text,
+                    masked_text=masked_text,
+                )
+            )
+        session.add(
+            DocumentPiiMap(
+                document_id=document.id,
+                mapping_json=pii_mapping,
+                updated_at=datetime.now(UTC),
+            )
+        )
         session.commit()
+
+        _update_job(session, job, step="segmenting_clauses", status="running")
+        clauses = segment_clauses(
+            [(page.page_no, page.text) for page in extraction.pages]
+        )
+        for clause in clauses:
+            session.add(
+                Clause(
+                    document_id=document.id,
+                    page_no=clause.page_no,
+                    clause_no=clause.clause_no,
+                    text=clause.text,
+                )
+            )
+        session.commit()
+
+        if provider.is_enabled:
+            _update_job(session, job, step="analyzing_document", status="running")
+            output_lang = normalize_output_language(document.language, fallback="en")
+            run_and_persist_analysis(
+                db=session,
+                document=document,
+                output_language=output_lang,
+                provider=provider,
+            )
+
+        document.status = "ready"
+        _update_job(session, job, step="completed", status="completed", error=None)
+    except TesseractNotAvailableError:
+        session.rollback()
+        logger.error("OCR unavailable: job_id=%s", job_id)
+        job = session.get(Job, job_id)
+        document = session.get(Document, document_id)
+        if document is not None:
+            document.status = "failed"
+        if job is not None:
+            _update_job(
+                session,
+                job,
+                step="failed",
+                status="failed",
+                error="OCR engine is not available on this server",
+            )
     except Exception as exc:
         session.rollback()
         logger.error("Background job failed: job_id=%s error=%s", job_id, type(exc).__name__)
         job = session.get(Job, job_id)
         document = session.get(Document, document_id)
-        if job is not None:
-            job.status = "failed"
-            job.error = "Document processing failed"
-            job.updated_at = datetime.now(UTC)
         if document is not None:
             document.status = "failed"
-        session.commit()
+        if job is not None:
+            _update_job(
+                session,
+                job,
+                step="failed",
+                status="failed",
+                error="Document processing failed",
+            )
     finally:
         session.close()

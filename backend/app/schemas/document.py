@@ -1,8 +1,11 @@
-"""Pydantic schemas for document upload, listing, detail, and deletion."""
+"""Pydantic schemas for document upload, listing, detail, update, and deletion."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
+
+DocumentLanguage = Literal["en", "te", "hi", "sa"]
 
 
 class JobSummary(BaseModel):
@@ -27,6 +30,14 @@ class DocumentUploadResponse(BaseModel):
     status: str
 
 
+class DocumentUpdateRequest(BaseModel):
+    """User corrections allowed on document metadata (FR5 language override)."""
+
+    title: str | None = None
+    language: DocumentLanguage | None = None
+    doc_type: str | None = None
+
+
 class DocumentListItem(BaseModel):
     """Document summary item returned by GET /api/v1/documents."""
 
@@ -37,6 +48,7 @@ class DocumentListItem(BaseModel):
     case_id: str | None = None
     status: str
     ocr_confidence: float | None = None
+    ocr_warning: bool = False
     created_at: datetime
     latest_job: JobSummary | None = None
 

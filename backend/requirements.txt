@@ -1,4 +1,4 @@
-# DigiLEx backend dependencies (Phase 0 + Phase 1)
+# DigiLEx backend dependencies (Phase 0 + Phase 1 + Phase 1b)
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic==2.10.4
@@ -18,6 +18,13 @@ pyjwt==2.10.1
 
 # Object storage (S3-compatible: Supabase Storage / Cloudflare R2)
 boto3==1.35.90
+
+# Document parsing and OCR (Phase 1b)
+pypdf==5.1.0
+pypdfium2==4.30.0
+python-docx==1.1.2
+pillow==11.1.0
+pytesseract==0.3.13
 
 # Testing and linting
 pytest==8.3.4

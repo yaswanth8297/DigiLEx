@@ -1,31 +1,55 @@
-"""Document upload, listing, detail, and deletion routes (FR3, FR14, FR15)."""
+"""Document upload, listing, detail, update, and deletion routes (FR3, FR4, FR5, FR14, FR15)."""
 
 import logging
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Response, UploadFile
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.deps import get_current_user, get_storage
+from app.api.deps import get_current_user, get_llm, get_storage
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.errors import AppError
 from app.jobs.runner import run_document_job
-from app.models import Document, Job, User
+from app.models import Analysis, Clause, Document, Job, User
+from app.schemas.analysis import (
+    DISCLAIMER_BY_LANG,
+    AnalysisResponse,
+    ClauseResponse,
+    DocumentSummary,
+    OutputLanguage,
+    ReadingLevel,
+    StructuredFields,
+)
 from app.schemas.document import (
     DocumentDetailResponse,
     DocumentListItem,
+    DocumentUpdateRequest,
     DocumentUploadResponse,
     JobSummary,
 )
+from app.services.analysis import (
+    get_latest_analysis,
+    get_pii_mapping,
+    normalize_output_language,
+    restore_pii_in_value,
+    run_and_persist_analysis,
+    sort_clauses_by_risk,
+)
+from app.services.llm import LLMError, LLMProvider
+from app.services.ocr import LOW_CONFIDENCE_THRESHOLD
 from app.services.storage import StorageError, StorageService
 from app.services.uploads import read_and_validate_upload
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+
+def _has_ocr_warning(ocr_confidence: float | None) -> bool:
+    return ocr_confidence is not None and ocr_confidence < LOW_CONFIDENCE_THRESHOLD
 
 
 def _latest_job_for_document(db: Session, document_id: str) -> JobSummary | None:
@@ -57,6 +81,7 @@ async def upload_document(
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     storage: Annotated[StorageService, Depends(get_storage)],
+    llm_provider: Annotated[LLMProvider, Depends(get_llm)],
     title: Annotated[str | None, Form()] = None,
     doc_type: Annotated[str | None, Form()] = None,
     case_id: Annotated[str | None, Form()] = None,
@@ -116,7 +141,14 @@ async def upload_document(
         ) from exc
 
     bound_factory = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
-    background_tasks.add_task(run_document_job, job.id, document.id, bound_factory)
+    background_tasks.add_task(
+        run_document_job,
+        job.id,
+        document.id,
+        bound_factory,
+        storage,
+        llm_provider,
+    )
 
     return DocumentUploadResponse(
         id=document.id,
@@ -149,6 +181,7 @@ def list_documents(
             case_id=doc.case_id,
             status=doc.status,
             ocr_confidence=doc.ocr_confidence,
+            ocr_warning=_has_ocr_warning(doc.ocr_confidence),
             created_at=doc.created_at,
             latest_job=_latest_job_for_document(db, doc.id),
         )
@@ -178,9 +211,183 @@ def get_document(
         case_id=document.case_id,
         status=document.status,
         ocr_confidence=document.ocr_confidence,
+        ocr_warning=_has_ocr_warning(document.ocr_confidence),
         created_at=document.created_at,
         latest_job=_latest_job_for_document(db, document.id),
         download_url=download_url,
+    )
+
+
+@router.patch("/{document_id}", response_model=DocumentListItem)
+def update_document(
+    document_id: str,
+    payload: DocumentUpdateRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> DocumentListItem:
+    """Update editable document metadata such as corrected language (FR5)."""
+    document = _get_owned_document(db, document_id, current_user.id)
+    if payload.title is not None and payload.title.strip():
+        document.title = payload.title.strip()[:255]
+    if payload.language is not None:
+        document.language = payload.language
+    if payload.doc_type is not None:
+        document.doc_type = payload.doc_type.strip()[:64] or None
+
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    return DocumentListItem(
+        id=document.id,
+        title=document.title,
+        doc_type=document.doc_type,
+        language=document.language,
+        case_id=document.case_id,
+        status=document.status,
+        ocr_confidence=document.ocr_confidence,
+        ocr_warning=_has_ocr_warning(document.ocr_confidence),
+        created_at=document.created_at,
+        latest_job=_latest_job_for_document(db, document.id),
+    )
+
+
+def _build_clause_responses(
+    db: Session,
+    document_id: str,
+    analysis: Analysis | None,
+    pii_mapping: dict[str, str],
+    sort_mode: Literal["risk", "order"] = "risk",
+) -> list[ClauseResponse]:
+    clauses = list(
+        db.scalars(
+            select(Clause)
+            .where(Clause.document_id == document_id)
+            .order_by(Clause.page_no, Clause.id)
+        ).all()
+    )
+
+    localized_risks: dict[str, dict[str, str]] = {}
+    if analysis is not None and isinstance(analysis.fields_json, dict):
+        meta = analysis.fields_json.get("_meta")
+        if isinstance(meta, dict):
+            for entry in meta.get("clause_risks", []):
+                if isinstance(entry, dict) and entry.get("clause_no"):
+                    localized_risks[str(entry["clause_no"])] = entry
+
+    items: list[ClauseResponse] = []
+    for clause in clauses:
+        localized = localized_risks.get(clause.clause_no)
+        risk_level = localized.get("risk_level") if localized else clause.risk_level
+        risk_reason = localized.get("risk_reason") if localized else clause.risk_reason
+        summary = localized.get("summary") if localized else clause.summary
+        items.append(
+            ClauseResponse(
+                id=clause.id,
+                page_no=clause.page_no,
+                clause_no=clause.clause_no,
+                text=clause.text,
+                risk_level=risk_level,
+                risk_reason=restore_pii_in_value(risk_reason, pii_mapping),
+                summary=restore_pii_in_value(summary, pii_mapping),
+            )
+        )
+
+    if sort_mode == "risk":
+        return sort_clauses_by_risk(items)
+    return items
+
+
+@router.get("/{document_id}/analysis", response_model=AnalysisResponse)
+def get_document_analysis(
+    document_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    llm_provider: Annotated[LLMProvider, Depends(get_llm)],
+    lang: Annotated[OutputLanguage | None, Query()] = None,
+    reading_level: Annotated[ReadingLevel, Query()] = "simple",
+) -> AnalysisResponse:
+    """Return summary, structured fields, and red-first clause risks in English or Telugu."""
+    document = _get_owned_document(db, document_id, current_user.id)
+    target_lang = normalize_output_language(lang, fallback=current_user.language)
+    analysis = get_latest_analysis(db, document.id, target_lang)
+
+    if analysis is None:
+        if not llm_provider.is_enabled:
+            raise AppError(
+                status_code=503,
+                code="LLM_UNAVAILABLE",
+                message="AI analysis is not available because no LLM provider is configured",
+            )
+        try:
+            analysis = run_and_persist_analysis(
+                db=db,
+                document=document,
+                output_language=target_lang,
+                provider=llm_provider,
+                reading_level=reading_level,
+            )
+        except LLMError as exc:
+            logger.error("On-demand analysis failed: %s", type(exc).__name__)
+            raise AppError(
+                status_code=502,
+                code="LLM_ERROR",
+                message="Could not generate analysis right now. Please retry shortly.",
+            ) from exc
+
+    pii_mapping = get_pii_mapping(db, document.id)
+    raw_fields = dict(analysis.fields_json or {})
+    meta = raw_fields.pop("_meta", {}) if isinstance(raw_fields.get("_meta"), dict) else {}
+
+    summary_data = restore_pii_in_value(dict(analysis.summary_json or {}), pii_mapping)
+    fields_data = restore_pii_in_value(raw_fields, pii_mapping)
+    disclaimer = DISCLAIMER_BY_LANG[target_lang]
+    summary_data["disclaimer"] = disclaimer
+
+    clause_items = _build_clause_responses(
+        db=db,
+        document_id=document.id,
+        analysis=analysis,
+        pii_mapping=pii_mapping,
+        sort_mode="risk",
+    )
+
+    return AnalysisResponse(
+        document_id=document.id,
+        language=target_lang,
+        model=analysis.model,
+        created_at=analysis.created_at,
+        summary_status=meta.get("summary_status", "ok"),
+        fields_status=meta.get("fields_status", "ok"),
+        risks_status=meta.get("risks_status", "ok"),
+        summary=DocumentSummary.model_validate(summary_data),
+        fields=StructuredFields.model_validate(fields_data),
+        clauses=clause_items,
+        red_clause_count=sum(1 for c in clause_items if c.risk_level == "red"),
+        yellow_clause_count=sum(1 for c in clause_items if c.risk_level == "yellow"),
+        green_clause_count=sum(1 for c in clause_items if c.risk_level == "green"),
+        disclaimer=disclaimer,
+    )
+
+
+@router.get("/{document_id}/clauses", response_model=list[ClauseResponse])
+def get_document_clauses(
+    document_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    lang: Annotated[OutputLanguage | None, Query()] = None,
+    sort: Annotated[Literal["risk", "order"], Query()] = "risk",
+) -> list[ClauseResponse]:
+    """Return segmented clauses with risk levels and reasons (red first by default)."""
+    document = _get_owned_document(db, document_id, current_user.id)
+    target_lang = normalize_output_language(lang, fallback=current_user.language)
+    analysis = get_latest_analysis(db, document.id, target_lang)
+    pii_mapping = get_pii_mapping(db, document.id)
+    return _build_clause_responses(
+        db=db,
+        document_id=document.id,
+        analysis=analysis,
+        pii_mapping=pii_mapping,
+        sort_mode=sort,
     )
 
 

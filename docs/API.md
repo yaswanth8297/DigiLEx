@@ -92,6 +92,19 @@ Return metadata, latest job status, and a signed URL for an owned document.
   - `200`: Successful Response (`DocumentDetailResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `PATCH /api/v1/documents/{document_id}`
+
+**Update Document**
+
+Update editable document metadata such as corrected language (FR5).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required)
+- **Request body:** `application/json` → `DocumentUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`DocumentListItem`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `DELETE /api/v1/documents/{document_id}`
 
 **Delete Document**
@@ -102,6 +115,30 @@ Delete an owned document, its stored file, and all related database rows.
 - **Parameters:** `document_id` (path, required)
 - **Responses:**
   - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/documents/{document_id}/analysis`
+
+**Get Document Analysis**
+
+Return summary, structured fields, and red-first clause risks in English or Telugu.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required), `lang` (query), `reading_level` (query)
+- **Responses:**
+  - `200`: Successful Response (`AnalysisResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/documents/{document_id}/clauses`
+
+**Get Document Clauses**
+
+Return segmented clauses with risk levels and reasons (red first by default).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required), `lang` (query), `sort` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `ClauseResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
 ### `GET /api/v1/files/{token}`
@@ -160,6 +197,25 @@ Permanently delete the authenticated user's account, files, and all data.
 
 ## Schemas
 
+### `AnalysisResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_id` | `string` | yes |
+| `language` | `string` | yes |
+| `model` | `string` | yes |
+| `created_at` | `string` | yes |
+| `summary_status` | `string` | no |
+| `fields_status` | `string` | no |
+| `risks_status` | `string` | no |
+| `summary` | `DocumentSummary` | yes |
+| `fields` | `StructuredFields` | yes |
+| `clauses` | array of `ClauseResponse` | no |
+| `red_clause_count` | `integer` | no |
+| `yellow_clause_count` | `integer` | no |
+| `green_clause_count` | `integer` | no |
+| `disclaimer` | `string` | yes |
+
 ### `AuthResponse`
 
 | Field | Type | Required |
@@ -180,6 +236,18 @@ Permanently delete the authenticated user's account, files, and all data.
 | `case_id` | `string` | `null` | no |
 | `language` | `string` | `null` | no |
 
+### `ClauseResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `page_no` | `integer` | yes |
+| `clause_no` | `string` | yes |
+| `text` | `string` | yes |
+| `risk_level` | `string` | `null` | no |
+| `risk_reason` | `string` | `null` | no |
+| `summary` | `string` | `null` | no |
+
 ### `DocumentDetailResponse`
 
 | Field | Type | Required |
@@ -191,6 +259,7 @@ Permanently delete the authenticated user's account, files, and all data.
 | `case_id` | `string` | `null` | no |
 | `status` | `string` | yes |
 | `ocr_confidence` | `number` | `null` | no |
+| `ocr_warning` | `boolean` | no |
 | `created_at` | `string` | yes |
 | `latest_job` | `JobSummary` | `null` | no |
 | `download_url` | `string` | yes |
@@ -206,8 +275,32 @@ Permanently delete the authenticated user's account, files, and all data.
 | `case_id` | `string` | `null` | no |
 | `status` | `string` | yes |
 | `ocr_confidence` | `number` | `null` | no |
+| `ocr_warning` | `boolean` | no |
 | `created_at` | `string` | yes |
 | `latest_job` | `JobSummary` | `null` | no |
+
+### `DocumentSummary`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `overview` | `string` | no |
+| `purpose` | `string` | no |
+| `parties` | array of `string` | no |
+| `rights` | array of `string` | no |
+| `obligations` | array of `string` | no |
+| `amounts` | array of `string` | no |
+| `penalties` | array of `string` | no |
+| `dates` | array of `string` | no |
+| `confidence_note` | `string` | no |
+| `disclaimer` | `string` | no |
+
+### `DocumentUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | `string` | `null` | no |
+| `language` | `string` | `null` | no |
+| `doc_type` | `string` | `null` | no |
 
 ### `DocumentUploadResponse`
 
@@ -265,6 +358,16 @@ Permanently delete the authenticated user's account, files, and all data.
 | `language` | `string` | no |
 | `text_size` | `string` | no |
 
+### `StructuredFields`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_type` | `string` | no |
+| `parties` | array of `string` | no |
+| `dates` | array of `string` | no |
+| `amounts` | array of `string` | no |
+| `jurisdiction` | `string` | `null` | no |
+
 ### `TokenResponse`
 
 | Field | Type | Required |
@@ -308,6 +411,102 @@ Permanently delete the authenticated user's account, files, and all data.
 {
   "components": {
     "schemas": {
+      "AnalysisResponse": {
+        "description": "API response for GET /api/v1/documents/{id}/analysis?lang=.",
+        "properties": {
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseResponse"
+            },
+            "title": "Clauses",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/StructuredFields"
+          },
+          "fields_status": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "partial"
+            ],
+            "title": "Fields Status",
+            "type": "string"
+          },
+          "green_clause_count": {
+            "default": 0,
+            "title": "Green Clause Count",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "red_clause_count": {
+            "default": 0,
+            "title": "Red Clause Count",
+            "type": "integer"
+          },
+          "risks_status": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "partial"
+            ],
+            "title": "Risks Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DocumentSummary"
+          },
+          "summary_status": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "partial"
+            ],
+            "title": "Summary Status",
+            "type": "string"
+          },
+          "yellow_clause_count": {
+            "default": 0,
+            "title": "Yellow Clause Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id",
+          "language",
+          "model",
+          "created_at",
+          "summary",
+          "fields",
+          "disclaimer"
+        ],
+        "title": "AnalysisResponse",
+        "type": "object"
+      },
       "AuthResponse": {
         "description": "Authentication response including the user profile.",
         "properties": {
@@ -400,6 +599,73 @@ Permanently delete the authenticated user's account, files, and all data.
         "title": "Body_upload_document_api_v1_documents_post",
         "type": "object"
       },
+      "ClauseResponse": {
+        "description": "API response item for GET /api/v1/documents/{id}/clauses.",
+        "properties": {
+          "clause_no": {
+            "title": "Clause No",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "page_no": {
+            "title": "Page No",
+            "type": "integer"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "green",
+                  "yellow",
+                  "red"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          },
+          "risk_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Reason"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "page_no",
+          "clause_no",
+          "text"
+        ],
+        "title": "ClauseResponse",
+        "type": "object"
+      },
       "DocumentDetailResponse": {
         "description": "Full document metadata including a short-lived signed file URL.",
         "properties": {
@@ -462,6 +728,11 @@ Permanently delete the authenticated user's account, files, and all data.
               }
             ],
             "title": "Ocr Confidence"
+          },
+          "ocr_warning": {
+            "default": false,
+            "title": "Ocr Warning",
+            "type": "boolean"
           },
           "status": {
             "title": "Status",
@@ -542,6 +813,11 @@ Permanently delete the authenticated user's account, files, and all data.
             ],
             "title": "Ocr Confidence"
           },
+          "ocr_warning": {
+            "default": false,
+            "title": "Ocr Warning",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -559,6 +835,121 @@ Permanently delete the authenticated user's account, files, and all data.
           "created_at"
         ],
         "title": "DocumentListItem",
+        "type": "object"
+      },
+      "DocumentSummary": {
+        "description": "Plain-language summary schema validated against LLM output (FR6).",
+        "properties": {
+          "amounts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "confidence_note": {
+            "default": "",
+            "title": "Confidence Note",
+            "type": "string"
+          },
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "disclaimer": {
+            "default": "This is information, not legal advice.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "obligations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Obligations",
+            "type": "array"
+          },
+          "overview": {
+            "default": "",
+            "title": "Overview",
+            "type": "string"
+          },
+          "parties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parties",
+            "type": "array"
+          },
+          "penalties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Penalties",
+            "type": "array"
+          },
+          "purpose": {
+            "default": "",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "rights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rights",
+            "type": "array"
+          }
+        },
+        "title": "DocumentSummary",
+        "type": "object"
+      },
+      "DocumentUpdateRequest": {
+        "description": "User corrections allowed on document metadata (FR5 language override).",
+        "properties": {
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te",
+                  "hi",
+                  "sa"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "DocumentUpdateRequest",
         "type": "object"
       },
       "DocumentUploadResponse": {
@@ -751,6 +1142,50 @@ Permanently delete the authenticated user's account, files, and all data.
           "password"
         ],
         "title": "RegisterRequest",
+        "type": "object"
+      },
+      "StructuredFields": {
+        "description": "Structured legal document metadata validated against LLM output (FR7).",
+        "properties": {
+          "amounts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "document_type": {
+            "default": "other",
+            "title": "Document Type",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction"
+          },
+          "parties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parties",
+            "type": "array"
+          }
+        },
+        "title": "StructuredFields",
         "type": "object"
       },
       "TokenResponse": {
@@ -1197,6 +1632,230 @@ Permanently delete the authenticated user's account, files, and all data.
           }
         ],
         "summary": "Get Document",
+        "tags": [
+          "documents"
+        ]
+      },
+      "patch": {
+        "description": "Update editable document metadata such as corrected language (FR5).",
+        "operationId": "update_document_api_v1_documents__document_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentListItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}/analysis": {
+      "get": {
+        "description": "Return summary, structured fields, and red-first clause risks in English or Telugu.",
+        "operationId": "get_document_analysis_api_v1_documents__document_id__analysis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "te"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reading_level",
+            "required": false,
+            "schema": {
+              "default": "simple",
+              "enum": [
+                "simple",
+                "detailed"
+              ],
+              "title": "Reading Level",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Document Analysis",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}/clauses": {
+      "get": {
+        "description": "Return segmented clauses with risk levels and reasons (red first by default).",
+        "operationId": "get_document_clauses_api_v1_documents__document_id__clauses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "te"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "risk",
+              "enum": [
+                "risk",
+                "order"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClauseResponse"
+                  },
+                  "title": "Response Get Document Clauses Api V1 Documents  Document Id  Clauses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Document Clauses",
         "tags": [
           "documents"
         ]

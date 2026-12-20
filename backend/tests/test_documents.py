@@ -3,8 +3,10 @@
 import io
 import zipfile
 
+import pytest
 from fastapi.testclient import TestClient
 
+from app.services.ocr import DocumentExtractionResult, ExtractedPage
 from app.services.storage import LocalStorageService
 
 PDF_BYTES = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
@@ -30,8 +32,29 @@ def _auth_headers(client: TestClient, email: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_upload_supported_types_and_job_completes(client: TestClient) -> None:
-    """PDF, DOCX, JPG, and PNG uploads return 202 and finish the no-op job pipeline."""
+def test_upload_supported_types_and_job_completes(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PDF, DOCX, JPG, and PNG uploads return 202 and finish the processing job pipeline."""
+    monkeypatch.setattr(
+        "app.jobs.runner.extract_document_pages",
+        lambda file_bytes, filename, language_hint=None, llm_provider=None: (
+            DocumentExtractionResult(
+                pages=[
+                    ExtractedPage(
+                        page_no=1,
+                        text="1. Sample legal clause for testing.",
+                        ocr_confidence=95.0,
+                        method="direct_pdf",
+                        used_ocr=False,
+                    )
+                ],
+                average_confidence=95.0,
+                low_confidence_warning=False,
+            )
+        ),
+    )
     headers = _auth_headers(client, "uploader@example.com")
     samples = [
         ("rent.pdf", PDF_BYTES, "application/pdf"),

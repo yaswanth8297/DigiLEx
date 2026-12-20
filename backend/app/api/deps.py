@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.core.errors import AppError
 from app.core.security import TokenError, decode_token
 from app.models import User
+from app.services.llm import LLMProvider, get_llm_provider
 from app.services.storage import StorageService, get_storage_service
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -21,6 +22,13 @@ def get_storage(
 ) -> StorageService:
     """Return the configured private storage service."""
     return get_storage_service(settings)
+
+
+def get_llm(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> LLMProvider:
+    """Return the configured LLMProvider (primary + fallback or disabled)."""
+    return get_llm_provider(settings)
 
 
 def get_current_user(
