@@ -1,0 +1,32 @@
+{
+  "appName": "DigiLEx",
+  "tagline": "Plain-language legal document explainer",
+  "languageLabel": "Language",
+  "health": {
+    "title": "Server Status",
+    "apiBaseUrl": "API server",
+    "missingUrl": "VITE_API_BASE_URL is not configured.",
+    "insecureUrl": "Production builds must use an HTTPS API URL.",
+    "retry": "Retry check",
+    "disclaimer": "DigiLEx provides legal information, not legal advice.",
+    "statusLabels": {
+      "loading": "Checking server",
+      "waking": "Waking up the server",
+      "healthy": "Server online",
+      "offline": "No internet connection",
+      "error": "Could not reach server"
+    },
+    "statusMessages": {
+      "loading": "Contacting the backend health endpoint...",
+      "waking": "The free-tier server may take up to 60 seconds to wake up. Please wait.",
+      "healthy": "Connected to the DigiLEx backend.",
+      "offline": "Your device appears to be offline. Check your connection and retry.",
+      "error": "The backend did not respond as expected."
+    },
+    "fields": {
+      "status": "Status",
+      "version": "Version",
+      "serverTime": "Server time"
+    }
+  }
+}

@@ -9,7 +9,7 @@
 
 ## Structure
 - backend/  = Python 3.11, FastAPI, SQLAlchemy 2, Alembic, pytest. Deployed as a Docker image.
-- mobile/   = React 18, Vite, TypeScript, Tailwind, Capacitor (Android APK).
+- mobile/   = React 18, Vite, JavaScript (ES2022), Tailwind, Capacitor (Android APK).
 - backend and mobile are independent. Never import code across them.
   Their only contract is docs/API.md and the FastAPI OpenAPI schema.
 - Shared docs live in docs/. CI lives in .github/workflows/.
@@ -30,7 +30,7 @@
 - Never log document text, tokens or secrets.
 
 ## Mobile rules
-- TypeScript strict mode; ESLint must pass.
+- JavaScript with ESLint passing, JSDoc on API functions, no unused variables.
 - All user-visible text uses react-i18next keys with English and Telugu values.
 - API base URL comes from environment config. Use HTTPS only. Never store secrets in the app.
 - Touch targets at least 48 dp; support text scaling; never use colour alone for risk levels.
