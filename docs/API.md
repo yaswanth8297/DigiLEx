@@ -58,6 +58,91 @@ Register a new user account and issue initial access and refresh tokens.
   - `201`: Successful Response (`AuthResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `GET /api/v1/content/aid`
+
+**Get Legal Aid Contacts**
+
+Return searchable free legal aid bodies and helplines including DLSA and 15100 (FR21).
+
+- **Auth:** Public
+- **Parameters:** `lang` (query), `q` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/content/checklists`
+
+**Get Checklists**
+
+Return next-steps checklists by document type with urgent lawyer warnings (FR18).
+
+- **Auth:** Public
+- **Parameters:** `lang` (query), `doc_type` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/content/glossary`
+
+**Get Glossary**
+
+Return searchable legal glossary terms with definitions and examples (FR17).
+
+- **Auth:** Public
+- **Parameters:** `lang` (query), `q` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/content/rights`
+
+**Get Rights Cards**
+
+Return searchable Know Your Rights cards (FR23).
+
+- **Auth:** Public
+- **Parameters:** `lang` (query), `q` (query), `topic` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/deadlines`
+
+**List Deadlines**
+
+List deadlines owned by the authenticated user, upcoming dates first.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `DeadlineResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/deadlines/{deadline_id}`
+
+**Update Deadline**
+
+Confirm or edit a deadline, or supply base_date to resolve a relative deadline.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `deadline_id` (path, required)
+- **Request body:** `application/json` → `DeadlineUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`DeadlineResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/deadlines/{deadline_id}/ics`
+
+**Export Deadline Ics**
+
+Export a confirmed or dated deadline as an RFC 5545 .ics calendar file.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `deadline_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (—)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `GET /api/v1/documents`
 
 **List Documents**
@@ -164,6 +249,30 @@ Return segmented clauses with risk levels and reasons (red first by default).
 - **Parameters:** `document_id` (path, required), `lang` (query), `sort` (query)
 - **Responses:**
   - `200`: Successful Response (array of `ClauseResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/drafts`
+
+**Create Draft**
+
+Generate an editable draft from a template and user answers with disclaimer.
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `DraftRequest`
+- **Responses:**
+  - `200`: Successful Response (`DraftResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/drafts/templates`
+
+**Get Draft Templates**
+
+Return available draft templates and guided questions in English or Telugu.
+
+- **Auth:** Public
+- **Parameters:** `lang` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `DraftTemplateInfo`)
   - `422`: Validation Error (`HTTPValidationError`)
 
 ### `GET /api/v1/files/{token}`
@@ -343,6 +452,30 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | `risk_reason` | `string` | `null` | no |
 | `summary` | `string` | `null` | no |
 
+### `DeadlineResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `document_id` | `string` | yes |
+| `document_title` | `string` | `null` | no |
+| `title` | `string` | yes |
+| `due_date` | `string` | `null` | no |
+| `base_text` | `string` | yes |
+| `confirmed` | `boolean` | yes |
+| `reminder_sent` | `boolean` | yes |
+| `needs_base_date` | `boolean` | no |
+| `relative_days` | `integer` | `null` | no |
+
+### `DeadlineUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | `string` | `null` | no |
+| `due_date` | `string` | `null` | no |
+| `base_date` | `string` | `null` | no |
+| `confirmed` | `boolean` | `null` | no |
+
 ### `DocumentDetailResponse`
 
 | Field | Type | Required |
@@ -406,6 +539,43 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | `job_id` | `string` | yes |
 | `title` | `string` | yes |
 | `status` | `string` | yes |
+
+### `DraftQuestion`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `key` | `string` | yes |
+| `label` | `string` | yes |
+| `required` | `boolean` | no |
+
+### `DraftRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `template` | `string` | yes |
+| `answers` | `object` | no |
+| `lang` | `string` | `null` | no |
+
+### `DraftResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `template` | `string` | yes |
+| `language` | `string` | yes |
+| `title` | `string` | yes |
+| `draft_text` | `string` | yes |
+| `disclaimer` | `string` | yes |
+| `needs_lawyer_review` | `boolean` | no |
+| `model` | `string` | yes |
+
+### `DraftTemplateInfo`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `title` | `string` | yes |
+| `description` | `string` | yes |
+| `questions` | array of `DraftQuestion` | yes |
 
 ### `FeedbackRequest`
 
@@ -1065,6 +1235,139 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "title": "ClauseResponse",
         "type": "object"
       },
+      "DeadlineResponse": {
+        "description": "Deadline item returned by GET/PATCH /api/v1/deadlines.",
+        "properties": {
+          "base_text": {
+            "title": "Base Text",
+            "type": "string"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Title"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "needs_base_date": {
+            "default": false,
+            "title": "Needs Base Date",
+            "type": "boolean"
+          },
+          "relative_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Days"
+          },
+          "reminder_sent": {
+            "title": "Reminder Sent",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "document_id",
+          "title",
+          "base_text",
+          "confirmed",
+          "reminder_sent"
+        ],
+        "title": "DeadlineResponse",
+        "type": "object"
+      },
+      "DeadlineUpdateRequest": {
+        "description": "Editable fields to confirm, update, or resolve a relative deadline.",
+        "properties": {
+          "base_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Date"
+          },
+          "confirmed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "DeadlineUpdateRequest",
+        "type": "object"
+      },
       "DocumentDetailResponse": {
         "description": "Full document metadata including a short-lived signed file URL.",
         "properties": {
@@ -1383,6 +1686,161 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
           "status"
         ],
         "title": "DocumentUploadResponse",
+        "type": "object"
+      },
+      "DraftQuestion": {
+        "description": "Guided prompt question shown for a draft template.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "DraftQuestion",
+        "type": "object"
+      },
+      "DraftRequest": {
+        "description": "Input payload for POST /api/v1/drafts.",
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "template": {
+            "enum": [
+              "reply_to_notice",
+              "rti_application",
+              "complaint_letter"
+            ],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "title": "DraftRequest",
+        "type": "object"
+      },
+      "DraftResponse": {
+        "description": "Editable generated draft with mandatory disclaimer.",
+        "properties": {
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "draft_text": {
+            "title": "Draft Text",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "needs_lawyer_review": {
+            "default": true,
+            "title": "Needs Lawyer Review",
+            "type": "boolean"
+          },
+          "template": {
+            "enum": [
+              "reply_to_notice",
+              "rti_application",
+              "complaint_letter"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "language",
+          "title",
+          "draft_text",
+          "disclaimer",
+          "model"
+        ],
+        "title": "DraftResponse",
+        "type": "object"
+      },
+      "DraftTemplateInfo": {
+        "description": "Metadata and guided questions for one draft template.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "reply_to_notice",
+              "rti_application",
+              "complaint_letter"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/DraftQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "questions"
+        ],
+        "title": "DraftTemplateInfo",
         "type": "object"
       },
       "FeedbackRequest": {
@@ -1923,6 +2381,457 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         ]
       }
     },
+    "/api/v1/content/aid": {
+      "get": {
+        "description": "Return searchable free legal aid bodies and helplines including DLSA and 15100 (FR21).",
+        "operationId": "get_legal_aid_contacts_api_v1_content_aid_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response Get Legal Aid Contacts Api V1 Content Aid Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Legal Aid Contacts",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/checklists": {
+      "get": {
+        "description": "Return next-steps checklists by document type with urgent lawyer warnings (FR18).",
+        "operationId": "get_checklists_api_v1_content_checklists_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "doc_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Doc Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response Get Checklists Api V1 Content Checklists Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Checklists",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/glossary": {
+      "get": {
+        "description": "Return searchable legal glossary terms with definitions and examples (FR17).",
+        "operationId": "get_glossary_api_v1_content_glossary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response Get Glossary Api V1 Content Glossary Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Glossary",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/rights": {
+      "get": {
+        "description": "Return searchable Know Your Rights cards (FR23).",
+        "operationId": "get_rights_cards_api_v1_content_rights_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response Get Rights Cards Api V1 Content Rights Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Rights Cards",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/deadlines": {
+      "get": {
+        "description": "List deadlines owned by the authenticated user, upcoming dates first.",
+        "operationId": "list_deadlines_api_v1_deadlines_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "document_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeadlineResponse"
+                  },
+                  "title": "Response List Deadlines Api V1 Deadlines Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Deadlines",
+        "tags": [
+          "deadlines"
+        ]
+      }
+    },
+    "/api/v1/deadlines/{deadline_id}": {
+      "patch": {
+        "description": "Confirm or edit a deadline, or supply base_date to resolve a relative deadline.",
+        "operationId": "update_deadline_api_v1_deadlines__deadline_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deadline_id",
+            "required": true,
+            "schema": {
+              "title": "Deadline Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadlineUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Deadline",
+        "tags": [
+          "deadlines"
+        ]
+      }
+    },
+    "/api/v1/deadlines/{deadline_id}/ics": {
+      "get": {
+        "description": "Export a confirmed or dated deadline as an RFC 5545 .ics calendar file.",
+        "operationId": "export_deadline_ics_api_v1_deadlines__deadline_id__ics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deadline_id",
+            "required": true,
+            "schema": {
+              "title": "Deadline Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Deadline Ics",
+        "tags": [
+          "deadlines"
+        ]
+      }
+    },
     "/api/v1/documents": {
       "get": {
         "description": "List documents owned by the authenticated user, newest first.",
@@ -2411,6 +3320,105 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "summary": "Get Document Clauses",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/v1/drafts": {
+      "post": {
+        "description": "Generate an editable draft from a template and user answers with disclaimer.",
+        "operationId": "create_draft_api_v1_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Draft",
+        "tags": [
+          "drafts"
+        ]
+      }
+    },
+    "/api/v1/drafts/templates": {
+      "get": {
+        "description": "Return available draft templates and guided questions in English or Telugu.",
+        "operationId": "get_draft_templates_api_v1_drafts_templates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DraftTemplateInfo"
+                  },
+                  "title": "Response Get Draft Templates Api V1 Drafts Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Draft Templates",
+        "tags": [
+          "drafts"
         ]
       }
     },

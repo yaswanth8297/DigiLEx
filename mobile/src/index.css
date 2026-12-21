@@ -7,9 +7,23 @@
     font-size: 16px;
   }
 
+  html[data-text-size="normal"] {
+    font-size: 16px;
+  }
+
+  html[data-text-size="large"] {
+    font-size: 20px;
+  }
+
+  html[data-text-size="xlarge"] {
+    font-size: 24px;
+  }
+
   body {
     margin: 0;
     min-height: 100vh;
+    background-color: #f8fafc;
+    color: #0f172a;
     font-family:
       system-ui,
       -apple-system,
@@ -18,4 +32,38 @@
       "Noto Sans Telugu",
       sans-serif;
   }
+
+  /* High contrast accessibility theme (NFR7 >= 4.5:1) */
+  html[data-contrast="high"] body {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  html[data-contrast="high"] .surface-card {
+    background-color: #ffffff !important;
+    border-color: #000000 !important;
+    border-width: 2px !important;
+    color: #000000 !important;
+  }
+
+  html[data-contrast="high"] .text-muted {
+    color: #1e293b !important;
+  }
+
+  html[data-contrast="high"] .btn-primary {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    border: 2px solid #000000 !important;
+  }
+
+  html[data-contrast="high"] input,
+  html[data-contrast="high"] select {
+    border-color: #000000 !important;
+    border-width: 2px !important;
+    color: #000000 !important;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

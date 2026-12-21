@@ -1,31 +1,40 @@
 import { useTranslation } from "react-i18next";
+import { useAppStore } from "../store/useAppStore.js";
 
 const LANGUAGES = [
   { code: "en", label: "English" },
   { code: "te", label: "తెలుగు" },
 ];
 
-export default function LanguageToggle() {
-  const { i18n, t } = useTranslation();
-  const activeLanguage = i18n.resolvedLanguage ?? i18n.language ?? "en";
+export default function LanguageToggle({ onChange }) {
+  const { t } = useTranslation();
+  const activeLanguage = useAppStore((state) => state.language);
+  const setLanguage = useAppStore((state) => state.setLanguage);
+
+  const handleSelect = async (code) => {
+    await setLanguage(code);
+    if (typeof onChange === "function") {
+      await onChange(code);
+    }
+  };
 
   return (
     <div
-      className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+      className="surface-card inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
       role="group"
       aria-label={t("languageLabel")}
     >
       {LANGUAGES.map((lang) => {
-        const isActive = activeLanguage.startsWith(lang.code);
+        const isActive = activeLanguage === lang.code;
         return (
           <button
             key={lang.code}
             type="button"
-            onClick={() => i18n.changeLanguage(lang.code)}
+            onClick={() => handleSelect(lang.code)}
             aria-pressed={isActive}
             className={`min-h-[48px] min-w-[72px] rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
               isActive
-                ? "bg-brand-700 text-white"
+                ? "btn-primary bg-brand-700 text-white"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >

@@ -1,0 +1,141 @@
+{
+  "needs_human_review": true,
+  "items": [
+    {
+      "id": "aid_nalsa_15100",
+      "category": "legal_aid",
+      "phone": "15100",
+      "website": "https://nalsa.gov.in",
+      "needs_human_review": true,
+      "en": {
+        "name": "NALSA National Legal Aid Helpline",
+        "description": "Free legal aid, advice, and referral to State/District Legal Services Authorities across India.",
+        "region": "All India"
+      },
+      "te": {
+        "name": "NALSA జాతీయ ఉచిత న్యాయ సహాయ హెల్ప్‌లైన్",
+        "description": "దేశవ్యాప్తంగా ఉచిత న్యాయ సహాయం, సలహా మరియు రాష్ట్ర/జిల్లా న్యాయ సేవా సంస్థలకు అనుసంధానం.",
+        "region": "భారతదేశం అంతటా"
+      }
+    },
+    {
+      "id": "aid_dlsa_telangana",
+      "category": "legal_aid",
+      "phone": "15100",
+      "website": "https://tslsa.telangana.gov.in",
+      "needs_human_review": true,
+      "en": {
+        "name": "Telangana SLSA / DLSA (District Legal Services Authority)",
+        "description": "District-level free legal representation and Lok Adalat support in Telangana. Visit your District Court complex or call 15100.",
+        "region": "Telangana"
+      },
+      "te": {
+        "name": "తెలంగాణ SLSA / DLSA (జిల్లా న్యాయ సేవా సంస్థ)",
+        "description": "తెలంగాణలో ఉచిత న్యాయ సహాయం మరియు లోక్ అదాలత్ సేవలు. మీ జిల్లా కోర్టు ప్రాంగణాన్ని సందర్శించండి లేదా 15100 కి కాల్ చేయండి.",
+        "region": "తెలంగాణ"
+      }
+    },
+    {
+      "id": "aid_dlsa_ap",
+      "category": "legal_aid",
+      "phone": "15100",
+      "website": "https://apslsa.ap.nic.in",
+      "needs_human_review": true,
+      "en": {
+        "name": "Andhra Pradesh SLSA / DLSA (District Legal Services Authority)",
+        "description": "District-level free legal aid and mediation support in Andhra Pradesh. Visit your District Court complex or call 15100.",
+        "region": "Andhra Pradesh"
+      },
+      "te": {
+        "name": "ఆంధ్రప్రదేశ్ SLSA / DLSA (జిల్లా న్యాయ సేవా సంస్థ)",
+        "description": "ఆంధ్రప్రదేశ్‌లో ఉచిత న్యాయ సహాయం మరియు మధ్యవర్తిత్వ సేవలు. మీ జిల్లా కోర్టు ప్రాంగణాన్ని సందర్శించండి లేదా 15100 కి కాల్ చేయండి.",
+        "region": "ఆంధ్రప్రదేశ్"
+      }
+    },
+    {
+      "id": "aid_emergency_112",
+      "category": "emergency",
+      "phone": "112",
+      "website": "https://112.gov.in",
+      "needs_human_review": true,
+      "en": {
+        "name": "National Emergency Helpline",
+        "description": "24x7 emergency response for police, fire, and ambulance assistance.",
+        "region": "All India"
+      },
+      "te": {
+        "name": "జాతీయ అత్యవసర హెల్ప్‌లైన్",
+        "description": "పోలీసు, అగ్నిమాపక మరియు అంబులెన్స్ సహాయం కోసం 24x7 అత్యవసర నంబర్.",
+        "region": "భారతదేశం అంతటా"
+      }
+    },
+    {
+      "id": "aid_women_181",
+      "category": "women_safety",
+      "phone": "181",
+      "website": "",
+      "needs_human_review": true,
+      "en": {
+        "name": "Women Helpline",
+        "description": "24x7 support, safety guidance, and referral to One Stop Centres for women in distress.",
+        "region": "All India"
+      },
+      "te": {
+        "name": "మహిళా హెల్ప్‌లైన్",
+        "description": "ఆపదలో ఉన్న మహిళలకు 24x7 సహాయం, భద్రతా మార్గదర్శకం మరియు వన్ స్టాప్ సెంటర్ సేవలు.",
+        "region": "భారతదేశం అంతటా"
+      }
+    },
+    {
+      "id": "aid_cyber_1930",
+      "category": "cyber_crime",
+      "phone": "1930",
+      "website": "https://cybercrime.gov.in",
+      "needs_human_review": true,
+      "en": {
+        "name": "Cyber Crime Helpline",
+        "description": "Report online financial fraud, UPI scams, or cyber harassment immediately.",
+        "region": "All India"
+      },
+      "te": {
+        "name": "సైబర్ క్రైమ్ హెల్ప్‌లైన్",
+        "description": "ఆన్‌లైన్ ఆర్థిక మోసాలు, UPI మోసాలు లేదా సైబర్ వేధింపులను వెంటనే ఫిర్యాదు చేయండి.",
+        "region": "భారతదేశం అంతటా"
+      }
+    },
+    {
+      "id": "aid_consumer_1915",
+      "category": "consumer",
+      "phone": "1915",
+      "website": "https://consumerhelpline.gov.in",
+      "needs_human_review": true,
+      "en": {
+        "name": "National Consumer Helpline",
+        "description": "Pre-litigation consumer grievance support for defective products or unfair services.",
+        "region": "All India"
+      },
+      "te": {
+        "name": "జాతీయ వినియోగదారు హెల్ప్‌లైన్",
+        "description": "లోపభూయిష్ట ఉత్పత్తులు లేదా అన్యాయమైన సేవలపై ఫిర్యాదు సహాయం.",
+        "region": "భారతదేశం అంతటా"
+      }
+    },
+    {
+      "id": "aid_childline_1098",
+      "category": "child_safety",
+      "phone": "1098",
+      "website": "",
+      "needs_human_review": true,
+      "en": {
+        "name": "Childline India",
+        "description": "24x7 emergency outreach helpline for children in need of care and protection.",
+        "region": "All India"
+      },
+      "te": {
+        "name": "చైల్డ్‌లైన్ ఇండియా",
+        "description": "రక్షణ మరియు సంరక్షణ అవసరమైన పిల్లల కోసం 24x7 అత్యవసర హెల్ప్‌లైన్.",
+        "region": "భారతదేశం అంతటా"
+      }
+    }
+  ]
+}

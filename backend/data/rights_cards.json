@@ -1,0 +1,105 @@
+{
+  "needs_human_review": true,
+  "items": [
+    {
+      "id": "rights_tenant",
+      "topic": "tenant",
+      "needs_human_review": true,
+      "en": {
+        "title": "Tenant Rights Basics",
+        "summary": "Core protections for residential tenants in India.",
+        "points": [
+          "You are entitled to a written rental agreement stating rent, deposit, and notice period.",
+          "A landlord cannot forcibly evict you or cut water/electricity without following due legal process.",
+          "You can ask for rent receipts and a clear breakdown of any deductions from your refundable security deposit.",
+          "Check your state rent control law (e.g., Telangana or Andhra Pradesh) for local limits and eviction rules."
+        ]
+      },
+      "te": {
+        "title": "అద్దెదారు హక్కుల ప్రాథమిక అంశాలు",
+        "summary": "భారతదేశంలో ఇంటి అద్దెదారులకు ఉండే ముఖ్యమైన రక్షణలు.",
+        "points": [
+          "అద్దె, డిపాజిట్, మరియు నోటీసు గడువు పేర్కొన్న రాతపూర్వక అద్దె ఒప్పందం పొందే హక్కు మీకు ఉంది.",
+          "చట్టపరమైన విధానం లేకుండా యజమాని మిమ్మల్ని బలవంతంగా ఖాళీ చేయించకూడదు లేదా నీరు/విద్యుత్ ఆపకూడదు.",
+          "అద్దె రశీదులు మరియు సెక్యూరిటీ డిపాజిట్ నుండి చేసే తగ్గింపులకు స్పష్టమైన వివరణ అడగవచ్చు.",
+          "స్థానిక నియమాల కోసం మీ రాష్ట్ర (తెలంగాణ / ఆంధ్రప్రదేశ్) అద్దె నియంత్రణ చట్టాన్ని తనిఖీ చేయండి."
+        ]
+      }
+    },
+    {
+      "id": "rights_consumer",
+      "topic": "consumer",
+      "needs_human_review": true,
+      "en": {
+        "title": "Consumer Rights Basics",
+        "summary": "Rights when buying goods or paying for services.",
+        "points": [
+          "Right to safe products, accurate pricing, and honest information about quality and terms.",
+          "You can file a grievance on the National Consumer Helpline (1915) or the e-Daakhil portal.",
+          "Keep bills, screenshots, warranty cards, and written complaints as proof.",
+          "Always verify warranty exclusions and refund/cancellation fees before paying."
+        ]
+      },
+      "te": {
+        "title": "వినియోగదారు హక్కుల ప్రాథమిక అంశాలు",
+        "summary": "వస్తువులు కొనేటప్పుడు లేదా సేవలకు చెల్లించేటప్పుడు ఉండే హక్కులు.",
+        "points": [
+          "సురక్షితమైన ఉత్పత్తులు, సరైన ధర, మరియు నాణ్యత/నిబంధనలపై నిజమైన సమాచారం పొందే హక్కు.",
+          "నేషనల్ కన్స్యూమర్ హెల్ప్‌లైన్ (1915) లేదా ఇ-దాఖిల్ పోర్టల్ ద్వారా ఫిర్యాదు చేయవచ్చు.",
+          "బిల్లులు, స్క్రీన్‌షాట్‌లు, వారంటీ కార్డులు మరియు ఫిర్యాదు ప్రతులను రుజువుగా భద్రపరచండి.",
+          "చెల్లించే ముందు వారంటీ మినహాయింపులు మరియు రద్దు రుసుములను తప్పకుండా తనిఖీ చేయండి."
+        ]
+      }
+    },
+    {
+      "id": "rights_arrest",
+      "topic": "arrest",
+      "needs_human_review": true,
+      "en": {
+        "title": "Rights During Arrest or Police Questioning",
+        "summary": "Essential constitutional and procedural safeguards.",
+        "points": [
+          "You have the right to know the exact grounds for arrest and to inform a family member or friend.",
+          "You have the right to consult a lawyer, including free legal aid through DLSA / 15100.",
+          "An arrested person must be produced before a magistrate within 24 hours (excluding travel time).",
+          "In urgent arrest situations, contact a lawyer immediately."
+        ]
+      },
+      "te": {
+        "title": "అరెస్ట్ లేదా పోలీసు విచారణ సమయంలో హక్కులు",
+        "summary": "ముఖ్యమైన రాజ్యాంగ మరియు చట్టపరమైన రక్షణలు.",
+        "points": [
+          "అరెస్ట్ కారణాన్ని తెలుసుకునే మరియు కుటుంబ సభ్యుడికి లేదా స్నేహితుడికి తెలియజేసే హక్కు ఉంది.",
+          "న్యాయవాదిని సంప్రదించే హక్కు ఉంది; DLSA / 15100 ద్వారా ఉచిత న్యాయ సహాయం పొందవచ్చు.",
+          "అరెస్ట్ చేసిన వ్యక్తిని 24 గంటల్లోగా మేజిస్ట్రేట్ ముందు హాజరుపరచాలి (ప్రయాణ సమయం కాకుండా).",
+          "తక్షణ అరెస్ట్ పరిస్థితుల్లో వెంటనే న్యాయవాదిని సంప్రదించండి."
+        ]
+      }
+    },
+    {
+      "id": "rights_women_safety",
+      "topic": "women_safety",
+      "needs_human_review": true,
+      "en": {
+        "title": "Women's Safety & Legal Protections",
+        "summary": "Key support helplines and legal safeguards.",
+        "points": [
+          "Call 181 (Women Helpline) or 112 (Emergency) for immediate assistance.",
+          "You can file a Zero FIR at any police station regardless of where the incident occurred.",
+          "Free legal advice and representation are available through DLSA and NALSA helpline 15100.",
+          "For online harassment or financial fraud, call Cyber Crime Helpline 1930."
+        ]
+      },
+      "te": {
+        "title": "మహిళల భద్రత మరియు చట్టపరమైన రక్షణలు",
+        "summary": "ముఖ్యమైన సహాయ హెల్ప్‌లైన్‌లు మరియు చట్టపరమైన భద్రతలు.",
+        "points": [
+          "తక్షణ సహాయం కోసం 181 (మహిళా హెల్ప్‌లైన్) లేదా 112 (అత్యవసర నంబర్) కి కాల్ చేయండి.",
+          "సంఘటన ఎక్కడ జరిగినా ఏ పోలీస్ స్టేషన్‌లోనైనా జీరో ఎఫ్‌ఐఆర్ నమోదు చేయవచ్చు.",
+          "DLSA మరియు NALSA హెల్ప్‌లైన్ 15100 ద్వారా ఉచిత న్యాయ సలహా మరియు సహాయం పొందవచ్చు.",
+          "ఆన్‌లైన్ వేధింపులు లేదా మోసాల కోసం సైబర్ క్రైమ్ హెల్ప్‌లైన్ 1930 కి కాల్ చేయండి."
+        ]
+      }
+    }
+  ]
+}

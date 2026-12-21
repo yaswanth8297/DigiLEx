@@ -7,9 +7,10 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.database import get_session_factory
-from app.models import Clause, Document, DocumentPage, DocumentPiiMap, Job
+from app.models import Clause, Deadline, Document, DocumentPage, DocumentPiiMap, Job
 from app.services.analysis import normalize_output_language, run_and_persist_analysis
 from app.services.clauses import segment_clauses
+from app.services.dates import detect_deadlines
 from app.services.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.language import detect_language_and_script
 from app.services.llm import LLMProvider, get_llm_provider
@@ -126,9 +127,30 @@ def run_document_job(
             )
         session.commit()
 
+        _update_job(session, job, step="extracting_deadlines", status="running")
+        masked_full_text = "\n\n".join(masked_texts)
+        output_lang = normalize_output_language(document.language, fallback="en")
+        detected_deadlines = detect_deadlines(
+            masked_text=masked_full_text,
+            output_language=output_lang,
+            llm_provider=provider if provider.is_enabled else None,
+        )
+        session.execute(delete(Deadline).where(Deadline.document_id == document.id))
+        for item in detected_deadlines:
+            session.add(
+                Deadline(
+                    document_id=document.id,
+                    title=item.title,
+                    due_date=item.due_date,
+                    base_text=item.base_text,
+                    confirmed=False,
+                    reminder_sent=False,
+                )
+            )
+        session.commit()
+
         if provider.is_enabled:
             _update_job(session, job, step="analyzing_document", status="running")
-            output_lang = normalize_output_language(document.language, fallback="en")
             run_and_persist_analysis(
                 db=session,
                 document=document,

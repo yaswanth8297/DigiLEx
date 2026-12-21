@@ -26,6 +26,9 @@ python-docx==1.1.2
 pillow==11.1.0
 pytesseract==0.3.13
 
+# Date parsing (Phase 3)
+dateparser==1.2.1
+
 # Testing and linting
 pytest==8.3.4
 httpx==0.28.1

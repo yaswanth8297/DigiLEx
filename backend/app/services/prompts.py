@@ -10,6 +10,8 @@ PROMPT_VERSIONS: dict[str, str] = {
     "fields": "v1",
     "risks": "v1",
     "chat": "v1",
+    "dates": "v1",
+    "draft": "v1",
 }
 
 

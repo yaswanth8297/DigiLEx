@@ -1,0 +1,157 @@
+{
+  "needs_human_review": true,
+  "items": [
+    {
+      "doc_type": "legal_notice",
+      "urgent": true,
+      "needs_human_review": true,
+      "en": {
+        "title": "Legal Notice — Next Steps",
+        "lawyer_warning": "Talk to a lawyer now if the notice threatens eviction, property seizure, arrest, or sets a short reply deadline.",
+        "steps": [
+          "Note the date you received the notice and keep the envelope or delivery proof.",
+          "Check the exact reply deadline and add it to your reminders.",
+          "Gather supporting documents: agreements, receipts, bank statements, messages.",
+          "Do not ignore the notice and do not sign or admit liability without reading carefully or consulting a lawyer.",
+          "Prepare a calm written reply before the deadline expires."
+        ]
+      },
+      "te": {
+        "title": "లీగల్ నోటీసు — తదుపరి చర్యలు",
+        "lawyer_warning": "నోటీసులో ఖాళీ చేయమని, ఆస్తి జప్తు, అరెస్ట్ హెచ్చరిక, లేదా తక్కువ గడువు ఉంటే వెంటనే న్యాయవాదిని సంప్రదించండి.",
+        "steps": [
+          "నోటీసు అందిన తేదీని రాసుకుని, కవర్ లేదా డెలివరీ రుజువును భద్రపరచండి.",
+          "సమాధానం ఇవ్వాల్సిన ఖచ్చితమైన గడువును రిమైండర్‌లో జోడించండి.",
+          "సంబంధిత పత్రాలు సేకరించండి: ఒప్పందాలు, రశీదులు, బ్యాంక్ స్టేట్‌మెంట్లు, సందేశాలు.",
+          "నోటీసును నిర్లక్ష్యం చేయకండి; జాగ్రత్తగా చదవకుండా లేదా న్యాయవాదిని అడగకుండా దేనిపైనా సంతకం చేయకండి.",
+          "గడువు ముగిసేలోపు రాతపూర్వక సమాధానాన్ని సిద్ధం చేయండి."
+        ]
+      }
+    },
+    {
+      "doc_type": "fir",
+      "urgent": true,
+      "needs_human_review": true,
+      "en": {
+        "title": "FIR — Next Steps",
+        "lawyer_warning": "Talk to a lawyer now if you or a family member face arrest, criminal charges, or bail questions.",
+        "steps": [
+          "Obtain a free copy of the FIR and check the FIR number, police station, and listed sections.",
+          "Verify whether the facts, names, dates, and locations recorded are accurate.",
+          "Preserve evidence such as messages, call logs, photos, CCTV details, and witness contacts.",
+          "Contact a criminal defense lawyer or free legal aid (15100) before making formal statements."
+        ]
+      },
+      "te": {
+        "title": "ఎఫ్‌ఐఆర్ (FIR) — తదుపరి చర్యలు",
+        "lawyer_warning": "మీకు లేదా కుటుంబ సభ్యులకు అరెస్ట్, క్రిమినల్ కేసులు, లేదా బెయిల్ సమస్య ఉంటే వెంటనే న్యాయవాదిని సంప్రదించండి.",
+        "steps": [
+          "ఎఫ్‌ఐఆర్ ఉచిత ప్రతిని పొంది, నంబర్, పోలీస్ స్టేషన్ మరియు సెక్షన్లను తనిఖీ చేయండి.",
+          "నమోదు చేసిన వాస్తవాలు, పేర్లు, తేదీలు మరియు స్థలాలు సరైనవా కాదా చూడండి.",
+          "సందేశాలు, కాల్ లాగ్‌లు, ఫోటోలు, సీసీటీవీ వివరాలు, సాక్షుల నంబర్లను భద్రపరచండి.",
+          "అధికారిక వాంగ్మూలం ఇచ్చే ముందు న్యాయవాదిని లేదా ఉచిత న్యాయ సహాయాన్ని (15100) సంప్రదించండి."
+        ]
+      }
+    },
+    {
+      "doc_type": "rent_agreement",
+      "urgent": false,
+      "needs_human_review": true,
+      "en": {
+        "title": "Rent Agreement — Next Steps",
+        "lawyer_warning": "Consult a lawyer if there is a forced eviction threat, lockout, or major deposit dispute.",
+        "steps": [
+          "Verify monthly rent, due date, security deposit amount, and refund conditions.",
+          "Check notice period, lock-in period, maintenance responsibilities, and annual escalation.",
+          "Photograph the property condition and meter readings before moving in.",
+          "Always keep copies of signed agreements and rent payment proofs."
+        ]
+      },
+      "te": {
+        "title": "అద్దె ఒప్పందం — తదుపరి చర్యలు",
+        "lawyer_warning": "బలవంతపు ఖాళీ హెచ్చరిక, తాళం వేయడం, లేదా పెద్ద డిపాజిట్ వివాదం ఉంటే న్యాయవాదిని సంప్రదించండి.",
+        "steps": [
+          "నెలవారీ అద్దె, చెల్లింపు తేదీ, సెక్యూరిటీ డిపాజిట్ మరియు తిరిగి ఇచ్చే నిబంధనలను తనిఖీ చేయండి.",
+          "నోటీసు గడువు, లాక్-ఇన్ కాలం, మెయింటెనెన్స్ బాధ్యతలు, అద్దె పెంపు శాతం చూడండి.",
+          "చేరే ముందు ఇంటి స్థితి మరియు మీటర్ రీడింగ్‌ల ఫోటోలు తీసుకోండి.",
+          "సంతకం చేసిన ఒప్పంద ప్రతి మరియు చెల్లింపు రుజువులను ఎప్పుడూ భద్రపరచండి."
+        ]
+      }
+    },
+    {
+      "doc_type": "loan_agreement",
+      "urgent": false,
+      "needs_human_review": true,
+      "en": {
+        "title": "Loan Agreement — Next Steps",
+        "lawyer_warning": "Talk to a lawyer if a lender threatens seizure, harassment, or unlimited penalties.",
+        "steps": [
+          "Check interest rate (fixed or floating), total repayment cost, EMI date, and late-payment fees.",
+          "Look carefully for prepayment penalties, collateral pledges, and automatic debit mandates.",
+          "Confirm the lender is registered/regulated before transferring any upfront fee.",
+          "Keep every EMI receipt and closure certificate."
+        ]
+      },
+      "te": {
+        "title": "రుణ ఒప్పందం — తదుపరి చర్యలు",
+        "lawyer_warning": "ఆస్తి జప్తు, వేధింపులు, లేదా పరిమితి లేని పెనాల్టీల బెదిరింపులు ఉంటే న్యాయవాదిని సంప్రదించండి.",
+        "steps": [
+          "వడ్డీ రేటు (స్థిర/మారే), మొత్తం చెల్లింపు, ఈఎంఐ తేదీ, మరియు ఆలస్య రుసుములను తనిఖీ చేయండి.",
+          "ముందస్తు చెల్లింపు పెనాల్టీలు, తాకట్టు నిబంధనలు, ఆటో-డెబిట్ అనుమతులను గమనించండి.",
+          "ఎటువంటి ముందస్తు రుసుము చెల్లించే ముందు రుణదాత గుర్తింపును నిర్ధారించండి.",
+          "ప్రతి ఈఎంఐ రశీదు మరియు రుణ ముగింపు పత్రాన్ని భద్రపరచండి."
+        ]
+      }
+    },
+    {
+      "doc_type": "property_document",
+      "urgent": false,
+      "needs_human_review": true,
+      "en": {
+        "title": "Property Document — Next Steps",
+        "lawyer_warning": "Always have a qualified property lawyer verify title history before paying a large advance.",
+        "steps": [
+          "Verify seller ownership, encumbrance certificate, survey numbers, and property boundaries.",
+          "Check pending property taxes, utility dues, and municipal approvals.",
+          "Confirm whether the deed must be registered and stamp duty paid.",
+          "Store original deeds safely and keep scanned backups."
+        ]
+      },
+      "te": {
+        "title": "ఆస్తి పత్రం — తదుపరి చర్యలు",
+        "lawyer_warning": "పెద్ద అడ్వాన్స్ చెల్లించే ముందు తప్పకుండా ఆస్తి న్యాయవాదితో టైటిల్ చరిత్రను పరిశీలించండి.",
+        "steps": [
+          "అమ్మకందారు యాజమాన్యం, ఎన్‌కంబరెన్స్ సర్టిఫికెట్, సర్వే నంబర్లు, సరిహద్దులను నిర్ధారించండి.",
+          "బాకీ ఉన్న ఆస్తి పన్నులు, బిల్లులు, మున్సిపల్ అనుమతులను తనిఖీ చేయండి.",
+          "పత్రాన్ని రిజిస్టర్ చేయాల్సిన అవసరం మరియు స్టాంప్ డ్యూటీని సరిచూసుకోండి.",
+          "అసలు పత్రాలను సురక్షితంగా ఉంచి స్కాన్ చేసిన బ్యాకప్ ఉంచుకోండి."
+        ]
+      }
+    },
+    {
+      "doc_type": "court_order",
+      "urgent": true,
+      "needs_human_review": true,
+      "en": {
+        "title": "Court Order — Next Steps",
+        "lawyer_warning": "Talk to a lawyer now. Missing a court hearing date or disobeying a court order can have serious legal consequences.",
+        "steps": [
+          "Note the case number, court name, next hearing date, and exact instructions ordered by the judge.",
+          "Add the hearing date and any compliance deadline to your calendar immediately.",
+          "Share a copy of the order with your lawyer or approach DLSA (15100) for legal aid.",
+          "Keep proof of every action taken to comply with the order."
+        ]
+      },
+      "te": {
+        "title": "కోర్టు ఉత్తర్వు — తదుపరి చర్యలు",
+        "lawyer_warning": "వెంటనే న్యాయవాదిని సంప్రదించండి. విచారణ తేదీని తప్పిపోవడం లేదా కోర్టు ఉత్తర్వును పాటించకపోవడం తీవ్రమైన పరిణామాలకు దారితీస్తుంది.",
+        "steps": [
+          "కేసు నంబర్, కోర్టు పేరు, తదుపరి విచారణ తేదీ, మరియు న్యాయమూర్తి ఆదేశాలను రాసుకోండి.",
+          "విచారణ తేదీ మరియు పాటించాల్సిన గడువును వెంటనే క్యాలెండర్‌లో చేర్చండి.",
+          "ఉత్తర్వు ప్రతిని మీ న్యాయవాదికి చూపించండి లేదా ఉచిత సహాయం కోసం DLSA (15100) ని సంప్రదించండి.",
+          "ఉత్తర్వు ప్రకారం తీసుకున్న ప్రతి చర్యకు రుజువును భద్రపరచండి."
+        ]
+      }
+    }
+  ]
+}
