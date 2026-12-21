@@ -6,14 +6,18 @@ import BottomNav from "./components/BottomNav.jsx";
 import LoadingState from "./components/LoadingState.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
+import AddDocumentPage from "./pages/AddDocumentPage.jsx";
 import AskPage from "./pages/AskPage.jsx";
+import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import ProcessingPage from "./pages/ProcessingPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import SplashConsentPage from "./pages/SplashConsentPage.jsx";
+import SummaryPage from "./pages/SummaryPage.jsx";
 import { useAppStore } from "./store/useAppStore.js";
 
 function ProtectedLayout() {
@@ -104,6 +108,10 @@ export default function App() {
             <Route element={<ProtectedLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/documents" element={<DocumentsPage />} />
+              <Route path="/documents/add" element={<AddDocumentPage />} />
+              <Route path="/documents/:documentId/processing" element={<ProcessingPage />} />
+              <Route path="/documents/:documentId/summary" element={<SummaryPage />} />
+              <Route path="/documents/:documentId/clauses" element={<ClauseReviewPage />} />
               <Route path="/ask" element={<AskPage />} />
               <Route path="/learn" element={<LearnPage />} />
               <Route path="/settings" element={<SettingsPage />} />

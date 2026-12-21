@@ -57,6 +57,12 @@ export function mapErrorCodeToI18nKey(code) {
     "UNAUTHORIZED",
     "TOKEN_EXPIRED",
     "INTERNAL_ERROR",
+    "FILE_TOO_LARGE",
+    "UNSUPPORTED_FILE_TYPE",
+    "EMPTY_FILE",
+    "DOCUMENT_NOT_FOUND",
+    "LLM_UNAVAILABLE",
+    "LLM_ERROR",
   ]);
   return known.has(code) ? `errors.${code}` : "errors.UNKNOWN";
 }
