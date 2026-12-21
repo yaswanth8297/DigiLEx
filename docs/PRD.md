@@ -570,7 +570,7 @@ Read AGENTS.md and docs/PRD.md. Task: Phase 2b, retrieval and chat. Implement FR
 
 Plan first. Show me three sample question and answer exchanges with their citations.
 ```
-
+**THIS ONE NOW**
 **Prompt 5: deadlines, content and drafts (F8, F12, F13, F15, F16, F17, F19)**
 
 ```text

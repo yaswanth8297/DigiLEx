@@ -18,9 +18,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import TypeDecorator
 
 from app.core.database import Base
 
@@ -35,20 +33,9 @@ def _new_id() -> str:
     return str(uuid4())
 
 
-class EmbeddingVector(TypeDecorator[list[float]]):
-    """pgvector column on PostgreSQL with JSON fallback for SQLite unit tests."""
-
-    impl = JSON
-    cache_ok = True
-
-    def __init__(self, dimensions: int = EMBEDDING_DIMENSIONS) -> None:
-        super().__init__()
-        self.dimensions = dimensions
-
-    def load_dialect_impl(self, dialect: Dialect) -> Any:
-        if dialect.name == "postgresql":
-            return dialect.type_descriptor(Vector(self.dimensions))
-        return dialect.type_descriptor(JSON())
+def _embedding_column_type() -> Any:
+    """Native pgvector column on PostgreSQL with JSON fallback for SQLite unit tests."""
+    return Vector(EMBEDDING_DIMENSIONS).with_variant(JSON(), "sqlite")
 
 
 class User(Base):
@@ -184,7 +171,7 @@ class Clause(Base):
     risk_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     embedding: Mapped[list[float] | None] = mapped_column(
-        EmbeddingVector(EMBEDDING_DIMENSIONS),
+        _embedding_column_type(),
         nullable=True,
     )
 
@@ -287,6 +274,11 @@ class Message(Base):
     language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
     sources_json: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)
     feedback: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+    )
 
     chat: Mapped["Chat"] = relationship(back_populates="messages")
 
@@ -303,7 +295,7 @@ class LawChunk(Base):
     text: Mapped[str] = mapped_column(Text, nullable=False)
     source_url: Mapped[str] = mapped_column(String(512), nullable=False)
     embedding: Mapped[list[float] | None] = mapped_column(
-        EmbeddingVector(EMBEDDING_DIMENSIONS),
+        _embedding_column_type(),
         nullable=True,
     )
 

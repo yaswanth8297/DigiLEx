@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 45.0
     llm_cache_max_items: int = 256
 
+    # Embeddings and RAG (Phase 2b)
+    embedding_provider: Literal["local", "gemini"] = "local"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    rag_top_k: int = 6
+    rag_min_similarity: float = 0.12
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: object) -> list[str]:

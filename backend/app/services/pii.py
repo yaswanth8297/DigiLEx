@@ -14,9 +14,9 @@ _PHONE_RE = re.compile(r"(?<!\d)(?:\+91[\s-]?|91[\s-]|0)?[6-9]\d{4}[\s-]?\d{5}(?
 _LABELED_NAME_RE = re.compile(
     r"(?i)\b(?:tenant|landlord|lessor|lessee|party\s*[ab12]|complainant|respondent|"
     r"accused|borrower|lender|applicant|owner|name|s/o|d/o|w/o)"
-    r"\s*[:\-]?\s*"
+    r"\s*[:\-]\s*"
     r"(?:mr\.?|mrs\.?|ms\.?|dr\.?|sri\.?|smt\.?)?\s*"
-    r"([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})"
+    r"((?-i:[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}))"
 )
 _HONORIFIC_NAME_RE = re.compile(
     r"\b(?:Mr\.?|Mrs\.?|Ms\.?|Dr\.?|Sri\.?|Smt\.?)\s+"

@@ -10,10 +10,11 @@ from app.core.database import get_session_factory
 from app.models import Clause, Document, DocumentPage, DocumentPiiMap, Job
 from app.services.analysis import normalize_output_language, run_and_persist_analysis
 from app.services.clauses import segment_clauses
+from app.services.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.language import detect_language_and_script
 from app.services.llm import LLMProvider, get_llm_provider
 from app.services.ocr import TesseractNotAvailableError, extract_document_pages
-from app.services.pii import mask_pages
+from app.services.pii import mask_pages, mask_pii
 from app.services.storage import StorageService, get_storage_service
 
 logger = logging.getLogger(__name__)
@@ -39,11 +40,13 @@ def run_document_job(
     session_factory: sessionmaker[Session] | None = None,
     storage: StorageService | None = None,
     llm_provider: LLMProvider | None = None,
+    embedding_provider: EmbeddingProvider | None = None,
 ) -> None:
-    """Run extraction, OCR, language detection, PII masking, and clause segmentation."""
+    """Run extraction, OCR, language detection, PII masking, clauses, embeddings, and analysis."""
     factory = session_factory or get_session_factory()
     storage_service = storage or get_storage_service()
     provider = llm_provider or get_llm_provider()
+    embedder = embedding_provider or get_embedding_provider()
     session = factory()
 
     try:
@@ -101,13 +104,24 @@ def run_document_job(
         clauses = segment_clauses(
             [(page.page_no, page.text) for page in extraction.pages]
         )
+        masked_clause_texts: list[str] = []
         for clause in clauses:
+            masked_clause = mask_pii(clause.text, existing_mapping=pii_mapping)
+            pii_mapping = masked_clause.mapping
+            masked_clause_texts.append(masked_clause.masked_text)
+
+        _update_job(session, job, step="embedding_clauses", status="running")
+        clause_vectors = (
+            embedder.embed_texts(masked_clause_texts) if masked_clause_texts else []
+        )
+        for clause, vector in zip(clauses, clause_vectors, strict=True):
             session.add(
                 Clause(
                     document_id=document.id,
                     page_no=clause.page_no,
                     clause_no=clause.clause_no,
                     text=clause.text,
+                    embedding=vector,
                 )
             )
         session.commit()

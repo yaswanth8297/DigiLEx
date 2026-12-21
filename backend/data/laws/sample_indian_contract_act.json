@@ -1,0 +1,23 @@
+{
+  "law_name": "Indian Contract Act, 1872 (Sample Summary — verify full text before release)",
+  "source_url": "https://www.indiacode.nic.in/handle/123456789/2187",
+  "license_note": "Sample curated summary for development testing only. Replace with verified India Code text after checking redistribution terms.",
+  "sections": [
+    {
+      "section": "Section 10",
+      "text": "Agreements are legally enforceable contracts when made by free consent of parties competent to contract, for a lawful consideration and with a lawful object, and not expressly declared void."
+    },
+    {
+      "section": "Section 73",
+      "text": "When a contract is broken, the party who suffers by the breach is entitled to receive compensation for any loss or damage that naturally arose from the breach, or which the parties knew when making the contract would likely result."
+    },
+    {
+      "section": "Section 74",
+      "text": "When a contract names a penalty or sum to be paid upon breach, the injured party is entitled to receive reasonable compensation not exceeding the amount or penalty named in the contract."
+    },
+    {
+      "section": "Section 108 (Transfer of Property Act — Lease note)",
+      "text": "Note for sample testing: under Transfer of Property Act, 1882 Section 108, a tenant generally must pay rent at the proper time and place, keep the property in good condition, and may claim return of lawful refundable deposits subject to agreed lawful deductions."
+    }
+  ]
+}

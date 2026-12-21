@@ -9,6 +9,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "summary": "v1",
     "fields": "v1",
     "risks": "v1",
+    "chat": "v1",
 }
 
 

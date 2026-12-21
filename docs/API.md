@@ -129,6 +129,31 @@ Return summary, structured fields, and red-first clause risks in English or Telu
   - `200`: Successful Response (`AnalysisResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `GET /api/v1/documents/{document_id}/chat`
+
+**Get Document Chat History**
+
+Load saved chat history and sources for an owned document.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`ChatHistoryResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/documents/{document_id}/chat`
+
+**Ask Document**
+
+Answer a question strictly from retrieved document and law passages with citations.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required)
+- **Request body:** `application/json` → `ChatRequest`
+- **Responses:**
+  - `200`: Successful Response (`ChatAnswerResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `GET /api/v1/documents/{document_id}/clauses`
 
 **Get Document Clauses**
@@ -195,6 +220,19 @@ Permanently delete the authenticated user's account, files, and all data.
 - **Responses:**
   - `204`: Successful Response
 
+### `POST /api/v1/messages/{message_id}/feedback`
+
+**Submit Message Feedback**
+
+Record thumbs up, thumbs down, or report feedback for an owned message.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `message_id` (path, required)
+- **Request body:** `application/json` → `FeedbackRequest`
+- **Responses:**
+  - `200`: Successful Response (`FeedbackResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ## Schemas
 
 ### `AnalysisResponse`
@@ -235,6 +273,63 @@ Permanently delete the authenticated user's account, files, and all data.
 | `doc_type` | `string` | `null` | no |
 | `case_id` | `string` | `null` | no |
 | `language` | `string` | `null` | no |
+
+### `ChatAnswerResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `chat_id` | `string` | yes |
+| `message_id` | `string` | yes |
+| `question_message_id` | `string` | yes |
+| `answer` | `string` | yes |
+| `found` | `boolean` | yes |
+| `weak_retrieval` | `boolean` | no |
+| `unverified_citations_dropped` | `boolean` | no |
+| `language` | `string` | yes |
+| `citations` | array of `CitationSource` | no |
+| `disclaimer` | `string` | yes |
+
+### `ChatHistoryResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `chat_id` | `string` | `null` | no |
+| `document_id` | `string` | yes |
+| `created_at` | `string` | `null` | no |
+| `messages` | array of `ChatMessageResponse` | no |
+
+### `ChatMessageResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `role` | `string` | yes |
+| `text` | `string` | yes |
+| `language` | `string` | yes |
+| `sources` | array of `CitationSource` | no |
+| `feedback` | `string` | `null` | no |
+
+### `ChatRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `question` | `string` | yes |
+| `lang` | `string` | `null` | no |
+
+### `CitationSource`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `source_id` | `string` | yes |
+| `kind` | `string` | yes |
+| `document_id` | `string` | `null` | no |
+| `page_no` | `integer` | `null` | no |
+| `clause_no` | `string` | `null` | no |
+| `law_name` | `string` | `null` | no |
+| `section` | `string` | `null` | no |
+| `source_url` | `string` | `null` | no |
+| `excerpt` | `string` | yes |
+| `score` | `number` | no |
 
 ### `ClauseResponse`
 
@@ -311,6 +406,20 @@ Permanently delete the authenticated user's account, files, and all data.
 | `job_id` | `string` | yes |
 | `title` | `string` | yes |
 | `status` | `string` | yes |
+
+### `FeedbackRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `rating` | `string` | yes |
+| `reason` | `string` | `null` | no |
+
+### `FeedbackResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `message_id` | `string` | yes |
+| `feedback` | `string` | yes |
 
 ### `HTTPValidationError`
 
@@ -597,6 +706,296 @@ Permanently delete the authenticated user's account, files, and all data.
           "file"
         ],
         "title": "Body_upload_document_api_v1_documents_post",
+        "type": "object"
+      },
+      "ChatAnswerResponse": {
+        "description": "Cited chat answer returned and saved to history.",
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationSource"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "question_message_id": {
+            "title": "Question Message Id",
+            "type": "string"
+          },
+          "unverified_citations_dropped": {
+            "default": false,
+            "title": "Unverified Citations Dropped",
+            "type": "boolean"
+          },
+          "weak_retrieval": {
+            "default": false,
+            "title": "Weak Retrieval",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "chat_id",
+          "message_id",
+          "question_message_id",
+          "answer",
+          "found",
+          "language",
+          "disclaimer"
+        ],
+        "title": "ChatAnswerResponse",
+        "type": "object"
+      },
+      "ChatHistoryResponse": {
+        "description": "Saved conversation history for one document.",
+        "properties": {
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageResponse"
+            },
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "ChatHistoryResponse",
+        "type": "object"
+      },
+      "ChatMessageResponse": {
+        "description": "Saved message row returned by GET /api/v1/documents/{document_id}/chat.",
+        "properties": {
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CitationSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "text",
+          "language"
+        ],
+        "title": "ChatMessageResponse",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "description": "Question submitted to POST /api/v1/documents/{document_id}/chat.",
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "CitationSource": {
+        "description": "Verified source passage cited by a chat answer.",
+        "properties": {
+          "clause_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause No"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "document_clause",
+              "law_chunk"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "law_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Law Name"
+          },
+          "page_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page No"
+          },
+          "score": {
+            "default": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "source_id",
+          "kind",
+          "excerpt"
+        ],
+        "title": "CitationSource",
         "type": "object"
       },
       "ClauseResponse": {
@@ -984,6 +1383,56 @@ Permanently delete the authenticated user's account, files, and all data.
           "status"
         ],
         "title": "DocumentUploadResponse",
+        "type": "object"
+      },
+      "FeedbackRequest": {
+        "description": "Thumbs up, thumbs down, or report submission for an assistant message.",
+        "properties": {
+          "rating": {
+            "enum": [
+              "up",
+              "down",
+              "report"
+            ],
+            "title": "Rating",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "title": "FeedbackRequest",
+        "type": "object"
+      },
+      "FeedbackResponse": {
+        "description": "Confirmation returned by POST /api/v1/messages/{message_id}/feedback.",
+        "properties": {
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "feedback"
+        ],
+        "title": "FeedbackResponse",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1775,6 +2224,110 @@ Permanently delete the authenticated user's account, files, and all data.
         ]
       }
     },
+    "/api/v1/documents/{document_id}/chat": {
+      "get": {
+        "description": "Load saved chat history and sources for an owned document.",
+        "operationId": "get_document_chat_history_api_v1_documents__document_id__chat_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Document Chat History",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "description": "Answer a question strictly from retrieved document and law passages with citations.",
+        "operationId": "ask_document_api_v1_documents__document_id__chat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatAnswerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Document",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
     "/api/v1/documents/{document_id}/clauses": {
       "get": {
         "description": "Return segmented clauses with risk levels and reasons (red first by default).",
@@ -2011,6 +2564,64 @@ Permanently delete the authenticated user's account, files, and all data.
         "summary": "Update Me",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/messages/{message_id}/feedback": {
+      "post": {
+        "description": "Record thumbs up, thumbs down, or report feedback for an owned message.",
+        "operationId": "submit_message_feedback_api_v1_messages__message_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Message Feedback",
+        "tags": [
+          "chat"
         ]
       }
     }

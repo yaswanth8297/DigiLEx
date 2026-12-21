@@ -11,11 +11,12 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.models  # noqa: F401
-from app.api.deps import get_llm, get_storage
+from app.api.deps import get_embeddings, get_llm, get_storage
 from app.core.config import Settings, get_settings
 from app.core.database import Base, get_db
 from app.core.rate_limit import login_rate_limiter
 from app.main import app
+from app.services.embeddings import LocalHashEmbeddingProvider
 from app.services.llm import DisabledLLMProvider
 from app.services.storage import LocalStorageService
 
@@ -96,10 +97,14 @@ def client(
     def override_get_llm() -> DisabledLLMProvider:
         return DisabledLLMProvider()
 
+    def override_get_embeddings() -> LocalHashEmbeddingProvider:
+        return LocalHashEmbeddingProvider()
+
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_settings] = override_get_settings
     app.dependency_overrides[get_storage] = override_get_storage
     app.dependency_overrides[get_llm] = override_get_llm
+    app.dependency_overrides[get_embeddings] = override_get_embeddings
 
     try:
         with TestClient(app) as test_client:
