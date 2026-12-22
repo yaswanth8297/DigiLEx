@@ -57,10 +57,26 @@
   }
 
   html[data-contrast="high"] input,
-  html[data-contrast="high"] select {
+  html[data-contrast="high"] select,
+  html[data-contrast="high"] textarea {
     border-color: #000000 !important;
     border-width: 2px !important;
     color: #000000 !important;
+    background-color: #ffffff !important;
+  }
+
+  html[data-contrast="high"] a {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  html[data-contrast="high"] :focus-visible {
+    outline: 3px solid #000000 !important;
+    outline-offset: 2px;
   }
 }
 

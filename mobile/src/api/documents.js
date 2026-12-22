@@ -200,10 +200,12 @@ export async function deleteDocument(documentId) {
  *
  * @param {string} documentId Document UUID.
  * @param {"en" | "te"} lang Output language.
+ * @param {"simple" | "detailed"} [readingLevel="simple"] Preferred reading level (FR22).
  * @returns {Promise<any>} AnalysisResponse payload from docs/API.md.
  */
-export async function getDocumentAnalysis(documentId, lang) {
-  return apiRequest(`/documents/${documentId}/analysis?lang=${encodeURIComponent(lang)}`, {
+export async function getDocumentAnalysis(documentId, lang, readingLevel = "simple") {
+  const qs = `lang=${encodeURIComponent(lang)}&reading_level=${encodeURIComponent(readingLevel)}`;
+  return apiRequest(`/documents/${documentId}/analysis?${qs}`, {
     method: "GET",
     auth: true,
   });

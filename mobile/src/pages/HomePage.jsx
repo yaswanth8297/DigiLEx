@@ -23,6 +23,7 @@ export default function HomePage() {
   const { t } = useTranslation();
   const user = useAppStore((state) => state.user);
   const language = useAppStore((state) => state.language);
+  const readingLevel = useAppStore((state) => state.readingLevel);
   const [cached] = useState(() => loadDashboardCache());
   const [redClauseCount, setRedClauseCount] = useState(cached.redClauseCount);
 
@@ -70,7 +71,9 @@ export default function HomePage() {
       return undefined;
     }
     let active = true;
-    Promise.allSettled(readyDocs.map((d) => getDocumentAnalysis(d.id, language))).then((results) => {
+    Promise.allSettled(
+      readyDocs.map((d) => getDocumentAnalysis(d.id, language, readingLevel))
+    ).then((results) => {
       if (!active) return;
       let total = 0;
       let sawSuccess = false;
@@ -88,7 +91,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [documents, language]);
+  }, [documents, language, readingLevel]);
 
   const nextThreeDeadlines = useMemo(() => deadlines.slice(0, 3), [deadlines]);
   const recentDocs = useMemo(() => documents.slice(0, 3), [documents]);
@@ -232,7 +235,7 @@ export default function HomePage() {
                   <span className="truncate text-sm font-semibold text-slate-900">
                     {doc.title}
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
                 </Link>
               </li>
             ))}

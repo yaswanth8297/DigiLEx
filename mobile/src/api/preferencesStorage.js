@@ -5,31 +5,35 @@ const PREF_KEYS = {
   language: "digilex_language",
   textSize: "digilex_text_size",
   highContrast: "digilex_high_contrast",
+  readingLevel: "digilex_reading_level",
 };
 
 /**
  * Load non-secret user preferences from Capacitor Preferences.
  *
- * @returns {Promise<{ consentAccepted: boolean, language: "en" | "te", textSize: "normal" | "large" | "xlarge", highContrast: boolean }>}
+ * @returns {Promise<{ consentAccepted: boolean, language: "en" | "te", textSize: "normal" | "large" | "xlarge", highContrast: boolean, readingLevel: "simple" | "detailed" }>}
  */
 export async function loadPreferences() {
-  const [consent, lang, size, contrast] = await Promise.all([
+  const [consent, lang, size, contrast, level] = await Promise.all([
     Preferences.get({ key: PREF_KEYS.consentAccepted }),
     Preferences.get({ key: PREF_KEYS.language }),
     Preferences.get({ key: PREF_KEYS.textSize }),
     Preferences.get({ key: PREF_KEYS.highContrast }),
+    Preferences.get({ key: PREF_KEYS.readingLevel }),
   ]);
 
   const rawLang = lang.value;
   const language = rawLang === "te" ? "te" : "en";
   const textSize =
     size.value === "large" || size.value === "xlarge" ? size.value : "normal";
+  const readingLevel = level.value === "detailed" ? "detailed" : "simple";
 
   return {
     consentAccepted: consent.value === "true",
     language,
     textSize,
     highContrast: contrast.value === "true",
+    readingLevel,
   };
 }
 

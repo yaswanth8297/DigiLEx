@@ -219,7 +219,7 @@ export default function ChatPage() {
                         key={src.source_id}
                         type="button"
                         onClick={() => setSelectedCitation(src)}
-                        className="min-h-[40px] rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800 hover:bg-brand-100"
+                        className="min-h-[48px] rounded-full border border-brand-300 bg-brand-50 px-3.5 py-2 text-xs font-semibold text-brand-800 hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
                       >
                         [{src.source_id}]{" "}
                         {src.kind === "law_chunk"

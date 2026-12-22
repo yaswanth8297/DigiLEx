@@ -1,8 +1,21 @@
 import { BookOpen, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 export default function GlossarySheet({ item, onClose }) {
   const { t } = useTranslation();
+  const closeBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!item) return undefined;
+    closeBtnRef.current?.focus();
+    const handleKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [item, onClose]);
+
   if (!item) {
     return null;
   }
@@ -27,6 +40,7 @@ export default function GlossarySheet({ item, onClose }) {
             </p>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label={t("glossary.close")}

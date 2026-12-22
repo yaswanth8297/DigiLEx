@@ -4,12 +4,16 @@ import { loadPreferences, savePreference } from "../api/preferencesStorage.js";
 import { clearTokens, loadTokens } from "../api/tokenStorage.js";
 import i18n from "../i18n/index.js";
 
-function applyDisplayPreferences({ textSize, highContrast }) {
+function applyDisplayPreferences({ textSize, highContrast, readingLevel }) {
   if (typeof document === "undefined") {
     return;
   }
   document.documentElement.setAttribute("data-text-size", textSize);
   document.documentElement.setAttribute("data-contrast", highContrast ? "high" : "normal");
+  document.documentElement.setAttribute(
+    "data-reading-level",
+    readingLevel === "detailed" ? "detailed" : "simple"
+  );
 }
 
 export const useAppStore = create((set, get) => ({
@@ -20,6 +24,7 @@ export const useAppStore = create((set, get) => ({
   language: "en",
   textSize: "normal",
   highContrast: false,
+  readingLevel: "simple",
   isOffline: typeof navigator !== "undefined" ? navigator.onLine === false : false,
   isServerWaking: false,
 
@@ -56,6 +61,7 @@ export const useAppStore = create((set, get) => ({
       language: prefs.language,
       textSize: prefs.textSize,
       highContrast: prefs.highContrast,
+      readingLevel: prefs.readingLevel,
       user,
       isAuthenticated: Boolean(user),
     });
@@ -75,7 +81,11 @@ export const useAppStore = create((set, get) => ({
     await i18n.changeLanguage(nextLanguage);
     await savePreference("language", nextLanguage);
     await savePreference("textSize", nextTextSize);
-    applyDisplayPreferences({ textSize: nextTextSize, highContrast: get().highContrast });
+    applyDisplayPreferences({
+      textSize: nextTextSize,
+      highContrast: get().highContrast,
+      readingLevel: get().readingLevel,
+    });
     set({
       user,
       isAuthenticated: Boolean(user),
@@ -103,7 +113,11 @@ export const useAppStore = create((set, get) => ({
     const normalized =
       textSize === "large" || textSize === "xlarge" ? textSize : "normal";
     await savePreference("textSize", normalized);
-    applyDisplayPreferences({ textSize: normalized, highContrast: get().highContrast });
+    applyDisplayPreferences({
+      textSize: normalized,
+      highContrast: get().highContrast,
+      readingLevel: get().readingLevel,
+    });
     set((state) => ({
       textSize: normalized,
       user: state.user ? { ...state.user, text_size: normalized } : null,
@@ -113,8 +127,23 @@ export const useAppStore = create((set, get) => ({
   setHighContrast: async (highContrast) => {
     const enabled = Boolean(highContrast);
     await savePreference("highContrast", enabled);
-    applyDisplayPreferences({ textSize: get().textSize, highContrast: enabled });
+    applyDisplayPreferences({
+      textSize: get().textSize,
+      highContrast: enabled,
+      readingLevel: get().readingLevel,
+    });
     set({ highContrast: enabled });
+  },
+
+  setReadingLevel: async (readingLevel) => {
+    const normalized = readingLevel === "detailed" ? "detailed" : "simple";
+    await savePreference("readingLevel", normalized);
+    applyDisplayPreferences({
+      textSize: get().textSize,
+      highContrast: get().highContrast,
+      readingLevel: normalized,
+    });
+    set({ readingLevel: normalized });
   },
 
   setOffline: (isOffline) => set({ isOffline: Boolean(isOffline) }),

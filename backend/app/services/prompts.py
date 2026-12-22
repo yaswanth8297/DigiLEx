@@ -12,6 +12,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "chat": "v1",
     "dates": "v1",
     "draft": "v1",
+    "compare": "v1",
 }
 
 

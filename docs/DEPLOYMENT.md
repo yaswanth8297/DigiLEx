@@ -1,50 +1,183 @@
-# DigiLEx Deployment Guide
+# DigiLEx Deployment Guide (Free Tiers Only)
 
-> **Status:** Phase 0 skeleton. Deployment workflows (`render.yaml`, `deploy-backend.yml`, signed release APK) will be completed in Phase 6 (PRD Prompt 11).
+This guide deploys DigiLEx end to end using only free-tier services (PRD Section 10). No secrets belong in the repository.
 
 ## Environments
 
 | Environment | Purpose | Backend URL |
 | --- | --- | --- |
 | `local` | Development via Docker Compose or local Python venv | `http://localhost:8000` (emulator: `http://10.0.2.2:8000`) |
-| `prod` | Hosted free-tier deployment for review and demo | `https://<service>.onrender.com` (HTTPS only) |
+| `prod` | Hosted free-tier Render Docker web service | `https://<your-service>.onrender.com` (HTTPS only) |
+| `backup` | Laptop Docker image exposed via Cloudflare Tunnel / ngrok | `https://<tunnel>.trycloudflare.com` (HTTPS only) |
 
-## Free-tier Services (PRD Section 10)
+---
 
-### 1. Backend — Render (Docker web service)
-- Root directory: `backend/`
-- Dockerfile path: `backend/Dockerfile`
-- Health check path: `/api/v1/health`
-- Environment variables: copy keys from `backend/.env.example` (never commit secrets).
+## 1. Database — Neon or Supabase Postgres (with `pgvector`)
 
-### 2. Database — Neon or Supabase Postgres (with `pgvector`)
-- Enable the `vector` extension (`CREATE EXTENSION IF NOT EXISTS vector;`).
-- Set `DATABASE_URL` in Render environment variables.
-- Note: free-tier databases may pause when idle; open/ping the day before review.
+### Option A: Neon (Free Tier)
+1. Create a free Neon project and Postgres 16 database.
+2. Open the **SQL Editor** and run:
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+3. Copy the pooled/direct Postgres connection string and format it for SQLAlchemy + psycopg 3:
+   ```text
+   postgresql+psycopg://<USER>:<PASSWORD>@<HOST>/<DB>?sslmode=require
+   ```
 
-### 3. File Storage — Supabase Storage or Cloudflare R2
-- Create a private bucket for uploaded documents.
-- Access files only via short-lived signed URLs from the backend.
+### Option B: Supabase Postgres (Free Tier)
+1. Create a free Supabase project.
+2. Go to **Database → Extensions**, search for **`vector`**, and enable it (or run `CREATE EXTENSION IF NOT EXISTS vector;` in SQL Editor).
+3. Copy the **Direct connection** or **Session pooler** URI from **Connect** and replace `postgresql://` with `postgresql+psycopg://` (keep `?sslmode=require`).
+4. Note: Free projects can pause when idle. Open the project the day before any review/demo.
 
-### 4. Keep-Warm Monitoring — UptimeRobot
-- Create an HTTP(S) monitor targeting `https://<service>.onrender.com/api/v1/health`.
-- Ping interval: every 5 minutes to reduce cold starts on Render free tier.
+---
 
-### 5. Mobile APK Distribution
-- Debug APK builds run in GitHub Actions (`.github/workflows/build-apk.yml`) and upload an artifact.
-- Release signing keystore (to be configured in Phase 6) must stay outside the repository (GitHub Secrets only).
+## 2. Private File Storage — Supabase Storage or Cloudflare R2 (S3 API)
 
-### 6. Backup Backend (Presentation Day)
-- Run the same Docker image locally via `docker compose up --build`.
-- Expose with a Cloudflare Tunnel or ngrok HTTPS URL.
-- Switch the app to the backup URL (hidden settings switch to be added in Phase 6).
+Uploaded documents must stay **private**; the backend serves them only through short-lived signed URLs.
 
-## Presentation-Day Checklist (PRD Section 10)
+### Option A: Cloudflare R2 (Free Tier)
+1. Create a private R2 bucket (for example `digilex-documents-private`). Do **not** enable public access.
+2. Go to **Manage R2 API Tokens** and create an Object Read & Write token scoped to that bucket.
+3. Collect:
+   - `S3_ENDPOINT_URL`: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+   - `S3_BUCKET_NAME`: `digilex-documents-private`
+   - `S3_ACCESS_KEY_ID`: token access key ID
+   - `S3_SECRET_ACCESS_KEY`: token secret access key
+   - `S3_REGION`: `auto`
 
-- [ ] Final APK installed on two phones, with one spare phone fully charged.
+### Option B: Supabase Storage (S3 Compatibility)
+1. Go to **Storage → New bucket**, name it `digilex-documents-private`, and leave **Public bucket** OFF.
+2. Go to **Storage → Settings → S3 Connection** and copy the endpoint URL, region, access key ID, and secret access key.
+3. Set `STORAGE_BACKEND=s3` and the corresponding `S3_*` variables on Render.
+
+---
+
+## 3. Backend Hosting — Render (Docker Web Service via `render.yaml`)
+
+The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and production [backend/Dockerfile](../backend/Dockerfile) with [backend/start.sh](../backend/start.sh), which runs **`alembic upgrade head`** automatically before starting `uvicorn`.
+
+1. Push the repository to GitHub (make sure `.env` and keystores are NOT committed).
+2. In the **Render Dashboard**, click **New → Blueprint** and connect the GitHub repository.
+3. Render reads `render.yaml`:
+   - Runtime: `docker` (`backend/Dockerfile`, includes Tesseract `eng`, `tel`, `hin`, `san`)
+   - Plan: `free`
+   - Health check path: `/api/v1/health`
+   - Auto-deploy: `false` (deploys are triggered by GitHub Actions after tests pass)
+4. Fill in every `sync: false` environment variable in Render:
+
+| Variable | Value / Source | Required |
+| --- | --- | --- |
+| `ENVIRONMENT` | `prod` | Yes (blueprint) |
+| `LOG_LEVEL` | `INFO` | Yes (blueprint) |
+| `DATABASE_URL` | `postgresql+psycopg://...sslmode=require` from Neon/Supabase | Yes |
+| `JWT_SECRET_KEY` | Auto-generated by Render (32+ chars) | Yes |
+| `STORAGE_SIGNING_SECRET` | Auto-generated by Render | Yes |
+| `STORAGE_BACKEND` | `s3` | Yes |
+| `S3_ENDPOINT_URL` | R2 or Supabase S3 endpoint | Yes |
+| `S3_BUCKET_NAME` | Private bucket name | Yes |
+| `S3_ACCESS_KEY_ID` | Bucket API key ID | Yes |
+| `S3_SECRET_ACCESS_KEY` | Bucket API secret | Yes |
+| `S3_REGION` | `auto` (R2) or your Supabase region | Yes |
+| `CORS_ORIGINS` | `'["https://localhost","capacitor://localhost","http://localhost"]'` | Yes |
+| `LLM_PROVIDER` | `gemini` | Yes |
+| `GEMINI_API_KEY` | Free key from Google AI Studio | Yes |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Yes |
+| `LLM_FALLBACK_PROVIDER` | `disabled` or `openai_compatible` | Optional |
+| `LLM_FALLBACK_BASE_URL` | e.g. `https://api.groq.com/openai/v1` | Optional |
+| `LLM_FALLBACK_API_KEY` | Fallback provider key (if enabled) | Optional |
+| `LLM_FALLBACK_MODEL` | e.g. `llama-3.3-70b-versatile` | Optional |
+| `EMBEDDING_PROVIDER` | `gemini` (recommended for semantic Telugu/English RAG) | Yes |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Yes |
+
+5. Copy your **Deploy Hook URL** from **Render → Service → Settings → Deploy Hook**.
+6. After the first successful deploy, open **Render Shell** (or run locally pointing `DATABASE_URL` at prod) once to load curated data and sample laws:
+   ```bash
+   python scripts/seed_content.py
+   python scripts/ingest_laws.py
+   ```
+7. Verify `https://<your-service>.onrender.com/api/v1/health` returns `{"status":"ok",...}`.
+
+---
+
+## 4. Keep-Warm Monitoring — UptimeRobot
+
+Render's free web service sleeps after ~15 minutes of inactivity.
+
+1. Create a free **UptimeRobot** account.
+2. Add a new **HTTP(S)** monitor:
+   - **Friendly Name:** `DigiLEx API`
+   - **URL:** `https://<your-service>.onrender.com/api/v1/health`
+   - **Monitoring Interval:** `5 minutes`
+3. Enable email alerts so you know before a demo if the backend goes down.
+4. Note: Even with keep-warm pings, the app shows a **"Waking up the server"** banner if a request takes more than 5 seconds (60-second timeout).
+
+---
+
+## 5. GitHub Actions CI/CD & Signed Release APK
+
+### Backend auto-deploy (`.github/workflows/deploy-backend.yml`)
+1. On pushes to `main` touching `backend/` or `render.yaml`, the workflow runs `ruff` and `pytest`, then sends a `POST` to `RENDER_DEPLOY_HOOK_URL`.
+2. In **GitHub → Repository → Settings → Secrets and variables → Actions → Secrets**, add:
+   - `RENDER_DEPLOY_HOOK_URL`: the Deploy Hook URL from Render.
+
+### Android build & signed release APK (`.github/workflows/build-apk.yml`)
+- **PRs and pushes to `main`** build an unsigned **debug APK** and upload it as artifact `digilex-debug-apk`.
+- **Version tags** (e.g. `git tag v1.0.0 && git push origin v1.0.0`) decode the release keystore from GitHub Secrets, build a **signed release APK** (`app-release.apk`), upload it as an artifact, **and attach it to a GitHub Release**.
+
+#### Generate a release keystore locally (keep OUTSIDE git!)
+```powershell
+keytool -genkeypair -v -keystore "$HOME\digilex-release.jks" `
+  -alias digilex -keyalg RSA -keysize 2048 -validity 10000
+
+# Encode to base64 for GitHub Secret ANDROID_KEYSTORE_BASE64
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\digilex-release.jks")) | Set-Clipboard
+```
+
+#### Add GitHub Actions Secrets & Variables
+Under **Settings → Secrets and variables → Actions**:
+- **Variables** (non-secret URLs):
+  - `VITE_API_BASE_URL`: `https://<your-service>.onrender.com`
+  - `VITE_BACKUP_API_BASE_URL`: optional backup HTTPS URL (e.g. reserved tunnel URL)
+- **Secrets** (never commit these):
+  - `ANDROID_KEYSTORE_BASE64`: base64 string copied above
+  - `ANDROID_KEYSTORE_PASSWORD`: keystore password chosen in `keytool`
+  - `ANDROID_KEY_ALIAS`: `digilex`
+  - `ANDROID_KEY_PASSWORD`: key password chosen in `keytool`
+
+---
+
+## 6. Presentation-Day Laptop Backup (Cloudflare Tunnel)
+
+If Render sleeps, hits limits, or fails during the review, run the exact same backend on your laptop and switch the APK **without rebuilding**:
+
+1. Start the local Postgres + backend stack:
+   ```powershell
+   cd C:\Users\yaswa\OneDrive\Documents\DigiLEx
+   docker compose up -d --build
+   ```
+2. Open a HTTPS tunnel (Cloudflare Quick Tunnel):
+   ```powershell
+   cloudflared tunnel --url http://localhost:8000
+   ```
+   Copy the `https://<random>.trycloudflare.com` URL printed in the terminal.
+3. On the Android phone, open **DigiLEx → Settings**:
+   - **Tap the "Server connection" heading 5 times** to unlock the hidden **Backup backend switcher**.
+   - Select **Backup** (if baked in via `VITE_BACKUP_API_BASE_URL`) or paste the `https://<random>.trycloudflare.com` URL under **Custom HTTPS URL** and tap **Apply & test**.
+   - Confirm `/api/v1/health` shows **Server online**.
+   - (Tap **Use main server** anytime to switch back.)
+
+> Note: Cloudflare Quick Tunnel URLs change every time you restart `cloudflared`. Keep the terminal running for the duration of the demo.
+
+---
+
+## 7. Presentation-Day Checklist (PRD Section 10)
+
+- [ ] Final signed APK installed on two phones, with one spare phone fully charged.
 - [ ] Day before: run every demo flow once to wake the database and warm the server.
 - [ ] One hour before: check `/api/v1/health`, UptimeRobot, and the LLM key quota.
-- [ ] Laptop backend and tunnel running as standby; switch tested.
+- [ ] Laptop backend and Cloudflare Tunnel running as standby; hidden 5-tap switch tested.
 - [ ] Mobile hotspot ready; do not rely on venue Wi-Fi.
 - [ ] Demo uses only sample or public documents (one Telugu and one English example).
-- [ ] Screen recording of the full demo saved on phone and laptop.
+- [ ] Screen recording of the full demo saved on the phone and the laptop.

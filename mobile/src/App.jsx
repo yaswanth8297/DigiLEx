@@ -10,16 +10,20 @@ import AddDocumentPage from "./pages/AddDocumentPage.jsx";
 import AskPage from "./pages/AskPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
+import ComparePage from "./pages/ComparePage.jsx";
 import DeadlinesPage from "./pages/DeadlinesPage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
+import DraftsPage from "./pages/DraftsPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import NextStepsPage from "./pages/NextStepsPage.jsx";
 import ProcessingPage from "./pages/ProcessingPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import SplashConsentPage from "./pages/SplashConsentPage.jsx";
 import SummaryPage from "./pages/SummaryPage.jsx";
+import TimelinePage from "./pages/TimelinePage.jsx";
 import { useAppStore } from "./store/useAppStore.js";
 
 function ProtectedLayout() {
@@ -116,6 +120,11 @@ export default function App() {
               <Route path="/documents/:documentId/clauses" element={<ClauseReviewPage />} />
               <Route path="/documents/:documentId/chat" element={<ChatPage />} />
               <Route path="/deadlines" element={<DeadlinesPage />} />
+              <Route path="/next-steps" element={<NextStepsPage />} />
+              <Route path="/drafts" element={<DraftsPage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/timeline" element={<TimelinePage />} />
+              <Route path="/cases/:caseId/timeline" element={<TimelinePage />} />
               <Route path="/ask" element={<AskPage />} />
               <Route path="/learn" element={<LearnPage />} />
               <Route path="/settings" element={<SettingsPage />} />

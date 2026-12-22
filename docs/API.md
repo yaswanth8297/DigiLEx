@@ -58,6 +58,30 @@ Register a new user account and issue initial access and refresh tokens.
   - `201`: Successful Response (`AuthResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `GET /api/v1/cases/{case_id}/timeline`
+
+**Get Case Timeline**
+
+Return chronological documents and deadlines for one owned case tag (FR25).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`CaseTimelineResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/compare`
+
+**Compare Two Documents**
+
+Compare two owned documents and return added, removed, and changed clauses (FR24).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `CompareRequest`
+- **Responses:**
+  - `200`: Successful Response (`CompareResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `GET /api/v1/content/aid`
 
 **Get Legal Aid Contacts**
@@ -383,6 +407,15 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | `case_id` | `string` | `null` | no |
 | `language` | `string` | `null` | no |
 
+### `CaseTimelineResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `case_id` | `string` | yes |
+| `document_count` | `integer` | yes |
+| `events` | array of `TimelineEvent` | no |
+| `undated_events` | array of `TimelineEvent` | no |
+
 ### `ChatAnswerResponse`
 
 | Field | Type | Required |
@@ -451,6 +484,42 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | `risk_level` | `string` | `null` | no |
 | `risk_reason` | `string` | `null` | no |
 | `summary` | `string` | `null` | no |
+
+### `CompareRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_a_id` | `string` | yes |
+| `document_b_id` | `string` | yes |
+| `lang` | `string` | `null` | no |
+
+### `CompareResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_a_id` | `string` | yes |
+| `document_a_title` | `string` | yes |
+| `document_b_id` | `string` | yes |
+| `document_b_title` | `string` | yes |
+| `language` | `string` | yes |
+| `added_count` | `integer` | no |
+| `removed_count` | `integer` | no |
+| `changed_count` | `integer` | no |
+| `changes` | array of `ComparedClause` | no |
+| `model` | `string` | yes |
+| `disclaimer` | `string` | yes |
+
+### `ComparedClause`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `change_type` | `string` | yes |
+| `clause_no_a` | `string` | `null` | no |
+| `clause_no_b` | `string` | `null` | no |
+| `text_a` | `string` | `null` | no |
+| `text_b` | `string` | `null` | no |
+| `summary` | `string` | yes |
+| `risk_level` | `string` | `null` | no |
 
 ### `DeadlineResponse`
 
@@ -646,6 +715,20 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | `dates` | array of `string` | no |
 | `amounts` | array of `string` | no |
 | `jurisdiction` | `string` | `null` | no |
+
+### `TimelineEvent`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `event_type` | `string` | yes |
+| `date` | `string` | `null` | no |
+| `title` | `string` | yes |
+| `document_id` | `string` | yes |
+| `document_title` | `string` | yes |
+| `doc_type` | `string` | `null` | no |
+| `confirmed` | `boolean` | `null` | no |
+| `needs_base_date` | `boolean` | `null` | no |
+| `context` | `string` | `null` | no |
 
 ### `TokenResponse`
 
@@ -876,6 +959,39 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
           "file"
         ],
         "title": "Body_upload_document_api_v1_documents_post",
+        "type": "object"
+      },
+      "CaseTimelineResponse": {
+        "description": "Response body for GET /api/v1/cases/{case_id}/timeline.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "document_count": {
+            "title": "Document Count",
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "undated_events": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "title": "Undated Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "document_count"
+        ],
+        "title": "CaseTimelineResponse",
         "type": "object"
       },
       "ChatAnswerResponse": {
@@ -1233,6 +1349,196 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
           "text"
         ],
         "title": "ClauseResponse",
+        "type": "object"
+      },
+      "CompareRequest": {
+        "description": "Request body for POST /api/v1/compare.",
+        "properties": {
+          "document_a_id": {
+            "minLength": 1,
+            "title": "Document A Id",
+            "type": "string"
+          },
+          "document_b_id": {
+            "minLength": 1,
+            "title": "Document B Id",
+            "type": "string"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "required": [
+          "document_a_id",
+          "document_b_id"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "CompareResponse": {
+        "description": "Response body for POST /api/v1/compare.",
+        "properties": {
+          "added_count": {
+            "default": 0,
+            "title": "Added Count",
+            "type": "integer"
+          },
+          "changed_count": {
+            "default": 0,
+            "title": "Changed Count",
+            "type": "integer"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedClause"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "document_a_id": {
+            "title": "Document A Id",
+            "type": "string"
+          },
+          "document_a_title": {
+            "title": "Document A Title",
+            "type": "string"
+          },
+          "document_b_id": {
+            "title": "Document B Id",
+            "type": "string"
+          },
+          "document_b_title": {
+            "title": "Document B Title",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "removed_count": {
+            "default": 0,
+            "title": "Removed Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_a_id",
+          "document_a_title",
+          "document_b_id",
+          "document_b_title",
+          "language",
+          "model",
+          "disclaimer"
+        ],
+        "title": "CompareResponse",
+        "type": "object"
+      },
+      "ComparedClause": {
+        "description": "Single added, removed, or changed clause between two document versions.",
+        "properties": {
+          "change_type": {
+            "enum": [
+              "added",
+              "removed",
+              "changed"
+            ],
+            "title": "Change Type",
+            "type": "string"
+          },
+          "clause_no_a": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause No A"
+          },
+          "clause_no_b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause No B"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "green",
+                  "yellow",
+                  "red"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "text_a": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text A"
+          },
+          "text_b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text B"
+          }
+        },
+        "required": [
+          "change_type",
+          "summary"
+        ],
+        "title": "ComparedClause",
         "type": "object"
       },
       "DeadlineResponse": {
@@ -2095,6 +2401,94 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "title": "StructuredFields",
         "type": "object"
       },
+      "TimelineEvent": {
+        "description": "Single chronological event on a case timeline (FR25).",
+        "properties": {
+          "confirmed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_title": {
+            "title": "Document Title",
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "document",
+              "deadline"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "needs_base_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Base Date"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_type",
+          "title",
+          "document_id",
+          "document_title"
+        ],
+        "title": "TimelineEvent",
+        "type": "object"
+      },
       "TokenResponse": {
         "description": "JWT access and refresh token pair.",
         "properties": {
@@ -2378,6 +2772,101 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "summary": "Register",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/timeline": {
+      "get": {
+        "description": "Return chronological documents and deadlines for one owned case tag (FR25).",
+        "operationId": "get_case_timeline_api_v1_cases__case_id__timeline_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTimelineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Case Timeline",
+        "tags": [
+          "compare-timeline"
+        ]
+      }
+    },
+    "/api/v1/compare": {
+      "post": {
+        "description": "Compare two owned documents and return added, removed, and changed clauses (FR24).",
+        "operationId": "compare_two_documents_api_v1_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Compare Two Documents",
+        "tags": [
+          "compare-timeline"
         ]
       }
     },

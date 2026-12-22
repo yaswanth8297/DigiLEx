@@ -142,7 +142,7 @@ export default function ProcessingPage() {
                 ) : isFailed && idx === currentIdx ? (
                   <XCircle className="h-5 w-5 shrink-0 text-risk-redBorder" aria-hidden="true" />
                 ) : (
-                  <Clock className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+                  <Clock className="h-5 w-5 shrink-0 text-slate-600" aria-hidden="true" />
                 )}
                 <span
                   className={`text-sm ${
@@ -185,6 +185,16 @@ export default function ProcessingPage() {
             ))}
           </div>
         </section>
+      ) : null}
+
+      {isReady && (doc.language === "hi" || doc.language === "sa") ? (
+        <div
+          role="note"
+          className="surface-card rounded-2xl border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText"
+        >
+          <p className="text-sm font-bold">{t("devanagari.warningTitle")}</p>
+          <p className="mt-1 text-sm">{t("devanagari.warningBody")}</p>
+        </div>
       ) : null}
 
       {isReady ? (

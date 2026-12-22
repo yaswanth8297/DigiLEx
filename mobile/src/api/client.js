@@ -61,6 +61,8 @@ export function mapErrorCodeToI18nKey(code) {
     "UNSUPPORTED_FILE_TYPE",
     "EMPTY_FILE",
     "DOCUMENT_NOT_FOUND",
+    "SAME_DOCUMENT",
+    "CASE_NOT_FOUND",
     "DEADLINE_NOT_FOUND",
     "BASE_DATE_REQUIRED",
     "NOT_RELATIVE_DEADLINE",

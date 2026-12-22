@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, ChevronRight, MessageSquareText } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, ArrowLeft, CheckSquare, ChevronRight, MessageSquareText } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client.js";
@@ -13,6 +13,12 @@ import GlossaryText from "../components/GlossaryText.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import RiskBadge from "../components/RiskBadge.jsx";
+import {
+  loadCachedSummary,
+  loadOfflineContent,
+  saveCachedSummary,
+  saveOfflineContent,
+} from "../features/offlineDb.js";
 import { useAppStore } from "../store/useAppStore.js";
 
 function BulletList({ title, items, glossary, onTermClick, emptyText }) {
@@ -38,29 +44,73 @@ export default function SummaryPage() {
   const { documentId } = useParams();
   const { t } = useTranslation();
   const language = useAppStore((state) => state.language);
+  const readingLevel = useAppStore((state) => state.readingLevel);
+  const isOffline = useAppStore((state) => state.isOffline);
   const [selectedGlossary, setSelectedGlossary] = useState(null);
+  const [offlineSummary, setOfflineSummary] = useState(null);
 
   const docQuery = useQuery({
     queryKey: ["document", documentId],
     queryFn: ({ signal }) => getDocument(documentId, signal),
     enabled: Boolean(documentId),
+    retry: isOffline ? 0 : 1,
   });
 
   const analysisQuery = useQuery({
-    queryKey: ["document-analysis", documentId, language],
-    queryFn: () => getDocumentAnalysis(documentId, language),
+    queryKey: ["document-analysis", documentId, language, readingLevel],
+    queryFn: async () => {
+      const data = await getDocumentAnalysis(documentId, language, readingLevel);
+      await saveCachedSummary({
+        documentId,
+        language,
+        readingLevel,
+        title: docQuery.data?.title ?? "",
+        data,
+      });
+      return data;
+    },
     enabled: Boolean(documentId),
+    retry: isOffline ? 0 : 1,
   });
 
   const glossaryQuery = useQuery({
     queryKey: ["glossary", language],
-    queryFn: () => fetchGlossary(language),
+    queryFn: async () => {
+      const items = await fetchGlossary(language);
+      await saveOfflineContent("glossary", language, items);
+      return items;
+    },
     staleTime: 10 * 60_000,
+    retry: isOffline ? 0 : 1,
   });
 
-  const glossary = glossaryQuery.data ?? [];
+  useEffect(() => {
+    let active = true;
+    if (!documentId) return undefined;
+    loadCachedSummary(documentId, language, readingLevel).then((cached) => {
+      if (active) setOfflineSummary(cached);
+    });
+    return () => {
+      active = false;
+    };
+  }, [documentId, language, readingLevel]);
+
+  const [offlineGlossary, setOfflineGlossary] = useState([]);
+  useEffect(() => {
+    let active = true;
+    loadOfflineContent("glossary", language).then((items) => {
+      if (active) setOfflineGlossary(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [language]);
+
+  const glossary = glossaryQuery.data ?? offlineGlossary;
   const doc = docQuery.data;
-  const analysis = analysisQuery.data;
+  const analysis = analysisQuery.data ?? (analysisQuery.isError || isOffline ? offlineSummary?.data : null);
+  const usingOfflineCopy = Boolean(!analysisQuery.data && analysis && (analysisQuery.isError || isOffline));
+  const isDevanagari = doc?.language === "hi" || doc?.language === "sa";
 
   const hasPartial =
     analysis &&
@@ -102,9 +152,31 @@ export default function SummaryPage() {
         </div>
       ) : null}
 
-      {analysisQuery.isLoading || analysisQuery.isFetching ? (
+      {isDevanagari ? (
+        <div
+          role="note"
+          className="surface-card flex items-start gap-3 rounded-2xl border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText"
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-bold">{t("devanagari.warningTitle")}</p>
+            <p className="text-sm">{t("devanagari.warningBody")}</p>
+          </div>
+        </div>
+      ) : null}
+
+      {usingOfflineCopy ? (
+        <p
+          role="status"
+          className="rounded-xl border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-semibold text-risk-amberText"
+        >
+          {t("offline.showingCachedSummary")}
+        </p>
+      ) : null}
+
+      {(analysisQuery.isLoading || analysisQuery.isFetching) && !analysis ? (
         <LoadingState message={t("summary.reloadingLang")} />
-      ) : analysisQuery.isError ? (
+      ) : analysisQuery.isError && !analysis ? (
         <ErrorState
           message={t(
             analysisQuery.error instanceof ApiError
@@ -159,10 +231,21 @@ export default function SummaryPage() {
               </Link>
               <Link
                 to={`/documents/${documentId}/chat`}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-base font-semibold text-brand-800 hover:bg-brand-100"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-base font-semibold text-brand-800 hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
               >
                 <MessageSquareText className="h-5 w-5" aria-hidden="true" />
                 <span>{t("dashboard.askCta")}</span>
+              </Link>
+              <Link
+                to={
+                  doc?.doc_type
+                    ? `/next-steps?doc_type=${encodeURIComponent(doc.doc_type)}`
+                    : "/next-steps"
+                }
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-base font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+              >
+                <CheckSquare className="h-5 w-5" aria-hidden="true" />
+                <span>{t("nextSteps.title")}</span>
               </Link>
             </div>
           </section>

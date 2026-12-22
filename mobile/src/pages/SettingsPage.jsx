@@ -1,20 +1,32 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { deleteAccount, updateMe } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
-import { getApiBaseUrl } from "../api/config.js";
+import {
+  getApiBaseUrl,
+  getBackendOverride,
+  getConfiguredBackendUrls,
+  setBackendOverride,
+} from "../api/config.js";
+import { checkBackendHealth } from "../api/health.js";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import ErrorState from "../components/ErrorState.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
+import { clearOfflineSummaries } from "../features/offlineDb.js";
 import { useAppStore } from "../store/useAppStore.js";
 
 const TEXT_SIZES = [
   { id: "normal", labelKey: "settings.textSizeNormal" },
   { id: "large", labelKey: "settings.textSizeLarge" },
   { id: "xlarge", labelKey: "settings.textSizeXLarge" },
+];
+
+const READING_LEVELS = [
+  { id: "simple", labelKey: "settings.readingLevelSimple" },
+  { id: "detailed", labelKey: "settings.readingLevelDetailed" },
 ];
 
 export default function SettingsPage() {
@@ -25,8 +37,10 @@ export default function SettingsPage() {
   const user = useAppStore((state) => state.user);
   const textSize = useAppStore((state) => state.textSize);
   const highContrast = useAppStore((state) => state.highContrast);
+  const readingLevel = useAppStore((state) => state.readingLevel);
   const setTextSize = useAppStore((state) => state.setTextSize);
   const setHighContrast = useAppStore((state) => state.setHighContrast);
+  const setReadingLevel = useAppStore((state) => state.setReadingLevel);
   const clearSession = useAppStore((state) => state.clearSession);
 
   const [saveMessage, setSaveMessage] = useState(null);
@@ -34,7 +48,41 @@ export default function SettingsPage() {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Hidden backup backend switcher (unlocked by tapping "Server connection" 5 times).
+  const serverTapCountRef = useRef(0);
+  const [showBackendSwitcher, setShowBackendSwitcher] = useState(false);
+  const [overrideMode, setOverrideMode] = useState(() => getBackendOverride().mode);
+  const [customBackendUrl, setCustomBackendUrl] = useState(
+    () => getBackendOverride().customUrl
+  );
+  const [backendStatus, setBackendStatus] = useState(null);
+  const configuredUrls = getConfiguredBackendUrls();
+
   const apiUrl = getApiBaseUrl().url ?? "—";
+
+  const handleServerHeadingTap = () => {
+    serverTapCountRef.current += 1;
+    if (serverTapCountRef.current >= 5) {
+      setShowBackendSwitcher(true);
+      serverTapCountRef.current = 0;
+    }
+  };
+
+  const handleApplyBackend = async (mode) => {
+    setBackendStatus(null);
+    const res = setBackendOverride(mode, customBackendUrl);
+    if (!res.ok) {
+      setBackendStatus({ ok: false, text: t(res.errorKey) });
+      return;
+    }
+    setOverrideMode(mode);
+    queryClient.invalidateQueries();
+    const health = await checkBackendHealth();
+    setBackendStatus({
+      ok: health.state === "healthy",
+      text: t(`health.statusLabels.${health.state}`),
+    });
+  };
 
   const persistProfilePatch = async (patch) => {
     setErrorInfo(null);
@@ -66,6 +114,7 @@ export default function SettingsPage() {
   };
 
   const handleSignOut = async () => {
+    await clearOfflineSummaries();
     await clearSession();
     queryClient.clear();
     navigate("/login", { replace: true });
@@ -76,6 +125,7 @@ export default function SettingsPage() {
     setErrorInfo(null);
     try {
       await deleteAccount();
+      await clearOfflineSummaries();
       await clearSession();
       queryClient.clear();
       navigate("/login", { replace: true });
@@ -167,15 +217,126 @@ export default function SettingsPage() {
             type="checkbox"
             checked={highContrast}
             onChange={(event) => setHighContrast(event.target.checked)}
+            aria-label={t("settings.highContrastLabel")}
             className="h-6 w-6 shrink-0 accent-brand-700"
           />
         </label>
+
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-slate-800">{t("settings.readingLevelLabel")}</p>
+          <div
+            className="grid grid-cols-2 gap-2"
+            role="group"
+            aria-label={t("settings.readingLevelLabel")}
+          >
+            {READING_LEVELS.map((item) => {
+              const active = readingLevel === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setReadingLevel(item.id);
+                    queryClient.invalidateQueries({ queryKey: ["document-analysis"] });
+                  }}
+                  aria-pressed={active}
+                  className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    active
+                      ? "btn-primary border-brand-700 bg-brand-700 text-white"
+                      : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                  }`}
+                >
+                  {t(item.labelKey)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-muted text-sm text-slate-600">{t("settings.readingLevelHelp")}</p>
+        </div>
       </section>
 
-      <section className="surface-card flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">{t("settings.serverSection")}</h2>
-        <p className="text-muted text-sm text-slate-600">{t("settings.apiBaseUrl")}</p>
-        <p className="break-all font-mono text-sm text-slate-900">{apiUrl}</p>
+      <section className="surface-card flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <button
+          type="button"
+          onClick={handleServerHeadingTap}
+          className="w-fit text-left text-base font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+        >
+          {t("settings.serverSection")}
+        </button>
+        <div>
+          <p className="text-muted text-sm text-slate-600">{t("settings.apiBaseUrl")}</p>
+          <p className="break-all font-mono text-sm text-slate-900">{apiUrl}</p>
+        </div>
+
+        {showBackendSwitcher ? (
+          <div className="mt-2 flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4">
+            <p className="text-sm font-bold text-brand-900">
+              {t("settings.backendSwitcherTitle")}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                aria-pressed={overrideMode === "primary"}
+                onClick={() => handleApplyBackend("primary")}
+                className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold ${
+                  overrideMode === "primary"
+                    ? "btn-primary border-brand-700 bg-brand-700 text-white"
+                    : "border-slate-300 bg-white text-slate-900"
+                }`}
+              >
+                {t("settings.useMainServer")}
+              </button>
+              <button
+                type="button"
+                disabled={!configuredUrls.backup}
+                aria-pressed={overrideMode === "backup"}
+                onClick={() => handleApplyBackend("backup")}
+                className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold disabled:opacity-50 ${
+                  overrideMode === "backup"
+                    ? "btn-primary border-brand-700 bg-brand-700 text-white"
+                    : "border-slate-300 bg-white text-slate-900"
+                }`}
+              >
+                {t("settings.useBackupServer")}
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="custom-backend-url"
+                className="text-xs font-semibold text-slate-800"
+              >
+                {t("settings.customServerLabel")}
+              </label>
+              <input
+                id="custom-backend-url"
+                type="url"
+                value={customBackendUrl}
+                onChange={(event) => setCustomBackendUrl(event.target.value)}
+                placeholder="https://your-tunnel.trycloudflare.com"
+                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              />
+              <button
+                type="button"
+                onClick={() => handleApplyBackend("custom")}
+                className="btn-primary min-h-[48px] w-full rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
+              >
+                {t("settings.applyCustomServer")}
+              </button>
+            </div>
+
+            {backendStatus ? (
+              <p
+                role="status"
+                className={`text-sm font-semibold ${
+                  backendStatus.ok ? "text-risk-greenText" : "text-risk-redText"
+                }`}
+              >
+                {backendStatus.text}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </section>
 
       <section className="surface-card flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-5">

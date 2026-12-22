@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowLeftRight,
   CheckCircle2,
   Clock,
   FilePlus2,
   FileText,
+  GitCommitHorizontal,
   Search,
   Trash2,
   XCircle,
@@ -93,6 +95,23 @@ export default function DocumentsPage() {
       </header>
 
       {actionError ? <ErrorState message={t(actionError.key)} code={actionError.code} /> : null}
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          to="/compare"
+          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+        >
+          <ArrowLeftRight className="h-4 w-4 text-brand-700" aria-hidden="true" />
+          <span>{t("compare.title")}</span>
+        </Link>
+        <Link
+          to="/timeline"
+          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+        >
+          <GitCommitHorizontal className="h-4 w-4 text-brand-700" aria-hidden="true" />
+          <span>{t("timeline.title")}</span>
+        </Link>
+      </div>
 
       <div className="relative">
         <Search

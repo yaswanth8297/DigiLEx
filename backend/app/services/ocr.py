@@ -9,7 +9,7 @@ from pathlib import Path
 import pypdfium2 as pdfium
 import pytesseract
 from docx import Document as DocxDocument
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 from pypdf import PdfReader
 from pytesseract import Output
 
@@ -52,8 +52,26 @@ def is_tesseract_available() -> bool:
     return shutil.which("tesseract") is not None
 
 
-def _preprocess_image(image: Image.Image) -> Image.Image:
+_DEVANAGARI_HINTS = {"hi", "hin", "hindi", "sa", "san", "sanskrit", "devanagari"}
+
+
+def _is_devanagari_hint(language_hint: str | None) -> bool:
+    return bool(language_hint and language_hint.strip().lower() in _DEVANAGARI_HINTS)
+
+
+def _preprocess_image(image: Image.Image, language_hint: str | None = None) -> Image.Image:
     gray = ImageOps.grayscale(image)
+    if _is_devanagari_hint(language_hint):
+        # Upscale small scans so Devanagari shirorekha bars and matras stay distinct.
+        width, height = gray.size
+        if width < 1400 and width > 0:
+            scale = min(2.0, 1400.0 / width)
+            gray = gray.resize(
+                (int(width * scale), int(height * scale)),
+                Image.Resampling.LANCZOS,
+            )
+        contrasted = ImageOps.autocontrast(gray, cutoff=1)
+        return contrasted.filter(ImageFilter.SHARPEN)
     return ImageOps.autocontrast(gray)
 
 
@@ -70,11 +88,13 @@ def _run_tesseract_on_image(
     if not is_tesseract_available():
         raise TesseractNotAvailableError("tesseract executable is not installed on PATH")
 
-    processed = _preprocess_image(image)
+    processed = _preprocess_image(image, language_hint=language_hint)
     lang_code = tesseract_langs_for_hint(language_hint)
+    config = "--oem 1 --psm 6" if _is_devanagari_hint(language_hint) else ""
     data = pytesseract.image_to_data(
         processed,
         lang=lang_code,
+        config=config,
         output_type=Output.DICT,
     )
 

@@ -1,8 +1,21 @@
 import { ExternalLink, FileText, Scale, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 export default function CitationSheet({ citation, onClose }) {
   const { t } = useTranslation();
+  const closeBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!citation) return undefined;
+    closeBtnRef.current?.focus();
+    const handleKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [citation, onClose]);
+
   if (!citation) {
     return null;
   }
@@ -31,10 +44,11 @@ export default function CitationSheet({ citation, onClose }) {
             </span>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label={t("glossary.close")}
-            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
