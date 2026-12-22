@@ -40,7 +40,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 runn.md
-/docs
+
 # Android / Capacitor build output
 mobile/android/.gradle/
 mobile/android/app/build/
