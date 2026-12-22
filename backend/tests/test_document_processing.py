@@ -248,12 +248,13 @@ def test_pipeline_writes_pages_masked_text_pii_map_and_clauses(
     doc_id = upload.json()["document_id"]
     job_id = upload.json()["job_id"]
 
-    # Ensure pipeline runs deterministically against test DB/storage.
+    # Ensure pipeline runs deterministically against test DB/storage without external LLM.
     run_document_job(
         job_id=job_id,
         document_id=doc_id,
         session_factory=db_session_factory,
         storage=storage_service,
+        llm_provider=DisabledLLMProvider(),
     )
 
     with db_session_factory() as db:

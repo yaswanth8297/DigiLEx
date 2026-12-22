@@ -38,5 +38,5 @@ jobs:
       - name: Run Ruff lint
         run: ruff check .
 
-      - name: Run pytest
-        run: pytest
+      - name: Run pytest with coverage
+        run: pytest --cov=app --cov-report=term-missing --cov-report=xml

@@ -50,14 +50,17 @@ def _normalize(text: str) -> str:
     return _WHITESPACE_RE.sub(" ", text.strip()).lower()
 
 
+def _clause_sort_key(clause_no: str) -> tuple[int, str]:
+    match = re.search(r"\d+", clause_no or "")
+    return (int(match.group(0)) if match else 10**9, clause_no or "")
+
+
 def _load_clauses(db: Session, document_id: str) -> list[Clause]:
-    return list(
-        db.scalars(
-            select(Clause)
-            .where(Clause.document_id == document_id)
-            .order_by(Clause.page_no, Clause.id)
-        ).all()
+    clauses = list(
+        db.scalars(select(Clause).where(Clause.document_id == document_id)).all()
     )
+    clauses.sort(key=lambda c: (c.page_no, _clause_sort_key(c.clause_no), c.id))
+    return clauses
 
 
 def compute_clause_diff(

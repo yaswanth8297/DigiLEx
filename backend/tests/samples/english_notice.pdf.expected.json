@@ -1,0 +1,6 @@
+{
+  "language": "en",
+  "synthetic_starter": true,
+  "expected_dates": ["15 days"],
+  "notes": "Starter synthetic expected.json matching tests/samples/english_notice.pdf"
+}

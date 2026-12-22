@@ -1,0 +1,23 @@
+[
+  {
+    "document": "english_rent.docx",
+    "question": "How many days notice is required to terminate this agreement?",
+    "expected_clause_no": "3",
+    "lang": "en",
+    "synthetic_starter": true
+  },
+  {
+    "document": "english_rent.docx",
+    "question": "What is the security deposit mentioned in the agreement?",
+    "expected_clause_no": "2",
+    "lang": "en",
+    "synthetic_starter": true
+  },
+  {
+    "document": "telugu_clauses.docx",
+    "question": "సెక్యూరిటీ డిపాజిట్ మొత్తం ఎంత?",
+    "expected_clause_no": "3",
+    "lang": "te",
+    "synthetic_starter": true
+  }
+]
