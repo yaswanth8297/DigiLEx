@@ -1,10 +1,10 @@
-# DigiLEx
+# DigiLEx README
 
-Plain-language legal document explainer for Android, supporting English and Telugu with cited answers, clause risk flags, and deadline tracking.
-
-> **Current status:** Phase 0 (project setup). Only the backend health endpoint, Docker setup, JavaScript mobile health-check screen, Capacitor Android project, and CI workflows exist. No product features are implemented yet.
+Plain-language legal document explainer for Android, supporting **English and Telugu** with cited Q&A, clause risk flags, deadline reminders, drafts, legal aid contacts, document comparison, case timelines, and offline lite mode.
 
 > **Disclaimer:** DigiLEx provides legal information, not legal advice.
+
+> **Status:** Phases 0–7b complete. Deployed backend runs on Render (`https://digilex-api.onrender.com/api/v1/health`) with Supabase Postgres (`pgvector`) and private S3 storage.
 
 ## Repository Structure
 
@@ -12,42 +12,44 @@ Plain-language legal document explainer for Android, supporting English and Telu
 DigiLEx/
   README.md
   AGENTS.md                 # standing rules for coding agents
-  .agents/rules/            # topic rules (backend, mobile, security)
-  docs/                     # PRD.md, API.md, TEST_PLAN.md, DEPLOYMENT.md
+  render.yaml               # free-tier Render Docker Blueprint
   docker-compose.yml        # local Postgres (pgvector) + backend
-  .github/workflows/        # backend-ci.yml, build-apk.yml
-  backend/                  # Python 3.11, FastAPI, Pydantic v2, pytest, ruff
-    app/
-      main.py
-      core/                 # config, logging, errors
-      api/                  # health route (feature routes start in Phase 1)
-      models/  schemas/
-      services/  jobs/  data/
-    tests/
-    alembic/
-    Dockerfile  pyproject.toml  requirements.txt  .env.example
-  mobile/                   # React 18, Vite, JavaScript (ES2022), Tailwind, Capacitor
-    src/
-      pages/  components/  features/  api/  i18n/  store/
+  docs/
+    PRD.md                  # source of truth (F, FR, NFR)
+    API.md                  # generated OpenAPI contract
+    DEPLOYMENT.md           # free-tier deploy + presentation-day guide
+    TEST_PLAN.md            # measured evaluation + usability template
+    COMPLIANCE.md           # FR/NFR matrix + Part C final review checklist
+    diagrams/               # Mermaid architecture, ER, and sequence diagrams
+  .github/workflows/
+    backend-ci.yml          # ruff + pytest + coverage
+    deploy-backend.yml      # tests + Render deploy hook on main
+    build-apk.yml           # debug APK (PR/main), signed release APK (v* tag)
+  backend/                  # Python 3.11, FastAPI, SQLAlchemy 2, Alembic, Tesseract
+    app/                    # api, core, models, schemas, services, jobs, prompts
+    data/                   # bilingual glossary, rights, checklists, legal aid, laws
+    scripts/                # seed_content.py, ingest_laws.py, evaluate.py, generate_api_docs.py
+    tests/                  # unit, API, integration, samples
+    Dockerfile  start.sh  requirements.txt  .env.example
+  mobile/                   # React 18, Vite, JavaScript (ES2022), Tailwind, Capacitor 7
+    src/                    # pages, components, features, api, i18n, store
+    e2e/                    # opt-in Playwright web smoke test
     android/                # Capacitor Android project
     capacitor.config.js  eslint.config.js  package.json  .env.example
 ```
 
-`backend/` and `mobile/` are independent and share nothing at build time. Their only contract is `docs/API.md` and FastAPI's OpenAPI schema.
+`backend/` and `mobile/` are completely independent and communicate only over HTTPS matching `docs/API.md`.
 
 ---
 
 ## 15-Minute Quickstart
 
 ### Prerequisites
-
-- **Git**
-- **Docker Desktop** (recommended for local Postgres + backend with Tesseract OCR)
-- **Python 3.11** (if running the backend without Docker)
+- **Git**, **Docker Desktop** (includes Postgres + `pgvector` + Tesseract `eng/tel/hin/san`)
 - **Node.js 20+** and **npm**
-- **Java 21** + **Android Studio / Android SDK** (only needed to build the APK locally; GitHub Actions builds debug APKs automatically)
+- **Java 21** + **Android SDK** (only for local APK builds; GitHub Actions builds APKs automatically)
 
-### 1. Clone and configure environment files
+### 1. Clone and configure env files (first time only)
 
 ```powershell
 git clone https://github.com/yaswanth8297/DigiLEx.git
@@ -55,51 +57,32 @@ cd DigiLEx
 Copy-Item backend\.env.example backend\.env
 Copy-Item mobile\.env.example mobile\.env
 ```
+Add your `GEMINI_API_KEY` to `backend\.env` (never commit `.env` or keystores).
 
-Never commit `.env` files or Android keystores.
-
-### 2. Run the backend
-
-**Option A — Docker Compose (recommended; includes pgvector + Tesseract):**
+### 2. Run the backend (Docker Compose)
 
 ```powershell
-docker compose up --build
+docker compose up -d --build
 ```
-
-**Option B — Local Python virtual environment:**
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Verify the health endpoint:
-
+Verify:
 ```powershell
 curl http://localhost:8000/api/v1/health
 ```
+Interactive OpenAPI docs: `http://localhost:8000/docs`.
 
-Expected response:
-
-```json
-{
-  "status": "ok",
-  "version": "0.1.0",
-  "time": "2026-12-20T13:30:00Z"
-}
+Seed curated content and sample laws once:
+```powershell
+docker exec digilex-backend python scripts/seed_content.py
+docker exec digilex-backend python scripts/ingest_laws.py
 ```
 
-Interactive OpenAPI docs are available at `http://localhost:8000/docs`.
-
-### 3. Run backend lint and tests
+### 3. Run backend lint, tests, coverage & evaluation
 
 ```powershell
 cd backend
-ruff check .
-pytest
+ruff check app tests scripts
+pytest --cov=app --cov-report=term-missing
+python scripts/evaluate.py
 ```
 
 ### 4. Run the mobile app in a browser
@@ -109,43 +92,33 @@ cd mobile
 npm install
 npm run dev
 ```
-
-Open `http://localhost:5173`. Toggle between **English** and **తెలుగు** to verify `react-i18next`. If the backend takes more than 5 seconds to respond, the screen switches to the **Waking up the server** state.
-
-Run mobile ESLint and production build:
-
+Open `http://localhost:5173`. Run lint and build:
 ```powershell
-cd mobile
 npm run lint
+$env:VITE_API_BASE_URL = "https://digilex-api.onrender.com"
 npm run build
 ```
 
-> **Note on HTTPS:** Production builds (`npm run build`) require `VITE_API_BASE_URL` to use `https://`. Loopback HTTP URLs (`localhost`, `127.0.0.1`, `10.0.2.2`) are allowed only during `npm run dev`.
+> **HTTPS rule:** Production builds (`npm run build`) require an `https://` `VITE_API_BASE_URL`. Loopback HTTP is allowed only during `npm run dev`.
 
-### 5. Build the Android debug APK
-
-Make sure `JAVA_HOME` points to **JDK 21** and `ANDROID_HOME` points to your Android SDK.
+### 5. Build the Android APK (local JDK 21 or GitHub Actions)
 
 ```powershell
 cd mobile
-$env:VITE_API_BASE_URL = "https://your-service.onrender.com"
+$env:VITE_API_BASE_URL = "https://digilex-api.onrender.com"
 npm run build
 npx cap sync android
 cd android
 .\gradlew.bat assembleDebug
 ```
-
-The debug APK is written to:
-
-`mobile/android/app/build/outputs/apk/debug/app-debug.apk`
-
-On macOS/Linux, use `./gradlew assembleDebug`.
+Output: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
+For signed release APKs via GitHub Actions on a `v*` tag, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---
 
-## CI Workflows
-
-- `.github/workflows/backend-ci.yml`: runs `ruff check .` and `pytest` on Python 3.11.
-- `.github/workflows/build-apk.yml`: runs `npm run lint`, `npm run build`, `npx cap sync android`, builds the debug APK, and uploads `digilex-debug-apk` as a workflow artifact.
-
-Deployment workflows are intentionally not added yet (Phase 6). See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the deployment skeleton and checklist.
+## Documentation
+- [`docs/PRD.md`](docs/PRD.md) — requirements and acceptance criteria
+- [`docs/API.md`](docs/API.md) — generated REST API contract
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — free-tier deployment, UptimeRobot, Cloudflare Tunnel backup
+- [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) — test results, coverage, mobile checklist, SUS study template
+- [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) — FR/NFR compliance matrix, known limitations, final review checklist
