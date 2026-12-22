@@ -70,6 +70,8 @@
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "పాస్‌వర్డ్",
     "passwordPlaceholder": "కనీసం 8 అక్షరాలు",
+    "showPassword": "పాస్‌వర్డ్ చూపించు",
+    "hidePassword": "పాస్‌వర్డ్ దాచు",
     "preferredLanguageLabel": "ఇష్టపడే భాష",
     "loginButton": "సైన్ ఇన్",
     "registerButton": "ఖాతా సృష్టించండి",

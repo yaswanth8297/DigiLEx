@@ -1,4 +1,4 @@
-import { Scale } from "lucide-react";
+import { Eye, EyeOff, Scale } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -18,6 +18,7 @@ export default function RegisterPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorInfo, setErrorInfo] = useState(null);
 
@@ -100,15 +101,30 @@ export default function RegisterPage() {
             <label htmlFor="register-password" className="text-sm font-medium text-ink-primary">
               {t("auth.passwordLabel")}
             </label>
-            <input
-              id="register-password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder={t("auth.passwordPlaceholder")}
-              className="ui-input"
-            />
+            <div className="relative">
+              <input
+                id="register-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={t("auth.passwordPlaceholder")}
+                className="ui-input pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-control text-ink-muted transition-colors hover:text-ink-primary"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+                ) : (
+                  <Eye className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           <button

@@ -70,6 +70,8 @@
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "Password",
     "passwordPlaceholder": "At least 8 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "preferredLanguageLabel": "Preferred language",
     "loginButton": "Sign in",
     "registerButton": "Create account",

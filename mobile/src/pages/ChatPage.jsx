@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { getChatHistory, sendChatQuestion, submitMessageFeedback } from "../api/chat.js";
@@ -309,57 +310,60 @@ export default function ChatPage() {
         </div>
       )}
 
-      <form
-        onSubmit={handleSend}
-        className="surface-card fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom,0px))] z-10 border-t border-line bg-surface/95 backdrop-blur lg:bottom-0 lg:left-[248px]"
-      >
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-1.5 px-4 py-2.5 sm:px-6 lg:px-10">
-          {listening ? (
-            <p role="status" className="flex items-center gap-1.5 text-xs font-medium text-risk-redText">
-              <span className="h-2 w-2 rounded-full bg-risk-redText" aria-hidden="true" />
-              {t("chat.listening")}
-            </p>
-          ) : null}
-          <div className="flex items-end gap-2">
-            <button
-              type="button"
-              onClick={handleVoiceInput}
-              disabled={sending}
-              aria-label={listening ? t("chat.stopListening") : t("chat.voiceInput")}
-              aria-pressed={listening}
-              className={`flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-control border transition-colors ${
-                listening
-                  ? "border-risk-redBorder bg-risk-redBg text-risk-redText"
-                  : "border-line-strong bg-surface text-ink-secondary hover:bg-surface-raised hover:text-ink-primary"
-              }`}
-            >
-              {listening ? (
-                <MicOff className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
-              ) : (
-                <Mic className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
-              )}
-            </button>
+      {createPortal(
+        <form
+          onSubmit={handleSend}
+          className="surface-card fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-surface/95 backdrop-blur lg:bottom-0 lg:left-[248px]"
+        >
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-1.5 px-4 py-2.5 sm:px-6 lg:px-10">
+            {listening ? (
+              <p role="status" className="flex items-center gap-1.5 text-xs font-medium text-risk-redText">
+                <span className="h-2 w-2 rounded-full bg-risk-redText" aria-hidden="true" />
+                {t("chat.listening")}
+              </p>
+            ) : null}
+            <div className="flex items-end gap-2">
+              <button
+                type="button"
+                onClick={handleVoiceInput}
+                disabled={sending}
+                aria-label={listening ? t("chat.stopListening") : t("chat.voiceInput")}
+                aria-pressed={listening}
+                className={`flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-control border transition-colors ${
+                  listening
+                    ? "border-risk-redBorder bg-risk-redBg text-risk-redText"
+                    : "border-line-strong bg-surface text-ink-secondary hover:bg-surface-raised hover:text-ink-primary"
+                }`}
+              >
+                {listening ? (
+                  <MicOff className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+                ) : (
+                  <Mic className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+                )}
+              </button>
 
-            <textarea
-              rows={1}
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              placeholder={t("chat.inputPlaceholder")}
-              aria-label={t("chat.inputPlaceholder")}
-              className="ui-input max-h-32 flex-1 resize-y py-2.5"
-            />
+              <textarea
+                rows={1}
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                placeholder={t("chat.inputPlaceholder")}
+                aria-label={t("chat.inputPlaceholder")}
+                className="ui-input max-h-32 flex-1 resize-y py-2.5"
+              />
 
-            <button
-              type="submit"
-              disabled={sending || !question.trim()}
-              aria-label={t("chat.send")}
-              className="ui-btn-primary min-w-[48px] shrink-0 px-0"
-            >
-              <Send className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
-            </button>
+              <button
+                type="submit"
+                disabled={sending || !question.trim()}
+                aria-label={t("chat.send")}
+                className="ui-btn-primary min-w-[48px] shrink-0 px-0"
+              >
+                <Send className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>,
+        document.body
+      )}
 
       <CitationSheet citation={selectedCitation} onClose={() => setSelectedCitation(null)} />
     </div>

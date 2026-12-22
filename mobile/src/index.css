@@ -60,12 +60,13 @@
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
   }
 
+  /* Use backwards fill so no lingering transform traps position:fixed descendants (e.g. chat composer). */
   .enter-rise {
-    animation: enterRise 360ms var(--ease-out-calm) both;
+    animation: enterRise 360ms var(--ease-out-calm) backwards;
   }
 
   /* High contrast accessibility theme (NFR7 >= 4.5:1; 21:1 primary) */
