@@ -13,9 +13,13 @@ from app.services.llm import LLMProvider
 from app.services.prompts import load_prompt
 
 _RELATIVE_EN_RE = re.compile(
-    r"(?i)\b(?:within|in|before|not\s+later\s+than)\s+"
+    r"(?i)\b(?:"
+    r"(?:within|in|before|not\s+later\s+than)\s+"
     r"(\d{1,3})\s*(days?|weeks?|months?)"
     r"(?:\s+(?:of|from|after)\s+[a-z0-9\s,\-]{3,40})?"
+    r"|(?:with|give|upon)\s+(\d{1,3})\s*(days?|weeks?|months?)"
+    r"\s+(?:prior\s+)?(?:written\s+)?notice"
+    r")"
 )
 _RELATIVE_TE_RE = re.compile(
     r"(\d{1,3})\s*(రోజుల?|వారాల?|నెలల?)\s*(?:లోపు|లోగా|లో|తర్వాత)"
@@ -101,7 +105,9 @@ def parse_relative_days(base_text: str) -> int | None:
     """Extract day offset from an English or Telugu relative deadline phrase."""
     en_match = _RELATIVE_EN_RE.search(base_text)
     if en_match:
-        return _unit_to_days(int(en_match.group(1)), en_match.group(2))
+        amount_str = en_match.group(1) or en_match.group(3)
+        unit_str = en_match.group(2) or en_match.group(4)
+        return _unit_to_days(int(amount_str), unit_str)
     te_match = _RELATIVE_TE_RE.search(base_text)
     if te_match:
         return _unit_to_days(int(te_match.group(1)), te_match.group(2))
@@ -169,7 +175,13 @@ def _extract_regex_deadlines(
 
     for pattern in (_RELATIVE_EN_RE, _RELATIVE_TE_RE):
         for match in pattern.finditer(text):
-            days = _unit_to_days(int(match.group(1)), match.group(2))
+            if pattern is _RELATIVE_EN_RE:
+                amount_str = match.group(1) or match.group(3)
+                unit_str = match.group(2) or match.group(4)
+            else:
+                amount_str = match.group(1)
+                unit_str = match.group(2)
+            days = _unit_to_days(int(amount_str), unit_str)
             context = _sentence_for_span(text, match.start(), match.end())
             due = (base_date + timedelta(days=days)) if base_date is not None else None
             key = (due, days, context.lower()[:80])
