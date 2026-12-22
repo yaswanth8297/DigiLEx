@@ -1,9 +1,10 @@
-import { Eye, EyeOff, Scale } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
+import BrandLogo from "../components/BrandLogo.jsx";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import ErrorState from "../components/ErrorState.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
@@ -61,12 +62,7 @@ export default function RegisterPage() {
     <main className="enter-rise mx-auto flex min-h-screen w-full max-w-[440px] flex-col justify-between px-5 py-10 sm:py-14">
       <div className="flex flex-col gap-8">
         <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Scale className="h-5 w-5 text-brand-700" strokeWidth={1.6} aria-hidden="true" />
-            <span className="font-serif text-xl font-medium text-ink-primary">
-              {t("appName")}
-            </span>
-          </div>
+          <BrandLogo size="md" wordmark={t("appName")} />
           <LanguageToggle />
         </header>
 

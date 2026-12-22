@@ -1,5 +1,6 @@
-import { Scale, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import BrandLogo from "../components/BrandLogo.jsx";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
 import { useAppStore } from "../store/useAppStore.js";
@@ -12,12 +13,7 @@ export default function SplashConsentPage() {
     <main className="enter-rise mx-auto flex min-h-screen w-full max-w-lg flex-col justify-between bg-paper px-5 py-10 sm:py-14">
       <div className="flex flex-col gap-8">
         <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Scale className="h-6 w-6 text-brand-700" strokeWidth={1.6} aria-hidden="true" />
-            <span className="font-serif text-2xl font-medium tracking-tight text-ink-primary">
-              {t("appName")}
-            </span>
-          </div>
+          <BrandLogo size="lg" wordmark={t("appName")} />
           <LanguageToggle />
         </header>
 

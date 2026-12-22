@@ -8,11 +8,11 @@ import {
   GitCommitHorizontal,
   Home,
   MessageSquare,
-  Scale,
   Settings,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
+import BrandLogo from "./BrandLogo.jsx";
 
 const PRIMARY_NAV = [
   { to: "/", labelKey: "nav.home", Icon: Home, end: true },
@@ -40,11 +40,8 @@ export default function BottomNav() {
         aria-label={t("nav.label")}
         className="surface-card fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col border-r border-line bg-surface px-4 py-6 lg:flex"
       >
-        <div className="mb-6 flex items-center gap-2.5 px-2">
-          <Scale className="h-5 w-5 shrink-0 text-brand-700" strokeWidth={1.6} aria-hidden="true" />
-          <span className="font-serif text-xl font-medium tracking-tight text-ink-primary">
-            {t("appName")}
-          </span>
+        <div className="mb-6 px-2">
+          <BrandLogo size="md" wordmark={t("appName")} />
         </div>
 
         <nav className="flex flex-col gap-1">
