@@ -92,13 +92,14 @@
     "settings": "Settings"
   },
   "home": {
-    "greeting": "Welcome back",
-    "subtitle": "Ready to explain a legal notice, rent agreement, or contract.",
+    "greeting": "Overview",
+    "subtitle": "Legal notices, agreements, risks, and upcoming deadlines in one place.",
     "statusHeading": "Backend status",
     "addDocument": "Add document",
-    "addDocumentHint": "Take photos, pick from gallery, or upload a PDF/DOCX up to 15 MB.",
+    "addDocumentHint": "Take photos, pick from gallery, or upload a PDF or DOCX up to 15 MB",
     "riskGuideTitle": "How risk levels work",
-    "riskGuideDesc": "Every risky clause is always labeled with a color, icon, and word."
+    "riskGuideDesc": "Every risky clause is labeled with a color, icon, and word",
+    "quickToolsLabel": "Tools"
   },
   "documents": {
     "title": "Documents",

@@ -7,10 +7,10 @@ export default function LoadingState({ message }) {
     <div
       role="status"
       aria-live="polite"
-      className="surface-card flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"
+      className="ui-card flex flex-col items-center justify-center gap-3 p-8 text-center"
     >
-      <Loader2 className="h-8 w-8 animate-spin text-brand-700" aria-hidden="true" />
-      <p className="text-base font-medium text-slate-700">{message ?? t("common.loading")}</p>
+      <Loader2 className="h-5 w-5 animate-spin text-brand-700" strokeWidth={1.6} aria-hidden="true" />
+      <p className="text-sm text-ink-secondary">{message ?? t("common.loading")}</p>
     </div>
   );
 }

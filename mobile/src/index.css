@@ -3,8 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --ease-out-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   html {
     font-size: 16px;
+    background-color: #f7f6f2;
+    color: #141923;
   }
 
   html[data-text-size="normal"] {
@@ -22,18 +28,48 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f7f6f2;
+    color: #141923;
     font-family:
+      "Instrument Sans",
+      "Noto Sans Telugu",
       system-ui,
       -apple-system,
       "Segoe UI",
       Roboto,
-      "Noto Sans Telugu",
       sans-serif;
+    text-rendering: optimizeLegibility;
   }
 
-  /* High contrast accessibility theme (NFR7 >= 4.5:1) */
+  /* Tabular numerals for counts, dates, clause numbers, and confidence figures */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Calm focus rings on all interactive elements */
+  :focus-visible {
+    outline: 2px solid #1b3b6f;
+    outline-offset: 2px;
+  }
+
+  /* Subtle one-time entrance (no bounce, transform + opacity only) */
+  @keyframes enterRise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .enter-rise {
+    animation: enterRise 360ms var(--ease-out-calm) both;
+  }
+
+  /* High contrast accessibility theme (NFR7 >= 4.5:1; 21:1 primary) */
+  html[data-contrast="high"],
   html[data-contrast="high"] body {
     background-color: #ffffff;
     color: #000000;
@@ -44,14 +80,15 @@
     border-color: #000000 !important;
     border-width: 2px !important;
     color: #000000 !important;
+    box-shadow: none !important;
   }
 
   html[data-contrast="high"] .text-muted {
-    color: #1e293b !important;
+    color: #141923 !important;
   }
 
   html[data-contrast="high"] .btn-primary {
-    background-color: #0f172a !important;
+    background-color: #000000 !important;
     color: #ffffff !important;
     border: 2px solid #000000 !important;
   }
@@ -69,14 +106,32 @@
     text-decoration: underline;
   }
 
-  :focus-visible {
-    outline: 2px solid #1d4ed8;
-    outline-offset: 2px;
-  }
-
   html[data-contrast="high"] :focus-visible {
     outline: 3px solid #000000 !important;
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .ui-card {
+    @apply surface-card rounded-card border border-line bg-surface shadow-soft;
+  }
+
+  .ui-btn-primary {
+    @apply btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-brand-700 px-5 text-sm font-medium text-white shadow-soft transition-colors hover:bg-brand-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ui-btn-secondary {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-raised active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ui-input {
+    @apply min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-base text-ink-primary transition-colors placeholder:text-ink-muted focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100;
+  }
+
+  /* Signature detail: fine-ruled legal margin */
+  .legal-margin {
+    @apply border-l-2 border-brand-700 pl-3.5;
   }
 }
 

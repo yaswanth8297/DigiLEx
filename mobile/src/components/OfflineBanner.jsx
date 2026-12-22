@@ -13,13 +13,14 @@ export default function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start gap-3 border-b border-slate-300 bg-slate-800 px-4 py-3 text-white"
+      className="flex items-center gap-3 border-b border-line-strong bg-ink-primary px-4 py-2.5 text-white lg:pl-[268px]"
     >
-      <WifiOff className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">{t("common.offlineTitle")}</p>
-        <p className="text-sm opacity-90">{t("common.offlineMessage")}</p>
-      </div>
+      <WifiOff className="h-4 w-4 shrink-0 text-white/80" strokeWidth={1.5} aria-hidden="true" />
+      <p className="min-w-0 flex-1 text-sm">
+        <span className="font-medium">{t("common.offlineTitle")}</span>
+        <span className="mx-1.5 opacity-60">·</span>
+        <span className="opacity-85">{t("common.offlineMessage")}</span>
+      </p>
     </div>
   );
 }

@@ -60,8 +60,8 @@ export default function ClauseReviewPage() {
         </Link>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{t("clauses.title")}</h1>
-            <p className="text-muted mt-1 text-sm text-slate-600">{t("clauses.subtitle")}</p>
+            <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("clauses.title")}</h1>
+            <p className="text-muted mt-1 text-sm text-ink-muted">{t("clauses.subtitle")}</p>
           </div>
           <LanguageToggle />
         </div>
@@ -71,10 +71,10 @@ export default function ClauseReviewPage() {
             type="button"
             onClick={() => setSortMode("risk")}
             aria-pressed={sortMode === "risk"}
-            className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold ${
+            className={`min-h-[48px] rounded-control border px-3 text-sm font-semibold ${
               sortMode === "risk"
                 ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                : "border-slate-300 bg-white text-slate-800"
+                : "border-line-strong bg-surface text-ink-secondary"
             }`}
           >
             {t("clauses.sortRisk")}
@@ -83,10 +83,10 @@ export default function ClauseReviewPage() {
             type="button"
             onClick={() => setSortMode("order")}
             aria-pressed={sortMode === "order"}
-            className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold ${
+            className={`min-h-[48px] rounded-control border px-3 text-sm font-semibold ${
               sortMode === "order"
                 ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                : "border-slate-300 bg-white text-slate-800"
+                : "border-line-strong bg-surface text-ink-secondary"
             }`}
           >
             {t("clauses.sortOrder")}
@@ -121,14 +121,14 @@ export default function ClauseReviewPage() {
             return (
               <li
                 key={clause.id}
-                className={`surface-card rounded-2xl border p-4 shadow-sm transition-colors ${
+                className={`surface-card rounded-card border p-4 shadow-soft transition-colors ${
                   isSelected
                     ? "border-brand-700 bg-brand-50/40 ring-2 ring-brand-200"
-                    : "border-slate-200 bg-white"
+                    : "border-line bg-surface"
                 }`}
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                  <span className="text-xs font-semibold text-ink-muted">
                     {t("clauses.pageClause", {
                       page: clause.page_no,
                       clause: clause.clause_no,
@@ -143,16 +143,16 @@ export default function ClauseReviewPage() {
                     type="button"
                     onClick={() => handleSelectClause(clause.id)}
                     aria-pressed={isSelected}
-                    className={`rounded-xl border p-3 text-left transition-colors ${
+                    className={`rounded-control border p-3 text-left transition-colors ${
                       isSelected
-                        ? "border-brand-500 bg-white"
-                        : "border-slate-200 bg-slate-50 hover:border-brand-300"
+                        ? "border-brand-500 bg-surface"
+                        : "border-line bg-surface-raised/60 hover:border-brand-300"
                     }`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-semibold text-ink-muted">
                       {t("clauses.originalHeading")}
                     </p>
-                    <p className="mt-1 text-base leading-relaxed text-slate-900">
+                    <p className="mt-1 text-base leading-relaxed text-ink-primary">
                       {clause.text}
                     </p>
                   </button>
@@ -162,17 +162,17 @@ export default function ClauseReviewPage() {
                       if (el) explanationRefs.current.set(clause.id, el);
                       else explanationRefs.current.delete(clause.id);
                     }}
-                    className={`rounded-xl border p-3 transition-colors ${
+                    className={`rounded-control border p-3 transition-colors ${
                       isSelected
                         ? "border-brand-700 bg-brand-50"
-                        : "border-slate-200 bg-white"
+                        : "border-line bg-surface"
                     }`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wide text-brand-800">
+                    <p className="text-xs font-semibold text-brand-800">
                       {t("clauses.explanationHeading")}
                     </p>
                     {clause.risk_reason || clause.summary ? (
-                      <div className="mt-1 space-y-2 text-base leading-relaxed text-slate-900">
+                      <div className="mt-1 space-y-2 text-base leading-relaxed text-ink-primary">
                         {clause.summary ? (
                           <p>
                             <GlossaryText
@@ -183,7 +183,7 @@ export default function ClauseReviewPage() {
                           </p>
                         ) : null}
                         {clause.risk_reason ? (
-                          <p className="text-sm font-medium text-slate-700">
+                          <p className="text-sm font-medium text-ink-secondary">
                             <GlossaryText
                               text={clause.risk_reason}
                               glossaryItems={glossary}
@@ -193,7 +193,7 @@ export default function ClauseReviewPage() {
                         ) : null}
                       </div>
                     ) : (
-                      <p className="text-muted mt-1 text-sm text-slate-500">
+                      <p className="text-muted mt-1 text-sm text-ink-muted">
                         {t("clauses.noExplanation")}
                       </p>
                     )}

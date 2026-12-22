@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlertTriangle,
-  Calendar,
+  ArrowLeftRight,
+  ArrowUpRight,
+  CheckSquare,
   ChevronRight,
-  FileText,
-  PlusCircle,
-  ShieldAlert,
+  FileEdit,
+  GitCommitHorizontal,
+  Plus,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,14 +17,19 @@ import { getDocumentAnalysis, listDocuments } from "../api/documents.js";
 import { checkBackendHealth } from "../api/health.js";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import ErrorState from "../components/ErrorState.jsx";
-import RiskBadge from "../components/RiskBadge.jsx";
 import { loadDashboardCache, saveDashboardCache } from "../features/dashboardCache.js";
 import { reconcileReminders } from "../features/notifications.js";
 import { useAppStore } from "../store/useAppStore.js";
 
+const TOOL_LINKS = [
+  { to: "/next-steps", labelKey: "nextSteps.title", Icon: CheckSquare },
+  { to: "/drafts", labelKey: "drafts.title", Icon: FileEdit },
+  { to: "/compare", labelKey: "compare.title", Icon: ArrowLeftRight },
+  { to: "/timeline", labelKey: "timeline.title", Icon: GitCommitHorizontal },
+];
+
 export default function HomePage() {
   const { t } = useTranslation();
-  const user = useAppStore((state) => state.user);
   const language = useAppStore((state) => state.language);
   const readingLevel = useAppStore((state) => state.readingLevel);
   const [cached] = useState(() => loadDashboardCache());
@@ -69,9 +75,7 @@ export default function HomePage() {
 
   useEffect(() => {
     const readyDocs = documents.filter((d) => d.status === "ready").slice(0, 5);
-    if (readyDocs.length === 0) {
-      return undefined;
-    }
+    if (readyDocs.length === 0) return undefined;
     let active = true;
     Promise.allSettled(
       readyDocs.map((d) => getDocumentAnalysis(d.id, language, readingLevel))
@@ -96,44 +100,44 @@ export default function HomePage() {
   }, [documents, language, readingLevel]);
 
   const nextThreeDeadlines = useMemo(() => deadlines.slice(0, 3), [deadlines]);
-  const recentDocs = useMemo(() => documents.slice(0, 3), [documents]);
+  const recentDocs = useMemo(() => documents.slice(0, 4), [documents]);
   const unconfirmedCount = deadlines.filter((d) => !d.confirmed).length;
   const lowOcrCount = documents.filter((d) => d.ocr_warning).length;
   const healthState = healthQuery.data?.state ?? "loading";
+  const statusDotClass =
+    healthState === "healthy"
+      ? "bg-[#16a34a]"
+      : healthState === "offline"
+        ? "bg-ink-muted"
+        : "bg-[#d97706]";
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex items-start justify-between gap-2">
+    <div className="flex flex-col gap-8">
+      {/* Editorial context header — calm status dot instead of loud pill */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
-            {t("appName")}
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold text-slate-900">
+          <div className="flex items-center gap-2 text-xs text-ink-muted">
+            <span className={`h-2 w-2 rounded-full ${statusDotClass}`} aria-hidden="true" />
+            <span>{t(`health.statusLabels.${healthState}`)}</span>
+          </div>
+          <h1 className="mt-2 font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary sm:text-4xl">
             {t("home.greeting")}
-            {user?.email ? `, ${user.email.split("@")[0]}` : ""}
           </h1>
-          <p className="text-muted mt-1 text-sm text-slate-600">{t("home.subtitle")}</p>
+          <p className="text-muted mt-1 max-w-xl text-sm text-ink-secondary">
+            {t("home.subtitle")}
+          </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-            healthState === "healthy"
-              ? "border-risk-greenBorder bg-risk-greenBg text-risk-greenText"
-              : healthState === "offline"
-                ? "border-slate-300 bg-slate-100 text-slate-700"
-                : "border-risk-amberBorder bg-risk-amberBg text-risk-amberText"
-          }`}
-        >
-          {t(`health.statusLabels.${healthState}`)}
-        </span>
+
+        <Link to="/documents/add" className="ui-btn-primary shrink-0 px-5 sm:min-h-[44px]">
+          <Plus className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
+          <span>{t("home.addDocument")}</span>
+        </Link>
       </header>
 
-      {/* Big primary action */}
       {docsQuery.isError && documents.length === 0 ? (
         <ErrorState
           message={t(
-            docsQuery.error instanceof ApiError
-              ? docsQuery.error.i18nKey
-              : "errors.UNKNOWN"
+            docsQuery.error instanceof ApiError ? docsQuery.error.i18nKey : "errors.UNKNOWN"
           )}
           code={docsQuery.error instanceof ApiError ? docsQuery.error.code : null}
           onRetry={() => {
@@ -143,127 +147,153 @@ export default function HomePage() {
         />
       ) : null}
 
-      <Link
-        to="/documents/add"
-        className="btn-primary flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-brand-700 p-5 text-white shadow-sm hover:bg-brand-800"
+      {/* Quiet numbers-only strip (unslop: no loud colored slabs, tabular-nums) */}
+      <section
+        aria-label={t("dashboard.alertsTitle")}
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
-        <div className="flex items-center gap-3">
-          <PlusCircle className="h-7 w-7 shrink-0" aria-hidden="true" />
-          <div>
-            <h2 className="text-lg font-bold">{t("home.addDocument")}</h2>
-            <p className="text-sm text-brand-100">{t("home.addDocumentHint")}</p>
-          </div>
-        </div>
-        <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-      </Link>
-
-      {/* Alerts & Red Clause Count */}
-      <section className="grid grid-cols-2 gap-3">
-        <div className="surface-card rounded-2xl border border-risk-redBorder bg-risk-redBg p-4 text-risk-redText">
-          <div className="flex items-center gap-1.5">
-            <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase">{t("dashboard.redClausesLabel")}</span>
-          </div>
-          <p className="mt-2 text-3xl font-bold">{redClauseCount}</p>
+        <div className="ui-card flex flex-col gap-1.5 p-5">
+          <p className="text-muted text-xs text-ink-muted">{t("documents.title")}</p>
+          <p className="tabular-nums text-3xl font-medium tracking-tight text-ink-primary">
+            {documents.length}
+          </p>
         </div>
 
-        <Link
-          to="/deadlines"
-          className="surface-card flex flex-col justify-between rounded-2xl border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText"
-        >
-          <div className="flex items-center gap-1.5">
-            <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase">{t("dashboard.alertsTitle")}</span>
-          </div>
-          <div className="mt-2 space-y-0.5 text-sm font-semibold">
-            <p>
-              {unconfirmedCount} {t("dashboard.unconfirmedLabel")}
-            </p>
-            {lowOcrCount > 0 ? (
-              <p>
-                {lowOcrCount} {t("dashboard.lowOcrLabel")}
-              </p>
-            ) : null}
-          </div>
+        <div className="ui-card flex flex-col gap-1.5 p-5">
+          <p className="text-muted text-xs text-ink-muted">{t("dashboard.redClausesLabel")}</p>
+          <p
+            className={`tabular-nums text-3xl font-medium tracking-tight ${
+              redClauseCount > 0 ? "text-risk-redText" : "text-ink-primary"
+            }`}
+          >
+            {redClauseCount}
+          </p>
+        </div>
+
+        <Link to="/deadlines" className="ui-card flex flex-col gap-1.5 p-5 transition-colors hover:bg-surface-raised">
+          <p className="text-muted text-xs text-ink-muted">{t("dashboard.unconfirmedLabel")}</p>
+          <p
+            className={`tabular-nums text-3xl font-medium tracking-tight ${
+              unconfirmedCount > 0 ? "text-risk-amberText" : "text-ink-primary"
+            }`}
+          >
+            {unconfirmedCount}
+          </p>
         </Link>
+
+        <div className="ui-card flex flex-col gap-1.5 p-5">
+          <p className="text-muted text-xs text-ink-muted">{t("dashboard.lowOcrLabel")}</p>
+          <p className="tabular-nums text-3xl font-medium tracking-tight text-ink-primary">
+            {lowOcrCount}
+          </p>
+        </div>
       </section>
 
-      {/* Next 3 Deadlines */}
-      <section className="surface-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <Calendar className="h-5 w-5 text-brand-700" aria-hidden="true" />
-            <span>{t("dashboard.nextDeadlines")}</span>
-          </h2>
-          <Link
-            to="/deadlines"
-            className="inline-flex min-h-[48px] items-center text-sm font-semibold text-brand-700"
-          >
-            {t("dashboard.viewAllDeadlines")}
-          </Link>
-        </div>
-        {nextThreeDeadlines.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">{t("dashboard.noDeadlines")}</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
-            {nextThreeDeadlines.map((dl) => (
-              <li key={dl.id} className="flex items-center justify-between gap-2 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-900">{dl.title}</p>
-                  <p className="text-xs text-slate-500">{dl.document_title}</p>
-                </div>
-                <span className="shrink-0 font-mono text-xs font-semibold text-brand-800">
-                  {dl.due_date ?? t("deadlines.unconfirmedBadge")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {/* Asymmetric 2-column reading workspace on desktop */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Primary left column: Upcoming deadlines with legal margin rule */}
+        <section className="ui-card flex flex-col p-6 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2 pb-4">
+            <h2 className="text-base font-semibold text-ink-primary">
+              {t("dashboard.nextDeadlines")}
+            </h2>
+            <Link
+              to="/deadlines"
+              className="inline-flex min-h-[40px] items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
+            >
+              <span>{t("dashboard.viewAllDeadlines")}</span>
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+          </div>
 
-      {/* Recent Documents */}
-      <section className="surface-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <FileText className="h-5 w-5 text-brand-700" aria-hidden="true" />
-            <span>{t("dashboard.recentDocs")}</span>
-          </h2>
-          <Link
-            to="/documents"
-            className="inline-flex min-h-[48px] items-center text-sm font-semibold text-brand-700"
-          >
-            {t("dashboard.viewAllDocs")}
-          </Link>
-        </div>
-        {recentDocs.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">{t("documents.emptyTitle")}</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
-            {recentDocs.map((doc) => (
-              <li key={doc.id}>
-                <Link
-                  to={
-                    doc.status === "ready"
-                      ? `/documents/${doc.id}/summary`
-                      : `/documents/${doc.id}/processing`
-                  }
-                  className="flex min-h-[48px] items-center justify-between gap-2 py-2"
-                >
-                  <span className="truncate text-sm font-semibold text-slate-900">
-                    {doc.title}
+          {nextThreeDeadlines.length === 0 ? (
+            <p className="border-t border-line py-8 text-sm text-ink-muted">
+              {t("dashboard.noDeadlines")}
+            </p>
+          ) : (
+            <ul className="divide-y divide-line border-t border-line">
+              {nextThreeDeadlines.map((dl) => (
+                <li key={dl.id} className="flex items-start justify-between gap-4 py-4">
+                  <div className="legal-margin min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-ink-primary">{dl.title}</p>
+                    <p className="text-muted mt-0.5 truncate text-xs text-ink-muted">
+                      {dl.document_title}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-ink-secondary">
+                    {dl.due_date ?? t("deadlines.unconfirmedBadge")}
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <div className="flex flex-wrap gap-2">
-        <RiskBadge level="green" />
-        <RiskBadge level="amber" />
-        <RiskBadge level="red" />
+        {/* Secondary right column: Recent documents + mobile-visible quick tools */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <section className="ui-card flex flex-col p-6">
+            <div className="flex items-center justify-between gap-2 pb-4">
+              <h2 className="text-base font-semibold text-ink-primary">
+                {t("dashboard.recentDocs")}
+              </h2>
+              <Link
+                to="/documents"
+                className="inline-flex min-h-[40px] items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
+              >
+                <span>{t("dashboard.viewAllDocs")}</span>
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {recentDocs.length === 0 ? (
+              <p className="border-t border-line py-6 text-sm text-ink-muted">
+                {t("documents.emptyTitle")}
+              </p>
+            ) : (
+              <ul className="divide-y divide-line border-t border-line">
+                {recentDocs.map((doc) => (
+                  <li key={doc.id}>
+                    <Link
+                      to={
+                        doc.status === "ready"
+                          ? `/documents/${doc.id}/summary`
+                          : `/documents/${doc.id}/processing`
+                      }
+                      className="flex min-h-[48px] items-center justify-between gap-3 py-2 transition-colors hover:text-brand-700"
+                    >
+                      <span className="truncate text-sm font-medium text-ink-primary">
+                        {doc.title}
+                      </span>
+                      <ChevronRight
+                        className="h-4 w-4 shrink-0 text-ink-muted"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="ui-card p-5 lg:hidden">
+            <h2 className="mb-3 text-sm font-medium text-ink-muted">
+              {t("home.quickToolsLabel")}
+            </h2>
+            <div className="grid grid-cols-2 gap-2">
+              {TOOL_LINKS.map(({ to, labelKey, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="flex min-h-[48px] items-center gap-2 rounded-control border border-line bg-surface-raised/60 px-3 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-raised"
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-ink-secondary" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="truncate">{t(labelKey)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
 
       <DisclaimerBanner />

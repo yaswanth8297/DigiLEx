@@ -28,9 +28,9 @@ export default function RiskBadge({ level = "green" }) {
 
   return (
     <span
-      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${config.container}`}
+      className={`inline-flex min-h-[28px] items-center gap-1.5 rounded-[6px] border px-2.5 py-0.5 text-xs font-medium ${config.container}`}
     >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
       <span>{t(`risk.${normalized}`)}</span>
     </span>
   );

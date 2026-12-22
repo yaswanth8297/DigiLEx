@@ -137,8 +137,8 @@ export default function DraftsPage() {
         </Link>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{t("drafts.title")}</h1>
-            <p className="text-muted mt-1 text-base text-slate-700">{t("drafts.subtitle")}</p>
+            <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("drafts.title")}</h1>
+            <p className="text-muted mt-1 text-base text-ink-secondary">{t("drafts.subtitle")}</p>
           </div>
           <LanguageToggle />
         </div>
@@ -151,7 +151,7 @@ export default function DraftsPage() {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900"
+          className="rounded-control border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900"
         >
           {notice}
         </p>
@@ -167,8 +167,8 @@ export default function DraftsPage() {
         />
       ) : (
         <>
-          <section className="surface-card flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900">{t("drafts.templateLabel")}</h2>
+          <section className="surface-card flex flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
+            <h2 className="text-base font-semibold text-ink-primary">{t("drafts.templateLabel")}</h2>
             <div className="flex flex-col gap-2" role="group" aria-label={t("drafts.templateLabel")}>
               {templates.map((tpl) => {
                 const selected = tpl.id === activeTemplate?.id;
@@ -178,14 +178,14 @@ export default function DraftsPage() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => handleTemplateSelect(tpl.id)}
-                    className={`flex min-h-[56px] w-full flex-col items-start rounded-xl border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    className={`flex min-h-[56px] w-full flex-col items-start rounded-control border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                       selected
                         ? "border-brand-700 bg-brand-50 ring-2 ring-brand-200"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
+                        : "border-line bg-surface hover:bg-surface-raised/60"
                     }`}
                   >
-                    <span className="text-base font-bold text-slate-900">{tpl.title}</span>
-                    <span className="text-muted mt-0.5 text-sm text-slate-700">
+                    <span className="text-base font-semibold text-ink-primary">{tpl.title}</span>
+                    <span className="text-muted mt-0.5 text-sm text-ink-secondary">
                       {tpl.description}
                     </span>
                   </button>
@@ -197,15 +197,15 @@ export default function DraftsPage() {
           {activeTemplate ? (
             <form
               onSubmit={handleGenerate}
-              className="surface-card flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="surface-card flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft"
             >
-              <h2 className="text-base font-bold text-slate-900">{t("drafts.questionsLabel")}</h2>
+              <h2 className="text-base font-semibold text-ink-primary">{t("drafts.questionsLabel")}</h2>
 
               {(activeTemplate.questions ?? []).map((q) => {
                 const fieldId = `draft-q-${q.key}`;
                 return (
                   <div key={q.key} className="flex flex-col gap-1.5">
-                    <label htmlFor={fieldId} className="text-sm font-semibold text-slate-900">
+                    <label htmlFor={fieldId} className="text-sm font-semibold text-ink-primary">
                       {q.label}
                       {q.required ? (
                         <span className="ml-1 text-red-700" aria-hidden="true">
@@ -219,7 +219,7 @@ export default function DraftsPage() {
                       required={Boolean(q.required)}
                       value={answers[q.key] ?? ""}
                       onChange={(event) => handleAnswerChange(q.key, event.target.value)}
-                      className="min-h-[48px] w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                      className="min-h-[48px] w-full resize-y rounded-control border border-line-strong bg-surface px-3 py-2.5 text-base text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
                     />
                   </div>
                 );
@@ -228,7 +228,7 @@ export default function DraftsPage() {
               <button
                 type="submit"
                 disabled={generating}
-                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-60"
+                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-60"
               >
                 {generating ? (
                   <>
@@ -246,12 +246,12 @@ export default function DraftsPage() {
           ) : null}
 
           {draftResult ? (
-            <section className="surface-card flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="surface-card flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">{draftResult.title}</h2>
+                <h2 className="text-lg font-semibold text-ink-primary">{draftResult.title}</h2>
                 <label
                   htmlFor="draft-editor"
-                  className="text-muted mt-1 block text-sm font-medium text-slate-700"
+                  className="text-muted mt-1 block text-sm font-medium text-ink-secondary"
                 >
                   {t("drafts.editorLabel")}
                 </label>
@@ -259,7 +259,7 @@ export default function DraftsPage() {
 
               <div
                 role="note"
-                className="flex items-start gap-2.5 rounded-xl border border-risk-amberBorder bg-risk-amberBg p-3 text-sm font-medium text-risk-amberText"
+                className="flex items-start gap-2.5 rounded-control border border-risk-amberBorder bg-risk-amberBg p-3 text-sm font-medium text-risk-amberText"
               >
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{t("drafts.lawyerWarning")}</span>
@@ -271,14 +271,14 @@ export default function DraftsPage() {
                 value={editedText}
                 onChange={(event) => setEditedText(event.target.value)}
                 aria-label={t("drafts.editorLabel")}
-                className="w-full resize-y rounded-xl border border-slate-300 bg-white p-3.5 text-base leading-relaxed text-slate-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                className="w-full resize-y rounded-control border border-line-strong bg-surface p-3.5 text-base leading-relaxed text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
               />
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={handleShareText}
-                  className="btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                  className="btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                 >
                   <Share2 className="h-5 w-5" aria-hidden="true" />
                   <span>{t("drafts.shareText")}</span>
@@ -286,7 +286,7 @@ export default function DraftsPage() {
                 <button
                   type="button"
                   onClick={handleSharePdf}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-brand-700 bg-white px-4 py-2 text-base font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-brand-700 bg-surface px-4 py-2 text-base font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
                 >
                   <FileDown className="h-5 w-5" aria-hidden="true" />
                   <span>{t("drafts.sharePdf")}</span>

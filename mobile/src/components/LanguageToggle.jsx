@@ -20,7 +20,7 @@ export default function LanguageToggle({ onChange }) {
 
   return (
     <div
-      className="surface-card inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+      className="surface-card inline-flex shrink-0 rounded-control border border-line-strong bg-surface-raised p-1"
       role="group"
       aria-label={t("languageLabel")}
     >
@@ -32,10 +32,10 @@ export default function LanguageToggle({ onChange }) {
             type="button"
             onClick={() => handleSelect(lang.code)}
             aria-pressed={isActive}
-            className={`min-h-[48px] min-w-[72px] rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+            className={`min-h-[48px] min-w-[72px] rounded-[7px] px-3.5 text-sm font-medium transition-colors sm:min-h-[40px] ${
               isActive
-                ? "btn-primary bg-brand-700 text-white"
-                : "text-slate-700 hover:bg-slate-100"
+                ? "btn-primary bg-surface text-ink-primary shadow-soft"
+                : "text-ink-muted hover:text-ink-primary"
             }`}
           >
             {lang.label}

@@ -9,41 +9,37 @@ export default function SplashConsentPage() {
   const acceptConsent = useAppStore((state) => state.acceptConsent);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-between px-4 py-8">
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-sm">
-              <Scale className="h-6 w-6" aria-hidden="true" />
+    <main className="enter-rise mx-auto flex min-h-screen w-full max-w-lg flex-col justify-between bg-paper px-5 py-10 sm:py-14">
+      <div className="flex flex-col gap-8">
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Scale className="h-6 w-6 text-brand-700" strokeWidth={1.6} aria-hidden="true" />
+            <span className="font-serif text-2xl font-medium tracking-tight text-ink-primary">
+              {t("appName")}
             </span>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
-                {t("consent.eyebrow")}
-              </p>
-              <h1 className="text-2xl font-bold text-slate-900">{t("appName")}</h1>
-            </div>
           </div>
-        </div>
+          <LanguageToggle />
+        </header>
 
-        <div>
-          <p className="text-lg font-semibold leading-snug text-slate-900">
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-medium text-ink-muted">{t("consent.eyebrow")}</p>
+          <h1 className="font-serif text-4xl font-normal leading-[1.12] tracking-[-0.02em] text-ink-primary sm:text-[42px]">
             {t("consent.title")}
+          </h1>
+          <p className="max-w-md text-base leading-relaxed text-ink-secondary">
+            {t("tagline")}
           </p>
-          <p className="mt-2 text-sm font-medium text-slate-700">{t("consent.chooseLanguage")}</p>
-          <div className="mt-2">
-            <LanguageToggle />
-          </div>
         </div>
 
-        <section className="surface-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-brand-800">
-            <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-semibold">{t("consent.privacyHeading")}</h2>
+        <section className="ui-card p-6">
+          <div className="flex items-center gap-2 text-ink-primary">
+            <ShieldCheck className="h-[18px] w-[18px] shrink-0 text-brand-700" strokeWidth={1.5} aria-hidden="true" />
+            <h2 className="text-sm font-semibold">{t("consent.privacyHeading")}</h2>
           </div>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed text-slate-700">
-            <li>{t("consent.privacyPoint1")}</li>
-            <li>{t("consent.privacyPoint2")}</li>
-            <li>{t("consent.privacyPoint3")}</li>
+          <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-secondary">
+            <li className="legal-margin">{t("consent.privacyPoint1")}</li>
+            <li className="legal-margin">{t("consent.privacyPoint2")}</li>
+            <li className="legal-margin">{t("consent.privacyPoint3")}</li>
           </ul>
         </section>
 
@@ -51,11 +47,7 @@ export default function SplashConsentPage() {
       </div>
 
       <div className="mt-8">
-        <button
-          type="button"
-          onClick={acceptConsent}
-          className="btn-primary min-h-[52px] w-full rounded-xl bg-brand-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
-        >
+        <button type="button" onClick={acceptConsent} className="ui-btn-primary min-h-[52px] w-full text-base">
           {t("consent.agreeButton")}
         </button>
       </div>

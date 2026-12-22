@@ -33,8 +33,8 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen pb-24">
-      <main className="mx-auto w-full max-w-xl px-4 py-6">
+    <div className="min-h-screen bg-paper pb-24 lg:pb-10 lg:pl-[248px]">
+      <main className="enter-rise mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         <Outlet />
       </main>
       <BottomNav />

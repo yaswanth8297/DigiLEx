@@ -46,10 +46,10 @@ export default function TimelinePage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{caseId ? t("timeline.allCases") : t("documents.title")}</span>
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">
           {caseId ? `${t("timeline.title")}: ${caseId}` : t("timeline.title")}
         </h1>
-        <p className="text-muted text-base text-slate-700">{t("timeline.subtitle")}</p>
+        <p className="text-muted text-base text-ink-secondary">{t("timeline.subtitle")}</p>
       </header>
 
       {!caseId ? (
@@ -63,7 +63,7 @@ export default function TimelinePage() {
             action={
               <Link
                 to="/documents/add"
-                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2 text-base font-semibold text-white"
+                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white"
               >
                 {t("documents.addButton")}
               </Link>
@@ -75,13 +75,13 @@ export default function TimelinePage() {
               <li key={name}>
                 <Link
                   to={`/cases/${encodeURIComponent(name)}/timeline`}
-                  className="surface-card flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-brand-500"
+                  className="surface-card flex min-h-[64px] items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-soft hover:border-brand-500"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-bold text-slate-900">{name}</p>
+                    <p className="truncate text-base font-semibold text-ink-primary">{name}</p>
                     <p className="text-sm text-brand-700">{t("timeline.openCase")}</p>
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-slate-600" aria-hidden="true" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -101,7 +101,7 @@ export default function TimelinePage() {
         />
       ) : (
         <>
-          <p className="text-sm font-semibold text-slate-700">
+          <p className="text-sm font-semibold text-ink-secondary">
             {t("timeline.docCount", { count: timelineQuery.data?.document_count ?? 0 })}
           </p>
 
@@ -112,7 +112,7 @@ export default function TimelinePage() {
               return (
                 <li
                   key={`ev-${idx}`}
-                  className="surface-card relative rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="surface-card relative rounded-card border border-line bg-surface p-4 shadow-soft"
                 >
                   <span
                     aria-hidden="true"
@@ -121,22 +121,22 @@ export default function TimelinePage() {
                     }`}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-brand-800">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                       {isDeadline ? t("timeline.eventDeadline") : t("timeline.eventDocument")}
                     </span>
-                    <span className="font-mono text-xs font-semibold text-slate-700">
+                    <span className="font-mono text-xs font-semibold text-ink-secondary">
                       {ev.date ?? "—"}
                     </span>
                   </div>
                   <Link
                     to={`/documents/${ev.document_id}/summary`}
-                    className="mt-1 block text-base font-bold text-slate-900 hover:text-brand-700"
+                    className="mt-1 block text-base font-semibold text-ink-primary hover:text-brand-700"
                   >
                     {ev.title}
                   </Link>
                   {ev.document_title && ev.document_title !== ev.title ? (
-                    <p className="text-muted text-sm text-slate-600">{ev.document_title}</p>
+                    <p className="text-muted text-sm text-ink-muted">{ev.document_title}</p>
                   ) : null}
                 </li>
               );
@@ -144,8 +144,8 @@ export default function TimelinePage() {
           </ol>
 
           {(timelineQuery.data?.undated_events ?? []).length > 0 ? (
-            <section className="surface-card flex flex-col gap-2 rounded-2xl border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText">
-              <h2 className="text-base font-bold">{t("timeline.undatedHeading")}</h2>
+            <section className="surface-card flex flex-col gap-2 rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText">
+              <h2 className="text-base font-semibold">{t("timeline.undatedHeading")}</h2>
               <ul className="space-y-1.5 text-sm">
                 {timelineQuery.data.undated_events.map((ev, idx) => (
                   <li key={`undated-${idx}`}>
@@ -155,7 +155,7 @@ export default function TimelinePage() {
               </ul>
               <Link
                 to="/deadlines"
-                className="mt-1 inline-flex min-h-[48px] w-fit items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-risk-amberText border border-risk-amberBorder"
+                className="mt-1 inline-flex min-h-[48px] w-fit items-center rounded-control bg-surface px-4 py-2 text-sm font-semibold text-risk-amberText border border-risk-amberBorder"
               >
                 {t("deadlines.title")}
               </Link>
