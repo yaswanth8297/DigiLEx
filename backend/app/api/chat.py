@@ -11,6 +11,7 @@ from app.api.deps import get_current_user, get_embeddings, get_llm
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.errors import AppError
+from app.core.rate_limit import ai_rate_limiter
 from app.models import Chat, Document, Message, User
 from app.schemas.chat import (
     ChatAnswerResponse,
@@ -50,6 +51,17 @@ def ask_document(
     embedding_provider: Annotated[EmbeddingProvider, Depends(get_embeddings)],
 ) -> ChatAnswerResponse:
     """Answer a question strictly from retrieved document and law passages with citations."""
+    allowed, retry_after = ai_rate_limiter.check_and_record(
+        key=f"ai:{current_user.id}",
+        limit=settings.ai_rate_limit_per_minute,
+        window_seconds=60.0,
+    )
+    if not allowed:
+        raise AppError(
+            status_code=429,
+            code="RATE_LIMITED",
+            message=f"Too many AI requests. Please retry in {retry_after} seconds.",
+        )
     document = _get_owned_document(db, document_id, current_user.id)
     if not llm_provider.is_enabled:
         raise AppError(

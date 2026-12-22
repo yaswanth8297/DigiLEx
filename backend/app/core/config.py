@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     refresh_token_expire_days: int = 7
     login_rate_limit_per_minute: int = 5
+    ai_rate_limit_per_minute: int = 20
 
     # Storage
     storage_backend: Literal["local", "s3"] = "local"

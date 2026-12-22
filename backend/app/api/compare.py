@@ -7,8 +7,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_llm
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.errors import AppError
+from app.core.rate_limit import ai_rate_limiter
 from app.models import Document, User
 from app.schemas.compare import CaseTimelineResponse, CompareRequest, CompareResponse
 from app.services.analysis import normalize_output_language
@@ -33,9 +35,21 @@ def compare_two_documents(
     payload: CompareRequest,
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
     llm_provider: Annotated[LLMProvider, Depends(get_llm)],
 ) -> CompareResponse:
     """Compare two owned documents and return added, removed, and changed clauses (FR24)."""
+    allowed, retry_after = ai_rate_limiter.check_and_record(
+        key=f"ai:{current_user.id}",
+        limit=settings.ai_rate_limit_per_minute,
+        window_seconds=60.0,
+    )
+    if not allowed:
+        raise AppError(
+            status_code=429,
+            code="RATE_LIMITED",
+            message=f"Too many AI requests. Please retry in {retry_after} seconds.",
+        )
     if payload.document_a_id == payload.document_b_id:
         raise AppError(
             status_code=400,

@@ -1,4 +1,4 @@
-"""In-memory sliding-window rate limiter for auth endpoints."""
+"""In-memory sliding-window rate limiters for auth and AI endpoints."""
 
 import threading
 import time
@@ -38,3 +38,4 @@ class SlidingWindowRateLimiter:
 
 
 login_rate_limiter = SlidingWindowRateLimiter()
+ai_rate_limiter = SlidingWindowRateLimiter()

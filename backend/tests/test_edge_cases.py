@@ -83,3 +83,41 @@ def test_segment_clauses_handles_headings_and_blank_pages() -> None:
 def test_load_prompt_missing_raises() -> None:
     with pytest.raises(FileNotFoundError):
         load_prompt("summary", version="v999")
+
+
+def test_ai_rate_limiter_blocks_excess_requests(client: TestClient) -> None:
+    from app.core.rate_limit import ai_rate_limiter
+
+    ai_rate_limiter.reset()
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={"email": "rl-ai@example.com", "password": "StrongPassword123"},
+    )
+    assert reg.status_code == 201
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    user_id = reg.json()["user"]["id"]
+
+    # Fill the per-user bucket up to the limit (20/min default)
+    for _ in range(20):
+        allowed, _ = ai_rate_limiter.check_and_record(f"ai:{user_id}", limit=20)
+        assert allowed is True
+
+    res = client.post(
+        "/api/v1/drafts",
+        json={"template": "rti_application", "answers": {}, "lang": "en"},
+        headers=headers,
+    )
+    assert res.status_code == 429
+    assert res.json()["error"]["code"] == "RATE_LIMITED"
+    ai_rate_limiter.reset()
+
+
+def test_dates_detects_notice_period_relative_deadline() -> None:
+    from app.services.dates import detect_deadlines
+
+    found = detect_deadlines(
+        "Either party may terminate this agreement with 30 days written notice.",
+        llm_provider=None,
+    )
+    assert len(found) >= 1
+    assert any(item.relative_days == 30 for item in found)
