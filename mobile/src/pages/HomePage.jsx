@@ -10,10 +10,12 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { ApiError } from "../api/client.js";
 import { listDeadlines } from "../api/deadlines.js";
 import { getDocumentAnalysis, listDocuments } from "../api/documents.js";
 import { checkBackendHealth } from "../api/health.js";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
+import ErrorState from "../components/ErrorState.jsx";
 import RiskBadge from "../components/RiskBadge.jsx";
 import { loadDashboardCache, saveDashboardCache } from "../features/dashboardCache.js";
 import { reconcileReminders } from "../features/notifications.js";
@@ -126,6 +128,21 @@ export default function HomePage() {
       </header>
 
       {/* Big primary action */}
+      {docsQuery.isError && documents.length === 0 ? (
+        <ErrorState
+          message={t(
+            docsQuery.error instanceof ApiError
+              ? docsQuery.error.i18nKey
+              : "errors.UNKNOWN"
+          )}
+          code={docsQuery.error instanceof ApiError ? docsQuery.error.code : null}
+          onRetry={() => {
+            docsQuery.refetch();
+            deadlinesQuery.refetch();
+          }}
+        />
+      ) : null}
+
       <Link
         to="/documents/add"
         className="btn-primary flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-brand-700 p-5 text-white shadow-sm hover:bg-brand-800"
