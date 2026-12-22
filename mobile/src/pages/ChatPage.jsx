@@ -4,6 +4,7 @@ import {
   Flag,
   Loader2,
   Mic,
+  MicOff,
   Send,
   ThumbsDown,
   ThumbsUp,
@@ -24,6 +25,7 @@ import LoadingState from "../components/LoadingState.jsx";
 import {
   listenWithNativeSpeech,
   speakWithNativeTts,
+  stopNativeSpeech,
   stopNativeTts,
 } from "../features/voice.js";
 import { useAppStore } from "../store/useAppStore.js";
@@ -63,6 +65,7 @@ export default function ChatPage() {
   }, [messages.length, sending]);
 
   useEffect(() => () => {
+    stopNativeSpeech();
     stopNativeTts();
   }, []);
 
@@ -92,6 +95,11 @@ export default function ChatPage() {
 
   const handleVoiceInput = async () => {
     setVoiceNotice(null);
+    if (listening) {
+      stopNativeSpeech();
+      setListening(false);
+      return;
+    }
     setListening(true);
     const result = await listenWithNativeSpeech(language);
     setListening(false);
@@ -180,7 +188,7 @@ export default function ChatPage() {
           onRetry={() => historyQuery.refetch()}
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 pb-28">
           {messages.length === 0 ? (
             <p className="surface-card rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-base text-slate-600">
               {t("chat.emptyPrompt")}
@@ -299,45 +307,59 @@ export default function ChatPage() {
               <span>{t("chat.thinking")}</span>
             </div>
           ) : null}
-          <div ref={endRef} />
+          <div ref={endRef} className="scroll-mb-36" />
         </div>
       )}
 
       <form
         onSubmit={handleSend}
-        className="surface-card flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
+        className="surface-card fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom,0px))] z-10 border-t border-slate-200 bg-white/95 shadow-sm backdrop-blur"
       >
-        <button
-          type="button"
-          onClick={handleVoiceInput}
-          disabled={sending || listening}
-          aria-label={t("chat.voiceInput")}
-          className={`flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border ${
-            listening
-              ? "border-risk-redBorder bg-risk-redBg text-risk-redText"
-              : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-          }`}
-        >
-          <Mic className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-1.5 px-4 py-2">
+          {listening ? (
+            <p role="status" className="text-xs font-semibold text-risk-redText">
+              {t("chat.listening")}
+            </p>
+          ) : null}
+          <div className="flex items-end gap-2">
+            <button
+              type="button"
+              onClick={handleVoiceInput}
+              disabled={sending}
+              aria-label={listening ? t("chat.stopListening") : t("chat.voiceInput")}
+              aria-pressed={listening}
+              className={`flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border ${
+                listening
+                  ? "animate-pulse border-risk-redBorder bg-risk-redBg text-risk-redText"
+                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              {listening ? (
+                <MicOff className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Mic className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
 
-        <textarea
-          rows={1}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder={t("chat.inputPlaceholder")}
-          aria-label={t("chat.inputPlaceholder")}
-          className="max-h-32 min-h-[48px] flex-1 resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-base text-slate-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
-        />
+            <textarea
+              rows={1}
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder={t("chat.inputPlaceholder")}
+              aria-label={t("chat.inputPlaceholder")}
+              className="max-h-32 min-h-[48px] flex-1 resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+            />
 
-        <button
-          type="submit"
-          disabled={sending || !question.trim()}
-          aria-label={t("chat.send")}
-          className="btn-primary flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white hover:bg-brand-800 disabled:opacity-50"
-        >
-          <Send className="h-5 w-5" aria-hidden="true" />
-        </button>
+            <button
+              type="submit"
+              disabled={sending || !question.trim()}
+              aria-label={t("chat.send")}
+              className="btn-primary flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white hover:bg-brand-800 disabled:opacity-50"
+            >
+              <Send className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </form>
 
       <CitationSheet citation={selectedCitation} onClose={() => setSelectedCitation(null)} />

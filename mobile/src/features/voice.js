@@ -43,15 +43,43 @@ export async function listenWithNativeSpeech(lang) {
       language: localeForLang(lang),
       maxResults: 1,
       partialResults: false,
-      popup: true,
+      popup: false,
     });
     const transcript = (result?.matches?.[0] ?? "").trim();
     if (!transcript) {
       return { ok: false, errorKey: "chat.voiceNoSpeech" };
     }
     return { ok: true, text: transcript };
-  } catch {
+  } catch (err) {
+    const msg = String(err?.message ?? "").toLowerCase();
+    if (msg.includes("permission")) {
+      return { ok: false, errorKey: "chat.voicePermissionDenied" };
+    }
+    if (msg.includes("no match") || msg.includes("no speech")) {
+      return { ok: false, errorKey: "chat.voiceNoSpeech" };
+    }
+    if (msg.includes("network")) {
+      return { ok: false, errorKey: "errors.NETWORK_ERROR" };
+    }
     return { ok: false, errorKey: "chat.voiceLangUnsupported" };
+  }
+}
+
+/**
+ * Stop active native speech recognition without blocking.
+ *
+ * The Android plugin's stop() method does not resolve its JS promise, so we fire-and-forget.
+ *
+ * @returns {void}
+ */
+export function stopNativeSpeech() {
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
+  try {
+    SpeechRecognition.stop().catch(() => {});
+  } catch {
+    // Ignore stop errors when nothing is listening.
   }
 }
 

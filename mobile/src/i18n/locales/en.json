@@ -239,6 +239,8 @@
     "report": "Report",
     "feedbackSaved": "Feedback saved",
     "voiceInput": "Speak question",
+    "listening": "Listening... tap mic to stop",
+    "stopListening": "Stop listening",
     "readAloud": "Read aloud",
     "stopSpeaking": "Stop reading",
     "voiceNativeOnly": "Voice input uses native Android speech recognition. Use the APK on a phone.",

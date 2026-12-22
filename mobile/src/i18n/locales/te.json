@@ -239,6 +239,8 @@
     "report": "ఫిర్యాదు",
     "feedbackSaved": "ఫీడ్‌బ్యాక్ సేవ్ అయింది",
     "voiceInput": "మాట్లాడి ప్రశ్నించండి",
+    "listening": "వింటోంది... ఆపడానికి మైక్ నొక్కండి",
+    "stopListening": "వినడం ఆపు",
     "readAloud": "చదివి వినిపించు",
     "stopSpeaking": "చదవడం ఆపు",
     "voiceNativeOnly": "వాయిస్ ఇన్‌పుట్ Android యాప్ (APK) లో మాత్రమే పనిచేస్తుంది.",
