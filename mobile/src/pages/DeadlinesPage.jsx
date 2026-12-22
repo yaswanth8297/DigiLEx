@@ -1,0 +1,432 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bell, Calendar as CalendarIcon, CheckCircle2, Clock, List } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ApiError } from "../api/client.js";
+import { exportDeadlineIcs, listDeadlines, updateDeadline } from "../api/deadlines.js";
+import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
+import EmptyState from "../components/EmptyState.jsx";
+import ErrorState from "../components/ErrorState.jsx";
+import LoadingState from "../components/LoadingState.jsx";
+import { exportAndOpenIcs } from "../features/calendarExport.js";
+import {
+  checkNotificationPermission,
+  reconcileReminders,
+  requestNotificationPermission,
+  scheduleDeadlineReminders,
+} from "../features/notifications.js";
+
+function monthLabel(year, month) {
+  return new Date(year, month, 1).toLocaleString(undefined, {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export default function DeadlinesPage() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+
+  const [viewMode, setViewMode] = useState("list");
+  const [editingId, setEditingId] = useState(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDueDate, setEditDueDate] = useState("");
+  const [editBaseDate, setEditBaseDate] = useState("");
+  const [permState, setPermState] = useState("web");
+  const [statusNotice, setStatusNotice] = useState(null);
+  const [errorInfo, setErrorInfo] = useState(null);
+
+  const now = new Date();
+  const [calYear, setCalYear] = useState(now.getFullYear());
+  const [calMonth, setCalMonth] = useState(now.getMonth());
+
+  const deadlinesQuery = useQuery({
+    queryKey: ["deadlines"],
+    queryFn: () => listDeadlines(),
+  });
+
+  const deadlines = useMemo(() => deadlinesQuery.data ?? [], [deadlinesQuery.data]);
+
+  useEffect(() => {
+    checkNotificationPermission().then(setPermState).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (deadlines.length > 0 && permState === "granted") {
+      reconcileReminders(deadlines, t).catch(() => {});
+    }
+  }, [deadlines, permState, t]);
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, patch }) => updateDeadline(id, patch),
+    onSuccess: async (updated) => {
+      setEditingId(null);
+      setErrorInfo(null);
+      const scheduledCount = await scheduleDeadlineReminders(updated, t);
+      setStatusNotice(
+        scheduledCount > 0
+          ? t("deadlines.reminderScheduled", { count: scheduledCount })
+          : t("deadlines.confirmedBadge")
+      );
+      queryClient.invalidateQueries({ queryKey: ["deadlines"] });
+    },
+    onError: (error) => {
+      setErrorInfo(
+        error instanceof ApiError
+          ? { key: error.i18nKey, code: error.code }
+          : { key: "errors.UNKNOWN", code: null }
+      );
+    },
+  });
+
+  const handleRequestNotifications = async () => {
+    const granted = await requestNotificationPermission();
+    setPermState(granted ? "granted" : "denied");
+    if (granted) {
+      await reconcileReminders(deadlines, t);
+    }
+  };
+
+  const handleOpenEdit = (dl) => {
+    setEditingId(dl.id);
+    setEditTitle(dl.title);
+    setEditDueDate(dl.due_date ?? "");
+    setEditBaseDate("");
+    setStatusNotice(null);
+    setErrorInfo(null);
+  };
+
+  const handleSave = (dl) => {
+    const patch = {
+      title: editTitle.trim() || dl.title,
+      confirmed: true,
+    };
+    if (editBaseDate) {
+      patch.base_date = editBaseDate;
+    } else if (editDueDate) {
+      patch.due_date = editDueDate;
+    }
+    updateMutation.mutate({ id: dl.id, patch });
+  };
+
+  const handleExportIcs = async (dl) => {
+    setErrorInfo(null);
+    setStatusNotice(null);
+    try {
+      const ics = await exportDeadlineIcs(dl.id);
+      await exportAndOpenIcs(ics, `digilex-${dl.id.slice(0, 8)}.ics`, dl.title);
+      setStatusNotice(t("deadlines.icsReady"));
+    } catch (error) {
+      setErrorInfo(
+        error instanceof ApiError
+          ? { key: error.i18nKey, code: error.code }
+          : { key: "errors.UNKNOWN", code: null }
+      );
+    }
+  };
+
+  const monthItems = useMemo(() => {
+    const prefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
+    return deadlines.filter((dl) => (dl.due_date ?? "").startsWith(prefix));
+  }, [deadlines, calYear, calMonth]);
+
+  const calendarCells = useMemo(() => {
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstDay; i += 1) cells.push(null);
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      cells.push({
+        day,
+        dateStr,
+        items: deadlines.filter((d) => d.due_date === dateStr),
+      });
+    }
+    return cells;
+  }, [calYear, calMonth, deadlines]);
+
+  const stepMonth = (delta) => {
+    const next = new Date(calYear, calMonth + delta, 1);
+    setCalYear(next.getFullYear());
+    setCalMonth(next.getMonth());
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-bold text-slate-900">{t("deadlines.title")}</h1>
+        <p className="text-muted text-base text-slate-600">{t("deadlines.subtitle")}</p>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("deadlines.title")}>
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            aria-pressed={viewMode === "list"}
+            className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${
+              viewMode === "list"
+                ? "btn-primary border-brand-700 bg-brand-700 text-white"
+                : "border-slate-300 bg-white text-slate-800"
+            }`}
+          >
+            <List className="h-4 w-4" aria-hidden="true" />
+            <span>{t("deadlines.viewList")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("calendar")}
+            aria-pressed={viewMode === "calendar"}
+            className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${
+              viewMode === "calendar"
+                ? "btn-primary border-brand-700 bg-brand-700 text-white"
+                : "border-slate-300 bg-white text-slate-800"
+            }`}
+          >
+            <CalendarIcon className="h-4 w-4" aria-hidden="true" />
+            <span>{t("deadlines.viewCalendar")}</span>
+          </button>
+        </div>
+      </header>
+
+      {permState === "prompt" ? (
+        <section className="surface-card flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+          <div className="flex items-start gap-3">
+            <Bell className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+            <div>
+              <h2 className="text-base font-semibold text-brand-900">
+                {t("deadlines.permBannerTitle")}
+              </h2>
+              <p className="mt-1 text-sm text-brand-900/90">{t("deadlines.permBannerBody")}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleRequestNotifications}
+            className="btn-primary min-h-[48px] w-full rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
+          >
+            {t("deadlines.permEnableButton")}
+          </button>
+        </section>
+      ) : permState === "denied" ? (
+        <p className="rounded-xl border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-medium text-risk-amberText">
+          {t("deadlines.permDenied")}
+        </p>
+      ) : null}
+
+      {errorInfo ? <ErrorState message={t(errorInfo.key)} code={errorInfo.code} /> : null}
+      {statusNotice ? (
+        <p
+          role="status"
+          className="rounded-xl border border-risk-greenBorder bg-risk-greenBg px-4 py-3 text-sm font-semibold text-risk-greenText"
+        >
+          {statusNotice}
+        </p>
+      ) : null}
+
+      {deadlinesQuery.isLoading ? (
+        <LoadingState />
+      ) : deadlinesQuery.isError ? (
+        <ErrorState
+          message={t(
+            deadlinesQuery.error instanceof ApiError
+              ? deadlinesQuery.error.i18nKey
+              : "errors.UNKNOWN"
+          )}
+          onRetry={() => deadlinesQuery.refetch()}
+        />
+      ) : deadlines.length === 0 ? (
+        <EmptyState
+          icon={CalendarIcon}
+          title={t("deadlines.emptyTitle")}
+          message={t("deadlines.emptyMessage")}
+        />
+      ) : viewMode === "calendar" ? (
+        <section className="surface-card flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => stepMonth(-1)}
+              className="min-h-[48px] rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-800"
+            >
+              {t("deadlines.prevMonth")}
+            </button>
+            <h2 className="text-base font-bold text-slate-900">
+              {monthLabel(calYear, calMonth)}
+            </h2>
+            <button
+              type="button"
+              onClick={() => stepMonth(1)}
+              className="min-h-[48px] rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-800"
+            >
+              {t("deadlines.nextMonth")}
+            </button>
+          </div>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500">
+            {["S", "M", "T", "W", "T", "F", "S"].map((label, idx) => (
+              <div key={`${label}-${idx}`}>{label}</div>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {calendarCells.map((cell, idx) =>
+              cell ? (
+                <div
+                  key={cell.dateStr}
+                  className={`flex min-h-[44px] flex-col items-center justify-center rounded-lg border text-xs ${
+                    cell.items.length > 0
+                      ? "border-brand-600 bg-brand-50 font-bold text-brand-900"
+                      : "border-slate-100 text-slate-700"
+                  }`}
+                >
+                  <span>{cell.day}</span>
+                  {cell.items.length > 0 ? (
+                    <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-brand-700" />
+                  ) : null}
+                </div>
+              ) : (
+                <div key={`empty-${idx}`} />
+              )
+            )}
+          </div>
+          {monthItems.length === 0 ? (
+            <p className="text-sm text-slate-500">{t("deadlines.noDatesThisMonth")}</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {monthItems.map((dl) => (
+                <li key={dl.id} className="flex items-center justify-between gap-2 py-2">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{dl.title}</p>
+                    <p className="text-xs text-slate-600">{dl.due_date}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleExportIcs(dl)}
+                    className="min-h-[44px] rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-brand-800"
+                  >
+                    .ics
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {deadlines.map((dl) => {
+            const isEditing = editingId === dl.id;
+            return (
+              <li
+                key={dl.id}
+                className="surface-card flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-base font-bold text-slate-900">{dl.title}</h2>
+                    <p className="text-xs text-slate-500">{dl.document_title}</p>
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      dl.confirmed
+                        ? "border-risk-greenBorder bg-risk-greenBg text-risk-greenText"
+                        : "border-risk-amberBorder bg-risk-amberBg text-risk-amberText"
+                    }`}
+                  >
+                    {dl.confirmed ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {dl.confirmed ? t("deadlines.confirmedBadge") : t("deadlines.unconfirmedBadge")}
+                  </span>
+                </div>
+
+                <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">{dl.base_text}</p>
+
+                {dl.due_date ? (
+                  <p className="text-sm font-semibold text-brand-800">
+                    {t("deadlines.dueDateLabel")}: <span className="font-mono">{dl.due_date}</span>
+                  </p>
+                ) : dl.needs_base_date ? (
+                  <p className="text-sm font-semibold text-risk-amberText">
+                    {t("deadlines.needsBaseDate", { days: dl.relative_days })}
+                  </p>
+                ) : null}
+
+                {isEditing ? (
+                  <div className="flex flex-col gap-3 border-t border-slate-100 pt-3">
+                    <label className="flex flex-col gap-1 text-sm font-semibold text-slate-800">
+                      {t("deadlines.titleLabel")}
+                      <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        className="min-h-[48px] rounded-xl border border-slate-300 px-3 text-base"
+                      />
+                    </label>
+                    {dl.needs_base_date ? (
+                      <label className="flex flex-col gap-1 text-sm font-semibold text-slate-800">
+                        {t("deadlines.baseDateLabel")}
+                        <input
+                          type="date"
+                          value={editBaseDate}
+                          onChange={(e) => setEditBaseDate(e.target.value)}
+                          className="min-h-[48px] rounded-xl border border-slate-300 px-3 text-base"
+                        />
+                      </label>
+                    ) : (
+                      <label className="flex flex-col gap-1 text-sm font-semibold text-slate-800">
+                        {t("deadlines.dueDateLabel")}
+                        <input
+                          type="date"
+                          value={editDueDate}
+                          onChange={(e) => setEditDueDate(e.target.value)}
+                          className="min-h-[48px] rounded-xl border border-slate-300 px-3 text-base"
+                        />
+                      </label>
+                    )}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={updateMutation.isPending}
+                        onClick={() => handleSave(dl)}
+                        className="btn-primary min-h-[48px] flex-1 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white"
+                      >
+                        {t("deadlines.saveConfirm")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="min-h-[48px] rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-800"
+                      >
+                        {t("common.cancel")}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(dl)}
+                      className="min-h-[48px] flex-1 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    >
+                      {dl.needs_base_date ? t("deadlines.baseDateLabel") : t("deadlines.edit")}
+                    </button>
+                    {dl.due_date ? (
+                      <button
+                        type="button"
+                        onClick={() => handleExportIcs(dl)}
+                        className="btn-primary min-h-[48px] flex-1 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
+                      >
+                        {t("deadlines.exportIcs")}
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <DisclaimerBanner />
+    </div>
+  );
+}

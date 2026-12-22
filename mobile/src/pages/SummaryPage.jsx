@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronRight, MessageSquareText } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
@@ -149,13 +149,22 @@ export default function SummaryPage() {
               </span>
             </div>
 
-            <Link
-              to={`/documents/${documentId}/clauses`}
-              className="btn-primary mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800"
-            >
-              <span>{t("summary.reviewClauses")}</span>
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </Link>
+            <div className="mt-2 flex flex-col gap-2">
+              <Link
+                to={`/documents/${documentId}/clauses`}
+                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800"
+              >
+                <span>{t("summary.reviewClauses")}</span>
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <Link
+                to={`/documents/${documentId}/chat`}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-base font-semibold text-brand-800 hover:bg-brand-100"
+              >
+                <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+                <span>{t("dashboard.askCta")}</span>
+              </Link>
+            </div>
           </section>
 
           <section className="surface-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

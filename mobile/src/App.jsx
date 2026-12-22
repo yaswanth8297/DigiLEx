@@ -8,7 +8,9 @@ import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
 import AddDocumentPage from "./pages/AddDocumentPage.jsx";
 import AskPage from "./pages/AskPage.jsx";
+import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
+import DeadlinesPage from "./pages/DeadlinesPage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
@@ -112,6 +114,8 @@ export default function App() {
               <Route path="/documents/:documentId/processing" element={<ProcessingPage />} />
               <Route path="/documents/:documentId/summary" element={<SummaryPage />} />
               <Route path="/documents/:documentId/clauses" element={<ClauseReviewPage />} />
+              <Route path="/documents/:documentId/chat" element={<ChatPage />} />
+              <Route path="/deadlines" element={<DeadlinesPage />} />
               <Route path="/ask" element={<AskPage />} />
               <Route path="/learn" element={<LearnPage />} />
               <Route path="/settings" element={<SettingsPage />} />

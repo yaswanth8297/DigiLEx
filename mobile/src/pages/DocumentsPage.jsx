@@ -45,6 +45,7 @@ export default function DocumentsPage() {
       setPendingDelete(null);
       setActionError(null);
       queryClient.invalidateQueries({ queryKey: ["documents"] });
+      queryClient.invalidateQueries({ queryKey: ["deadlines"] });
     },
     onError: (error) => {
       setActionError(
