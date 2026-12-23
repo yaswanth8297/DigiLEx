@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, TypeVar
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,22 @@ _LANGUAGE_NAMES: dict[str, str] = {
 _RISK_ORDER: dict[str, int] = {"red": 0, "yellow": 1, "green": 2}
 
 
+class CombinedDeadlineItem(BaseModel):
+    """Deadline item extracted alongside combined analysis."""
+
+    title: str = Field(min_length=1, max_length=255)
+    due_date: str | None = None
+    base_text: str = Field(min_length=1, max_length=500)
+    relative_days: int | None = None
+
+
+class _CombinedAnalysisOutput(BaseModel):
+    summary: DocumentSummary
+    fields: StructuredFields
+    clauses: list[ClauseRiskItem] = Field(default_factory=list)
+    deadlines: list[CombinedDeadlineItem] = Field(default_factory=list)
+
+
 @dataclass(frozen=True)
 class AnalysisBundle:
     """Validated (still PII-masked) analysis output for persistence."""
@@ -46,6 +62,7 @@ class AnalysisBundle:
     risks_status: SectionStatus
     model_used: str
     language: OutputLanguage
+    deadlines: list[CombinedDeadlineItem] | None = None
 
 
 def normalize_output_language(raw: str | None, fallback: str = "en") -> OutputLanguage:
@@ -193,6 +210,49 @@ def analyze_masked_document(
     )
 
 
+def analyze_masked_document_combined(
+    *,
+    masked_text: str,
+    masked_clauses: list[dict[str, str | int]],
+    output_language: OutputLanguage,
+    provider: LLMProvider,
+    reading_level: ReadingLevel = "simple",
+) -> AnalysisBundle | None:
+    """Run summary, fields, clause risks, and deadlines in ONE LLM call for speed.
+
+    Returns None when the response does not validate cleanly so callers can fall
+    back to the per-section prompts without failing the job.
+    """
+    lang_name = _LANGUAGE_NAMES[output_language]
+    disclaimer = DISCLAIMER_BY_LANG[output_language]
+    prompt = load_prompt("combined_analysis").format(
+        output_language_name=lang_name,
+        reading_level=reading_level,
+        disclaimer_text=disclaimer,
+        masked_document_text=masked_text,
+        masked_clauses_json=json.dumps(masked_clauses, ensure_ascii=False),
+    )
+    response = provider.generate_text(prompt, expect_json=True, temperature=0.1)
+    try:
+        raw_obj = extract_json_payload(response.text)
+        validated = _CombinedAnalysisOutput.model_validate(raw_obj)
+    except (ValueError, ValidationError):
+        return None
+
+    summary = validated.summary.model_copy(update={"disclaimer": disclaimer})
+    return AnalysisBundle(
+        summary=summary,
+        fields=validated.fields,
+        clause_risks=validated.clauses,
+        summary_status="ok",
+        fields_status="ok",
+        risks_status="ok",
+        model_used=response.model,
+        language=output_language,
+        deadlines=validated.deadlines,
+    )
+
+
 def get_pii_mapping(db: Session, document_id: str) -> dict[str, str]:
     """Load the reversible PII placeholder map for a document."""
     pii_row = db.get(DocumentPiiMap, document_id)
@@ -207,7 +267,8 @@ def run_and_persist_analysis(
     output_language: OutputLanguage,
     provider: LLMProvider,
     reading_level: ReadingLevel = "simple",
-) -> Analysis:
+    include_combined_deadlines: bool = False,
+) -> Analysis | tuple[Analysis, list[CombinedDeadlineItem] | None]:
     """Execute LLM analysis on masked DB pages/clauses and save an Analysis row."""
     pages = list(
         db.scalars(
@@ -242,13 +303,23 @@ def run_and_persist_analysis(
             }
         )
 
-    bundle = analyze_masked_document(
+    # Prefer the single combined LLM call (4x fewer RPM slots & ~3x fewer tokens);
+    # fall back cleanly to the per-section calls if combined JSON fails validation.
+    bundle = analyze_masked_document_combined(
         masked_text=masked_doc_text,
         masked_clauses=masked_clause_inputs,
         output_language=output_language,
         provider=provider,
         reading_level=reading_level,
     )
+    if bundle is None:
+        bundle = analyze_masked_document(
+            masked_text=masked_doc_text,
+            masked_clauses=masked_clause_inputs,
+            output_language=output_language,
+            provider=provider,
+            reading_level=reading_level,
+        )
 
     risk_by_clause = {item.clause_no: item for item in bundle.clause_risks}
     for clause in clauses:
@@ -276,6 +347,8 @@ def run_and_persist_analysis(
     db.add(analysis)
     db.commit()
     db.refresh(analysis)
+    if include_combined_deadlines:
+        return analysis, bundle.deadlines
     return analysis
 
 

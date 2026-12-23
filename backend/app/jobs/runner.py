@@ -10,7 +10,12 @@ from app.core.database import get_session_factory
 from app.models import Clause, Deadline, Document, DocumentPage, DocumentPiiMap, Job
 from app.services.analysis import normalize_output_language, run_and_persist_analysis
 from app.services.clauses import segment_clauses
-from app.services.dates import detect_deadlines
+from app.services.dates import (
+    DetectedDeadline,
+    detect_deadlines,
+    parse_absolute_date,
+    parse_relative_days,
+)
 from app.services.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.language import detect_language_and_script
 from app.services.llm import LLMProvider, get_llm_provider
@@ -153,13 +158,56 @@ def run_document_job(
         _update_job(session, job, step=current_step, status="running")
         masked_full_text = "\n\n".join(masked_texts)
         output_lang = preferred_output_lang
-        detected_deadlines = detect_deadlines(
+        # Regex + dateparser runs locally in <1ms; when the LLM is enabled, deadlines
+        # are extracted in the same single combined call as summary/fields/risks (4x faster).
+        combined_deadlines = detect_deadlines(
             masked_text=masked_full_text,
             output_language=output_lang,
-            llm_provider=provider if provider.is_enabled else None,
+            llm_provider=None,
         )
+
+        if provider.is_enabled:
+            current_step = "analyzing_document"
+            _update_job(session, job, step=current_step, status="running")
+            analysis_result = run_and_persist_analysis(
+                db=session,
+                document=document,
+                output_language=output_lang,
+                provider=provider,
+                include_combined_deadlines=True,
+            )
+            llm_deadlines = (
+                analysis_result[1] if isinstance(analysis_result, tuple) else None
+            )
+            if llm_deadlines:
+                seen_keys = {
+                    (d.due_date, d.relative_days, d.base_text.lower()[:60])
+                    for d in combined_deadlines
+                }
+                for item in llm_deadlines:
+                    parsed_due = parse_absolute_date(item.due_date) if item.due_date else None
+                    rel_days = item.relative_days or parse_relative_days(item.base_text)
+                    key = (parsed_due, rel_days, item.base_text.lower()[:60])
+                    if key not in seen_keys:
+                        seen_keys.add(key)
+                        combined_deadlines.append(
+                            DetectedDeadline(
+                                title=item.title.strip()[:255],
+                                due_date=parsed_due,
+                                base_text=item.base_text.strip()[:500],
+                                relative_days=rel_days,
+                            )
+                        )
+            elif llm_deadlines is None:
+                # Combined prompt fell back to per-section calls; extract LLM deadlines too.
+                combined_deadlines = detect_deadlines(
+                    masked_text=masked_full_text,
+                    output_language=output_lang,
+                    llm_provider=provider,
+                )
+
         session.execute(delete(Deadline).where(Deadline.document_id == document.id))
-        for item in detected_deadlines:
+        for item in combined_deadlines:
             session.add(
                 Deadline(
                     document_id=document.id,
@@ -171,16 +219,6 @@ def run_document_job(
                 )
             )
         session.commit()
-
-        if provider.is_enabled:
-            current_step = "analyzing_document"
-            _update_job(session, job, step=current_step, status="running")
-            run_and_persist_analysis(
-                db=session,
-                document=document,
-                output_language=output_lang,
-                provider=provider,
-            )
 
         document.status = "ready"
         current_step = "completed"

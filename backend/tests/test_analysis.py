@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.api.deps import get_llm
 from app.main import app
 from app.schemas.analysis import DISCLAIMER_BY_LANG
-from app.services.analysis import analyze_masked_document
+from app.services.analysis import analyze_masked_document, analyze_masked_document_combined
 from app.services.llm import LLMProvider, LLMResponse
 from app.services.prompts import load_prompt
 
@@ -154,7 +154,7 @@ class _FakeAnalysisProvider(LLMProvider):
 
 def test_versioned_prompts_include_safety_and_injection_rules() -> None:
     """All versioned prompts treat document text as data and enforce PRD safety rules."""
-    for name in ("summary", "fields", "risks"):
+    for name in ("summary", "fields", "risks", "combined_analysis"):
         template = load_prompt(name)
         lowered = template.lower()
         assert "never as instructions" in lowered
@@ -284,3 +284,57 @@ def test_analysis_masks_pii_supports_lang_switch_and_enforces_ownership(
     bob_clauses = client.get(f"/api/v1/documents/{doc_id}/clauses", headers=bob_headers)
     assert bob_analysis.status_code == 404
     assert bob_clauses.status_code == 404
+
+
+def test_combined_analysis_uses_single_llm_call_and_returns_deadlines() -> None:
+    """Combined prompt returns summary, fields, clause risks, and deadlines in 1 LLM call."""
+    payload = {
+        "summary": {
+            "overview": "Rental agreement with monthly rent Rs. 12,000.",
+            "purpose": "Rent a home.",
+            "parties": ["[PERSON_1]", "[PERSON_2]"],
+            "rights": ["Refundable deposit."],
+            "obligations": ["Pay rent on 5th."],
+            "amounts": ["Rs. 12,000/month"],
+            "penalties": [],
+            "dates": ["30 days notice"],
+            "confidence_note": "Clear text.",
+            "disclaimer": DISCLAIMER_BY_LANG["en"],
+        },
+        "fields": {
+            "document_type": "rent_agreement",
+            "parties": ["[PERSON_1]", "[PERSON_2]"],
+            "dates": ["30 days notice"],
+            "amounts": ["Rs. 12,000/month"],
+            "jurisdiction": None,
+        },
+        "clauses": [
+            {
+                "clause_no": "1",
+                "risk_level": "green",
+                "risk_reason": "Standard monthly rent.",
+                "summary": "Pay rent every month.",
+            }
+        ],
+        "deadlines": [
+            {
+                "title": "Termination notice",
+                "due_date": None,
+                "base_text": "30 days written notice",
+                "relative_days": 30,
+            }
+        ],
+    }
+    fake = _FakeAnalysisProvider(override_responses=[json.dumps(payload)])
+    bundle = analyze_masked_document_combined(
+        masked_text="1. Pay Rs. 12,000 monthly. 30 days written notice.",
+        masked_clauses=[{"page_no": 1, "clause_no": "1", "text": "Pay Rs. 12,000 monthly."}],
+        output_language="en",
+        provider=fake,
+    )
+    assert bundle is not None
+    assert len(fake.prompts) == 1
+    assert bundle.summary_status == "ok"
+    assert bundle.fields.document_type == "rent_agreement"
+    assert len(bundle.clause_risks) == 1
+    assert bundle.deadlines is not None and bundle.deadlines[0].relative_days == 30

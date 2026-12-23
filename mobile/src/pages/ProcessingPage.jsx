@@ -43,7 +43,7 @@ export default function ProcessingPage() {
       return undefined;
     }
     const timer = window.setTimeout(() => {
-      pollDelayRef.current = Math.min(10000, Math.round(pollDelayRef.current * 1.5));
+      pollDelayRef.current = Math.min(4000, Math.round(pollDelayRef.current * 1.4));
       docQuery.refetch();
     }, pollDelayRef.current);
     return () => window.clearTimeout(timer);
