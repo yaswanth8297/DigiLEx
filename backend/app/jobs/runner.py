@@ -1,6 +1,7 @@
 """Background document processing pipeline (PRD section 5 steps 1 to 4)."""
 
 import logging
+import time
 from datetime import UTC, datetime
 
 from sqlalchemy import delete
@@ -59,12 +60,14 @@ def run_document_job(
     embedder = embedding_provider or get_embedding_provider()
     session = factory()
     current_step = "queued"
+    started_at = time.perf_counter()
 
     try:
         job = session.get(Job, job_id)
         document = session.get(Document, document_id)
         if job is None or document is None:
             return
+        logger.info("job_started job_id=%s document_id=%s", job_id, document_id)
 
         # Capture the user's preferred UI language before script detection updates
         # document.language to the document's detected language. That way opening
@@ -223,6 +226,14 @@ def run_document_job(
         document.status = "ready"
         current_step = "completed"
         _update_job(session, job, step=current_step, status="completed", error=None)
+        logger.info(
+            "job_completed job_id=%s document_id=%s lang=%s ocr_conf=%s duration_s=%.2f",
+            job_id,
+            document_id,
+            document.language,
+            document.ocr_confidence,
+            time.perf_counter() - started_at,
+        )
     except TesseractNotAvailableError:
         session.rollback()
         logger.error("OCR unavailable: job_id=%s", job_id)

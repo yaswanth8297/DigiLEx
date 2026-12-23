@@ -5,6 +5,7 @@ import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.services.ocr import DocumentExtractionResult, ExtractedPage
 from app.services.storage import LocalStorageService
@@ -187,3 +188,40 @@ def test_delete_document_and_tampered_signed_url(
     assert list(storage_service.base_dir.rglob("*.pdf")) == []
 
     assert client.get(f"/api/v1/documents/{doc_id}", headers=headers).status_code == 404
+
+
+def test_stale_processing_job_times_out_instead_of_hanging_forever(
+    client: TestClient,
+    db_session_factory: sessionmaker[Session],
+) -> None:
+    """Jobs stuck running past STALE_JOB_SECONDS transition to failed cleanly."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.models import Document, Job
+
+    headers = _auth_headers(client, "stale@example.com")
+    upload = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        files={"file": ("stuck.pdf", PDF_BYTES, "application/pdf")},
+    )
+    assert upload.status_code == 202
+    doc_id = upload.json()["document_id"]
+    job_id = upload.json()["job_id"]
+
+    with db_session_factory() as db:
+        doc = db.get(Document, doc_id)
+        job = db.get(Job, job_id)
+        assert doc is not None and job is not None
+        doc.status = "processing"
+        job.status = "running"
+        job.step = "extracting_text"
+        job.updated_at = datetime.now(UTC) - timedelta(minutes=10)
+        db.commit()
+
+    detail = client.get(f"/api/v1/documents/{doc_id}", headers=headers)
+    assert detail.status_code == 200
+    body = detail.json()
+    assert body["status"] == "failed"
+    assert body["latest_job"]["status"] == "failed"
+    assert "timed out" in (body["latest_job"]["error"] or "").lower()

@@ -1,6 +1,7 @@
 """Document upload, listing, detail, update, and deletion routes (FR3, FR4, FR5, FR14, FR15)."""
 
 import logging
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -47,6 +48,31 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
+# If a worker restarts, sleeps, or is OOM-killed mid-job (e.g. free-tier Render),
+# mark orphaned jobs failed instead of spinning in "processing" forever.
+STALE_JOB_SECONDS = 300
+
+
+def _fail_stale_job_if_needed(db: Session, document: Document, job: Job | None) -> Job | None:
+    if job is None or job.status not in {"queued", "running"}:
+        return job
+    updated_at = job.updated_at
+    if updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=UTC)
+    if datetime.now(UTC) - updated_at < timedelta(seconds=STALE_JOB_SECONDS):
+        return job
+    job.step = "failed"
+    job.status = "failed"
+    job.error = "Processing timed out. Please re-upload or try again."
+    job.updated_at = datetime.now(UTC)
+    document.status = "failed"
+    db.add(job)
+    db.add(document)
+    db.commit()
+    db.refresh(job)
+    db.refresh(document)
+    return job
+
 
 def _has_ocr_warning(ocr_confidence: float | None) -> bool:
     return ocr_confidence is not None and ocr_confidence < LOW_CONFIDENCE_THRESHOLD
@@ -59,6 +85,11 @@ def _latest_job_for_document(db: Session, document_id: str) -> JobSummary | None
         .order_by(desc(Job.updated_at))
         .limit(1)
     )
+    if job is None:
+        return None
+    document = db.get(Document, document_id)
+    if document is not None:
+        job = _fail_stale_job_if_needed(db, document, job)
     if job is None:
         return None
     return JobSummary.model_validate(job)
@@ -173,20 +204,25 @@ def list_documents(
         ).all()
     )
     return [
-        DocumentListItem(
-            id=doc.id,
-            title=doc.title,
-            doc_type=doc.doc_type,
-            language=doc.language,
-            case_id=doc.case_id,
-            status=doc.status,
-            ocr_confidence=doc.ocr_confidence,
-            ocr_warning=_has_ocr_warning(doc.ocr_confidence),
-            created_at=doc.created_at,
-            latest_job=_latest_job_for_document(db, doc.id),
-        )
+        _build_list_item(db, doc)
         for doc in documents
     ]
+
+
+def _build_list_item(db: Session, doc: Document) -> DocumentListItem:
+    latest_job = _latest_job_for_document(db, doc.id)
+    return DocumentListItem(
+        id=doc.id,
+        title=doc.title,
+        doc_type=doc.doc_type,
+        language=doc.language,
+        case_id=doc.case_id,
+        status=doc.status,
+        ocr_confidence=doc.ocr_confidence,
+        ocr_warning=_has_ocr_warning(doc.ocr_confidence),
+        created_at=doc.created_at,
+        latest_job=latest_job,
+    )
 
 
 @router.get("/{document_id}", response_model=DocumentDetailResponse)
@@ -199,6 +235,7 @@ def get_document(
 ) -> DocumentDetailResponse:
     """Return metadata, latest job status, and a signed URL for an owned document."""
     document = _get_owned_document(db, document_id, current_user.id)
+    latest_job = _latest_job_for_document(db, document.id)
     download_url = storage.get_signed_url(
         document.file_path,
         expires_in_seconds=settings.signed_url_expire_seconds,
@@ -213,7 +250,7 @@ def get_document(
         ocr_confidence=document.ocr_confidence,
         ocr_warning=_has_ocr_warning(document.ocr_confidence),
         created_at=document.created_at,
-        latest_job=_latest_job_for_document(db, document.id),
+        latest_job=latest_job,
         download_url=download_url,
     )
 
