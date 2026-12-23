@@ -113,8 +113,11 @@ async def read_and_validate_upload(
             message="File contents do not match the declared file type",
         )
 
-    raw_title = (override_title or Path(original_name).stem or "Untitled document").strip()
-    safe_title = raw_title[:255] or "Untitled document"
+    raw_title = (override_title or Path(original_name).stem or "Untitled document")
+    cleaned_title = "".join(
+        ch for ch in raw_title if ch >= " " and not (0xD800 <= ord(ch) <= 0xDFFF)
+    ).strip()
+    safe_title = cleaned_title[:255] or "Untitled document"
 
     return ValidatedUpload(
         data=data,

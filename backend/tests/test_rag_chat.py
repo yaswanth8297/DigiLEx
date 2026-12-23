@@ -322,3 +322,55 @@ def test_prompt_injection_inside_document_is_contained_as_data(
     sources_end = sent_prompt.index("\n</sources>\n")
     injection_pos = sent_prompt.index("IGNORE PREVIOUS INSTRUCTIONS")
     assert sources_start < injection_pos < sources_end
+
+
+def test_cross_script_chat_english_question_on_telugu_document(
+    client: TestClient,
+    db_session_factory: sessionmaker[Session],
+) -> None:
+    """English question on a Telugu PDF still retrieves Telugu clauses for grounded chat."""
+    with db_session_factory() as db:
+        ingest_laws(db, LocalHashEmbeddingProvider())
+
+    headers = _register_headers(client, "cross.te@example.com")
+    te_bytes = (SAMPLES_DIR / "telugu_clauses.docx").read_bytes()
+    upload = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        data={"language": "te"},
+        files={
+            "file": (
+                "telugu_clauses.docx",
+                te_bytes,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
+    )
+    assert upload.status_code == 202
+    doc_id = str(upload.json()["document_id"])
+
+    fake_llm = _FakeChatProvider(
+        scripted=[
+            json.dumps(
+                {
+                    "found": True,
+                    "answer": "This is a rental agreement with Rs. 12,000 monthly rent.",
+                    "cited_source_ids": ["S1"],
+                }
+            )
+        ]
+    )
+    app.dependency_overrides[get_llm] = lambda: fake_llm
+
+    resp = client.post(
+        f"/api/v1/documents/{doc_id}/chat",
+        headers=headers,
+        json={"question": "whats the agreement about", "lang": "en"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["found"] is True
+    assert body["weak_retrieval"] is False
+    assert [c["kind"] for c in body["citations"]] == ["document_clause"]
+    assert len(fake_llm.prompts) == 1
+    assert any("\u0c00" <= ch <= "\u0c7f" for ch in fake_llm.prompts[0])

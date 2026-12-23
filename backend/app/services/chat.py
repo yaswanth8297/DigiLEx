@@ -1,16 +1,18 @@
 """Grounded RAG chat orchestration with strict citation verification (FR9, FR10)."""
 
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from app.models import Chat, Document, Message, User
+from app.models import Chat, Clause, Document, Message, User
 from app.schemas.analysis import DISCLAIMER_BY_LANG, OutputLanguage
 from app.schemas.chat import ChatAnswerResponse, CitationSource
 from app.services.analysis import extract_json_payload, get_pii_mapping, normalize_output_language
 from app.services.embeddings import EmbeddingProvider
+from app.services.language import detect_language_and_script
 from app.services.llm import LLMProvider
 from app.services.pii import mask_pii, restore_pii
 from app.services.prompts import load_prompt
@@ -30,6 +32,57 @@ class _ChatLLMOutput(BaseModel):
     found: bool
     answer: str
     cited_source_ids: list[str] = Field(default_factory=list)
+
+
+_DOC_LANG_TO_SCRIPT: dict[str, str] = {
+    "en": "latin",
+    "te": "telugu",
+    "hi": "devanagari",
+    "sa": "devanagari",
+}
+
+
+def _clause_sort_key(clause: Clause) -> tuple[int, tuple[int, ...], str]:
+    nums = tuple(int(part) for part in re.findall(r"\d+", clause.clause_no))
+    return (clause.page_no, nums, clause.clause_no)
+
+
+def _is_cross_script_query(question: str, document_language: str | None) -> bool:
+    """Return True when question script differs from the stored document script."""
+    doc_script = _DOC_LANG_TO_SCRIPT.get((document_language or "").strip().lower())
+    if not doc_script:
+        return False
+    detected = detect_language_and_script(question)
+    if detected.confidence == 0.0:
+        return False
+    return detected.script != doc_script
+
+
+def _load_document_clause_passages(
+    db: Session,
+    document_id: str,
+    limit: int,
+) -> list[RetrievedPassage]:
+    """Load ordered clauses from the owned document for cross-script grounded chat."""
+    clauses = list(
+        db.scalars(select(Clause).where(Clause.document_id == document_id)).all()
+    )
+    clauses.sort(key=_clause_sort_key)
+    selected = clauses[: max(1, limit)]
+    return [
+        RetrievedPassage(
+            source_id=f"S{index}",
+            kind="document_clause",
+            text=clause.text,
+            score=1.0,
+            vector_score=0.0,
+            lexical_overlap=0.0,
+            document_id=clause.document_id,
+            page_no=clause.page_no,
+            clause_no=clause.clause_no,
+        )
+        for index, clause in enumerate(selected, start=1)
+    ]
 
 
 def _format_sources_for_prompt(
@@ -147,7 +200,22 @@ def answer_document_question(
         min_similarity=min_similarity,
     )
 
-    if retrieval.weak_retrieval or not retrieval.passages:
+    # Local hash embeddings cannot align tokens across scripts (e.g. English question
+    # on a Telugu PDF). When script differs on the local embedder, pass ordered document
+    # clauses straight to the grounded LLM so it still answers strictly with citations
+    # (and abstains honestly if the answer is absent).
+    passages = retrieval.passages
+    weak_retrieval = retrieval.weak_retrieval
+    is_local_embedder = getattr(embedding_provider, "model_name", "").startswith("local-hash")
+    if is_local_embedder and _is_cross_script_query(masked_q.masked_text, document.language):
+        doc_clause_count = sum(1 for p in passages if p.kind == "document_clause")
+        if weak_retrieval or doc_clause_count < 2:
+            doc_passages = _load_document_clause_passages(db, document.id, limit=top_k)
+            if doc_passages:
+                passages = doc_passages
+                weak_retrieval = False
+
+    if weak_retrieval or not passages:
         assistant_message = Message(
             chat_id=chat.id,
             role="assistant",
@@ -171,7 +239,7 @@ def answer_document_question(
             disclaimer=disclaimer,
         )
 
-    formatted_sources, pii_mapping = _format_sources_for_prompt(retrieval.passages, pii_mapping)
+    formatted_sources, pii_mapping = _format_sources_for_prompt(passages, pii_mapping)
     prompt = load_prompt("chat").format(
         output_language_name=_LANGUAGE_NAMES[output_lang],
         not_found_text=not_found_text,
@@ -186,7 +254,7 @@ def answer_document_question(
     except (ValueError, ValidationError):
         parsed = _ChatLLMOutput(found=False, answer=not_found_text, cited_source_ids=[])
 
-    citations, dropped = verify_citations(parsed.cited_source_ids, retrieval.passages)
+    citations, dropped = verify_citations(parsed.cited_source_ids, passages)
     if parsed.found and citations:
         final_found = True
         final_answer = restore_pii(parsed.answer.strip(), pii_mapping)

@@ -14,9 +14,12 @@ from app.services.language import detect_language_and_script
 from app.services.llm import DisabledLLMProvider, LLMProvider, LLMResponse
 from app.services.ocr import (
     LOW_CONFIDENCE_THRESHOLD,
+    DocumentExtractionResult,
+    ExtractedPage,
     extract_document_pages,
     extract_multipage_images,
     is_tesseract_available,
+    sanitize_extracted_text,
 )
 from app.services.pii import mask_pages, mask_pii, restore_pii
 from app.services.storage import LocalStorageService
@@ -220,6 +223,35 @@ def test_ocr_uses_llm_vision_fallback_when_confidence_is_low(
     assert result.low_confidence_warning is True
 
 
+def test_ocr_retries_multilingual_when_wrong_language_hint_scores_low(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When UI hint 'en' reads a Telugu scan poorly, retry with multilingual auto-detect."""
+    calls: list[str | None] = []
+
+    def _fake_tesseract(_img: object, language_hint: str | None = None) -> tuple[str, float]:
+        calls.append(language_hint)
+        if language_hint == "en":
+            return "garbled latin noise", 34.5
+        return "నిబంధన 1: అద్దె రూ. 12,000 చెల్లించాలి.", 90.8
+
+    monkeypatch.setattr("app.services.ocr._run_tesseract_on_image", _fake_tesseract)
+    vision_stub = _StubVisionProvider("should not be called")
+    te_bytes = (SAMPLES_DIR / "telugu_notice.png").read_bytes()
+
+    result = extract_document_pages(
+        te_bytes,
+        "telugu_notice.png",
+        language_hint="en",
+        llm_provider=vision_stub,
+    )
+    assert calls == ["en", None]
+    assert vision_stub.calls == 0
+    assert result.pages[0].method == "tesseract"
+    assert result.average_confidence == 90.8
+    assert result.low_confidence_warning is False
+
+
 def test_pipeline_writes_pages_masked_text_pii_map_and_clauses(
     client: TestClient,
     db_session_factory: sessionmaker[Session],
@@ -288,3 +320,140 @@ def test_pipeline_writes_pages_masked_text_pii_map_and_clauses(
     assert patch_res.status_code == 200
     assert patch_res.json()["language"] == "te"
     assert patch_res.json()["ocr_warning"] is False
+
+
+def test_sanitize_extracted_text_strips_nul_and_surrogates_preserves_telugu() -> None:
+    """NUL bytes, control chars, and lone surrogates are stripped without harming Telugu."""
+    dirty = "తెలుగు\x00 ఒప్పందం\x07\n\tనిబంధన 1: \ud800రూ. 12,000"
+    cleaned = sanitize_extracted_text(dirty)
+    assert "\x00" not in cleaned
+    assert "\x07" not in cleaned
+    assert "\ud800" not in cleaned
+    assert cleaned == "తెలుగు ఒప్పందం\n\tనిబంధన 1: రూ. 12,000"
+
+
+def test_pdf_extraction_falls_back_to_ocr_on_corrupted_telugu_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Broken PDF ToUnicode output with NUL/replacement chars triggers Telugu OCR fallback."""
+
+    class _FakePage:
+        def extract_text(self) -> str:
+            return "తెలుగు\x00\x00\ufffd\x00నోటీసు " * 10
+
+    class _FakeReader:
+        def __init__(self, _stream: object) -> None:
+            self.pages = [_FakePage()]
+
+    class _FakeBitmap:
+        def to_pil(self) -> object:
+            return object()
+
+    class _FakePdfDoc:
+        def __init__(self, _bytes: bytes) -> None:
+            pass
+
+        def __getitem__(self, _idx: int) -> object:
+            return type("_P", (), {"render": lambda self, scale: _FakeBitmap()})()
+
+        def close(self) -> None:
+            pass
+
+    captured_hints: list[str | None] = []
+
+    def _fake_ocr(
+        image: object,
+        page_no: int,
+        language_hint: str | None,
+        llm_provider: object,
+    ) -> ExtractedPage:
+        del image, llm_provider
+        captured_hints.append(language_hint)
+        return ExtractedPage(
+            page_no=page_no,
+            text="నిబంధన 1: అద్దె రూ. 12,000.",
+            ocr_confidence=86.0,
+            method="tesseract",
+            used_ocr=True,
+        )
+
+    monkeypatch.setattr("app.services.ocr.PdfReader", _FakeReader)
+    monkeypatch.setattr("app.services.ocr.pdfium.PdfDocument", _FakePdfDoc)
+    monkeypatch.setattr("app.services.ocr._ocr_page_with_fallback", _fake_ocr)
+
+    result = extract_document_pages(b"%PDF-1.4\nfake", "telugu.pdf", language_hint=None)
+    assert captured_hints == ["te"]
+    assert result.pages[0].used_ocr is True
+    assert result.pages[0].method == "tesseract"
+    assert "\x00" not in result.pages[0].text
+
+
+def test_pipeline_sanitizes_nul_bytes_and_supports_telugu_filename(
+    client: TestClient,
+    db_session_factory: sessionmaker[Session],
+    storage_service: LocalStorageService,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pipeline succeeds on Telugu filenames and strips NUL/surrogates before DB insert."""
+    monkeypatch.setattr(
+        "app.jobs.runner.extract_document_pages",
+        lambda file_bytes, filename, language_hint=None, llm_provider=None: (
+            DocumentExtractionResult(
+                pages=[
+                    ExtractedPage(
+                        page_no=1,
+                        text="నిబంధన 1:\x00 అద్దె\ud800 రూ. 12,000 చెల్లించాలి.",
+                        ocr_confidence=100.0,
+                        method="direct_pdf",
+                        used_ocr=False,
+                    )
+                ],
+                average_confidence=100.0,
+                low_confidence_warning=False,
+            )
+        ),
+    )
+
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={"email": "telugu@example.com", "password": "StrongPassword123"},
+    )
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    docx_bytes = (SAMPLES_DIR / "telugu_clauses.docx").read_bytes()
+
+    upload = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        data={"language": "te"},
+        files={
+            "file": (
+                "అద్దె_ఒప్పందం.docx",
+                docx_bytes,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
+    )
+    assert upload.status_code == 202
+    doc_id = upload.json()["document_id"]
+    job_id = upload.json()["job_id"]
+
+    run_document_job(
+        job_id=job_id,
+        document_id=doc_id,
+        session_factory=db_session_factory,
+        storage=storage_service,
+        llm_provider=DisabledLLMProvider(),
+    )
+
+    with db_session_factory() as db:
+        doc = db.get(Document, doc_id)
+        job = db.get(Job, job_id)
+        pages = list(db.scalars(select(DocumentPage).where(DocumentPage.document_id == doc_id)))
+        assert doc is not None and doc.status == "ready"
+        assert doc.language == "te"
+        assert doc.title == "అద్దె_ఒప్పందం"
+        assert job is not None and job.status == "completed"
+        assert len(pages) == 1
+        assert "\x00" not in pages[0].text
+        assert "\ud800" not in pages[0].text
+        assert "\x00" not in pages[0].masked_text

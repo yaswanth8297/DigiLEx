@@ -14,7 +14,11 @@ from app.services.dates import detect_deadlines
 from app.services.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.language import detect_language_and_script
 from app.services.llm import LLMProvider, get_llm_provider
-from app.services.ocr import TesseractNotAvailableError, extract_document_pages
+from app.services.ocr import (
+    TesseractNotAvailableError,
+    extract_document_pages,
+    sanitize_extracted_text,
+)
 from app.services.pii import mask_pages, mask_pii
 from app.services.storage import StorageService, get_storage_service
 
@@ -49,6 +53,7 @@ def run_document_job(
     provider = llm_provider or get_llm_provider()
     embedder = embedding_provider or get_embedding_provider()
     session = factory()
+    current_step = "queued"
 
     try:
         job = session.get(Job, job_id)
@@ -57,7 +62,8 @@ def run_document_job(
             return
 
         document.status = "processing"
-        _update_job(session, job, step="extracting_text", status="running")
+        current_step = "extracting_text"
+        _update_job(session, job, step=current_step, status="running")
 
         file_bytes = storage_service.read_object(document.file_path)
         extraction = extract_document_pages(
@@ -67,29 +73,34 @@ def run_document_job(
             llm_provider=provider,
         )
 
-        _update_job(session, job, step="detecting_language", status="running")
-        full_text = "\n".join(page.text for page in extraction.pages if page.text)
+        current_step = "detecting_language"
+        _update_job(session, job, step=current_step, status="running")
+        clean_page_texts = [sanitize_extracted_text(page.text) for page in extraction.pages]
+        full_text = "\n".join(text for text in clean_page_texts if text)
         detection = detect_language_and_script(full_text)
         if full_text.strip():
             document.language = detection.language
         document.ocr_confidence = extraction.average_confidence
         session.commit()
 
-        _update_job(session, job, step="masking_pii", status="running")
-        masked_texts, pii_mapping = mask_pages([page.text for page in extraction.pages])
+        current_step = "masking_pii"
+        _update_job(session, job, step=current_step, status="running")
+        masked_texts, pii_mapping = mask_pages(clean_page_texts)
 
         # Replace previous page/clause/PII records atomically so retries stay idempotent.
         session.execute(delete(DocumentPage).where(DocumentPage.document_id == document.id))
         session.execute(delete(Clause).where(Clause.document_id == document.id))
         session.execute(delete(DocumentPiiMap).where(DocumentPiiMap.document_id == document.id))
 
-        for extracted_page, masked_text in zip(extraction.pages, masked_texts, strict=True):
+        for extracted_page, clean_text, masked_text in zip(
+            extraction.pages, clean_page_texts, masked_texts, strict=True
+        ):
             session.add(
                 DocumentPage(
                     document_id=document.id,
                     page_no=extracted_page.page_no,
-                    text=extracted_page.text,
-                    masked_text=masked_text,
+                    text=clean_text,
+                    masked_text=sanitize_extracted_text(masked_text),
                 )
             )
         session.add(
@@ -101,9 +112,13 @@ def run_document_job(
         )
         session.commit()
 
-        _update_job(session, job, step="segmenting_clauses", status="running")
+        current_step = "segmenting_clauses"
+        _update_job(session, job, step=current_step, status="running")
         clauses = segment_clauses(
-            [(page.page_no, page.text) for page in extraction.pages]
+            [
+                (page.page_no, clean_text)
+                for page, clean_text in zip(extraction.pages, clean_page_texts, strict=True)
+            ]
         )
         masked_clause_texts: list[str] = []
         for clause in clauses:
@@ -111,7 +126,8 @@ def run_document_job(
             pii_mapping = masked_clause.mapping
             masked_clause_texts.append(masked_clause.masked_text)
 
-        _update_job(session, job, step="embedding_clauses", status="running")
+        current_step = "embedding_clauses"
+        _update_job(session, job, step=current_step, status="running")
         clause_vectors = (
             embedder.embed_texts(masked_clause_texts) if masked_clause_texts else []
         )
@@ -127,7 +143,8 @@ def run_document_job(
             )
         session.commit()
 
-        _update_job(session, job, step="extracting_deadlines", status="running")
+        current_step = "extracting_deadlines"
+        _update_job(session, job, step=current_step, status="running")
         masked_full_text = "\n\n".join(masked_texts)
         output_lang = normalize_output_language(document.language, fallback="en")
         detected_deadlines = detect_deadlines(
@@ -150,7 +167,8 @@ def run_document_job(
         session.commit()
 
         if provider.is_enabled:
-            _update_job(session, job, step="analyzing_document", status="running")
+            current_step = "analyzing_document"
+            _update_job(session, job, step=current_step, status="running")
             run_and_persist_analysis(
                 db=session,
                 document=document,
@@ -159,7 +177,8 @@ def run_document_job(
             )
 
         document.status = "ready"
-        _update_job(session, job, step="completed", status="completed", error=None)
+        current_step = "completed"
+        _update_job(session, job, step=current_step, status="completed", error=None)
     except TesseractNotAvailableError:
         session.rollback()
         logger.error("OCR unavailable: job_id=%s", job_id)
@@ -177,7 +196,12 @@ def run_document_job(
             )
     except Exception as exc:
         session.rollback()
-        logger.error("Background job failed: job_id=%s error=%s", job_id, type(exc).__name__)
+        logger.error(
+            "Background job failed: job_id=%s step=%s error=%s",
+            job_id,
+            current_step,
+            type(exc).__name__,
+        )
         job = session.get(Job, job_id)
         document = session.get(Document, document_id)
         if document is not None:

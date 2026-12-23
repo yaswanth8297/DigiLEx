@@ -344,8 +344,19 @@ export default function ChatPage() {
 
               <textarea
                 rows={1}
+                enterKeyHint="send"
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    !event.shiftKey &&
+                    !event.nativeEvent?.isComposing
+                  ) {
+                    event.preventDefault();
+                    handleSend();
+                  }
+                }}
                 placeholder={t("chat.inputPlaceholder")}
                 aria-label={t("chat.inputPlaceholder")}
                 className="ui-input max-h-32 flex-1 resize-y py-2.5"

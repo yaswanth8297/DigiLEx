@@ -2,6 +2,7 @@
 
 import io
 import logging
+import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,7 +21,37 @@ logger = logging.getLogger(__name__)
 
 LOW_CONFIDENCE_THRESHOLD = 70.0
 MIN_DIRECT_PDF_CHARS = 40
+CORRUPTED_CHAR_RATIO_THRESHOLD = 0.05
 PDF_RENDER_SCALE = 250 / 72  # ~250 DPI
+
+# Strip NUL bytes, lone UTF-16 surrogates, and disallowed C0 control chars that
+# PostgreSQL TEXT/JSON columns reject (common in Telugu/CID PDF ToUnicode tables).
+_BAD_TEXT_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]")
+
+
+def sanitize_extracted_text(text: str) -> str:
+    """Remove NUL bytes, lone UTF-16 surrogates, and invalid control characters."""
+    if not text:
+        return ""
+    return _BAD_TEXT_CHARS_RE.sub("", text)
+
+
+def _is_corrupted_pdf_text(raw_text: str, clean_text: str) -> bool:
+    """Return True when direct PDF extraction looks broken and needs OCR fallback."""
+    clean_non_ws = len("".join(clean_text.split()))
+    if clean_non_ws < MIN_DIRECT_PDF_CHARS:
+        return True
+
+    raw_non_ws = len("".join(raw_text.split()))
+    if raw_non_ws == 0:
+        return True
+
+    bad_count = len(_BAD_TEXT_CHARS_RE.findall(raw_text)) + raw_text.count("\ufffd")
+    if bad_count == 0:
+        return False
+
+    # Broken Telugu/Indic ToUnicode CMaps often emit NULs or replacement chars.
+    return (bad_count / raw_non_ws) >= CORRUPTED_CHAR_RATIO_THRESHOLD
 
 
 class TesseractNotAvailableError(RuntimeError):
@@ -125,7 +156,7 @@ def _run_tesseract_on_image(
         lines.setdefault(line_key, []).append(word)
 
     text_lines = [" ".join(words) for _, words in sorted(lines.items())]
-    extracted_text = "\n".join(text_lines).strip()
+    extracted_text = sanitize_extracted_text("\n".join(text_lines).strip())
     confidence = round(weighted_conf_sum / total_chars, 2) if total_chars > 0 else 0.0
     return extracted_text, confidence
 
@@ -139,22 +170,48 @@ def _ocr_page_with_fallback(
     text, confidence = _run_tesseract_on_image(image, language_hint=language_hint)
     method = "tesseract"
 
+    # If a narrow language hint (e.g. UI language "en" on a Telugu PDF) scores low,
+    # retry once with multilingual auto-detection before falling back to LLM vision.
+    if (
+        confidence < LOW_CONFIDENCE_THRESHOLD
+        and language_hint is not None
+        and tesseract_langs_for_hint(language_hint) != "eng+tel+hin+san"
+    ):
+        auto_text, auto_conf = _run_tesseract_on_image(image, language_hint=None)
+        if auto_conf > confidence and auto_text:
+            text, confidence = auto_text, auto_conf
+
     if confidence < LOW_CONFIDENCE_THRESHOLD and llm_provider is not None:
         fallback_text = llm_provider.extract_text_from_image(
             _image_to_bytes(image),
             language_hint=language_hint,
         )
         if fallback_text and fallback_text.strip():
-            text = fallback_text.strip()
+            text = sanitize_extracted_text(fallback_text.strip())
             method = "llm_vision"
 
     return ExtractedPage(
         page_no=page_no,
-        text=text,
+        text=sanitize_extracted_text(text),
         ocr_confidence=confidence,
         method=method,
         used_ocr=True,
     )
+
+
+def _infer_script_hint(text: str) -> str | None:
+    """Infer 'te' or Devanagari hint when extracted text strongly shows that script."""
+    telugu_chars = sum(1 for ch in text if 0x0C00 <= ord(ch) <= 0x0C7F)
+    devanagari_chars = sum(1 for ch in text if 0x0900 <= ord(ch) <= 0x097F)
+    latin_chars = sum(1 for ch in text if ("A" <= ch <= "Z") or ("a" <= ch <= "z"))
+    total = telugu_chars + devanagari_chars + latin_chars
+    if total == 0:
+        return None
+    if telugu_chars / total >= 0.35:
+        return "te"
+    if devanagari_chars / total >= 0.35:
+        return "devanagari"
+    return None
 
 
 def _extract_pdf_pages(
@@ -165,17 +222,18 @@ def _extract_pdf_pages(
     reader = PdfReader(io.BytesIO(file_bytes))
     pdf_doc: pdfium.PdfDocument | None = None
     pages: list[ExtractedPage] = []
+    sticky_hint: str | None = None
 
     try:
         for index, page in enumerate(reader.pages):
             page_no = index + 1
-            direct_text = (page.extract_text() or "").strip()
-            non_ws_len = len("".join(direct_text.split()))
-            if non_ws_len >= MIN_DIRECT_PDF_CHARS:
+            raw_direct = page.extract_text() or ""
+            clean_direct = sanitize_extracted_text(raw_direct).strip()
+            if not _is_corrupted_pdf_text(raw_direct, clean_direct):
                 pages.append(
                     ExtractedPage(
                         page_no=page_no,
-                        text=direct_text,
+                        text=clean_direct,
                         ocr_confidence=100.0,
                         method="direct_pdf",
                         used_ocr=False,
@@ -187,14 +245,31 @@ def _extract_pdf_pages(
                 pdf_doc = pdfium.PdfDocument(file_bytes)
             bitmap = pdf_doc[index].render(scale=PDF_RENDER_SCALE)
             pil_image = bitmap.to_pil()
-            pages.append(
-                _ocr_page_with_fallback(
+            detected_hint = _infer_script_hint(clean_direct)
+            effective_hint = detected_hint or sticky_hint or language_hint
+            try:
+                extracted = _ocr_page_with_fallback(
                     image=pil_image,
                     page_no=page_no,
-                    language_hint=language_hint,
+                    language_hint=effective_hint,
                     llm_provider=llm_provider,
                 )
-            )
+                if sticky_hint is None and extracted.ocr_confidence >= LOW_CONFIDENCE_THRESHOLD:
+                    sticky_hint = _infer_script_hint(extracted.text)
+                pages.append(extracted)
+            except TesseractNotAvailableError:
+                if clean_direct:
+                    pages.append(
+                        ExtractedPage(
+                            page_no=page_no,
+                            text=clean_direct,
+                            ocr_confidence=50.0,
+                            method="direct_pdf",
+                            used_ocr=False,
+                        )
+                    )
+                else:
+                    raise
     finally:
         if pdf_doc is not None:
             pdf_doc.close()
@@ -224,7 +299,7 @@ def _extract_docx_pages(file_bytes: bytes) -> list[ExtractedPage]:
 
     pages: list[ExtractedPage] = []
     for buffer in page_buffers:
-        joined = "\n".join(buffer).strip()
+        joined = sanitize_extracted_text("\n".join(buffer)).strip()
         if joined:
             pages.append(
                 ExtractedPage(
