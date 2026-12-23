@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 LOW_CONFIDENCE_THRESHOLD = 70.0
 MIN_DIRECT_PDF_CHARS = 40
 CORRUPTED_CHAR_RATIO_THRESHOLD = 0.05
-PDF_RENDER_SCALE = 250 / 72  # ~250 DPI
+PDF_RENDER_SCALE = 200 / 72  # ~200 DPI (fast on free CPU while keeping Telugu crisp)
 
 # Strip NUL bytes, lone UTF-16 surrogates, and disallowed C0 control chars that
 # PostgreSQL TEXT/JSON columns reject (common in Telugu/CID PDF ToUnicode tables).

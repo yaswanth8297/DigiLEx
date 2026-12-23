@@ -207,10 +207,14 @@ export async function apiRequest(path, options = {}) {
   let timedOut = false;
   let triggeredWaking = false;
 
+  const isAiRoute =
+    /\/(?:analysis|chat|drafts|compare)(?:\/|$|\?)/.test(path);
   const wakingTimer = window.setTimeout(() => {
-    triggeredWaking = true;
-    wakingListener?.(true);
-    onWaking?.();
+    if (!isAiRoute) {
+      triggeredWaking = true;
+      wakingListener?.(true);
+      onWaking?.();
+    }
   }, WAKING_THRESHOLD_MS);
 
   const timeoutTimer = window.setTimeout(() => {

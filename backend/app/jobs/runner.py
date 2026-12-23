@@ -61,6 +61,12 @@ def run_document_job(
         if job is None or document is None:
             return
 
+        # Capture the user's preferred UI language before script detection updates
+        # document.language to the document's detected language. That way opening
+        # the summary right after processing returns instantly instead of blocking
+        # on a second round of LLM calls.
+        preferred_output_lang = normalize_output_language(document.language, fallback="en")
+
         document.status = "processing"
         current_step = "extracting_text"
         _update_job(session, job, step=current_step, status="running")
@@ -146,7 +152,7 @@ def run_document_job(
         current_step = "extracting_deadlines"
         _update_job(session, job, step=current_step, status="running")
         masked_full_text = "\n\n".join(masked_texts)
-        output_lang = normalize_output_language(document.language, fallback="en")
+        output_lang = preferred_output_lang
         detected_deadlines = detect_deadlines(
             masked_text=masked_full_text,
             output_language=output_lang,

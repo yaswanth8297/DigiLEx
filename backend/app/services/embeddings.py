@@ -124,8 +124,60 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
             raise EmbeddingError("Embedding response did not include vector values")
         return _normalize([float(v) for v in values])
 
+    def _embed_batch(self, texts: list[str], task_type: str) -> list[list[float]]:
+        url = f"{self._base_url}/models/{self.model_name}:batchEmbedContents"
+        headers = {"x-goog-api-key": self._api_key, "Content-Type": "application/json"}
+        payload = {
+            "requests": [
+                {
+                    "model": f"models/{self.model_name}",
+                    "content": {"parts": [{"text": text}]},
+                    "taskType": task_type,
+                    "outputDimensionality": self.dimensions,
+                }
+                for text in texts
+            ]
+        }
+        try:
+            if self._client is not None:
+                resp = self._client.post(url, json=payload, headers=headers, timeout=self._timeout)
+            else:
+                with httpx.Client(timeout=self._timeout) as client:
+                    resp = client.post(url, json=payload, headers=headers)
+        except httpx.RequestError as exc:
+            raise EmbeddingError(f"Embedding network error: {type(exc).__name__}") from exc
+
+        if resp.status_code >= 400:
+            raise EmbeddingError(f"Batch embedding request failed with HTTP {resp.status_code}")
+
+        items = resp.json().get("embeddings")
+        if not isinstance(items, list) or len(items) != len(texts):
+            raise EmbeddingError("Batch embedding response did not match input length")
+
+        vectors: list[list[float]] = []
+        for item in items:
+            values = item.get("values") if isinstance(item, dict) else None
+            if not isinstance(values, list) or not values:
+                raise EmbeddingError("Batch embedding item missing vector values")
+            vectors.append(_normalize([float(v) for v in values]))
+        return vectors
+
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        return [self._embed_one(text, task_type="RETRIEVAL_DOCUMENT") for text in texts]
+        if not texts:
+            return []
+        if len(texts) == 1:
+            return [self._embed_one(texts[0], task_type="RETRIEVAL_DOCUMENT")]
+        results: list[list[float]] = []
+        batch_size = 50
+        for start in range(0, len(texts), batch_size):
+            chunk = texts[start : start + batch_size]
+            try:
+                results.extend(self._embed_batch(chunk, task_type="RETRIEVAL_DOCUMENT"))
+            except EmbeddingError:
+                results.extend(
+                    self._embed_one(text, task_type="RETRIEVAL_DOCUMENT") for text in chunk
+                )
+        return results
 
     def embed_query(self, text: str) -> list[float]:
         return self._embed_one(text, task_type="RETRIEVAL_QUERY")
