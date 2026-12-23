@@ -388,6 +388,27 @@ def test_pdf_extraction_falls_back_to_ocr_on_corrupted_telugu_text(
     assert "\x00" not in result.pages[0].text
 
 
+def test_digital_telugu_pdf_with_minor_nul_bytes_uses_direct_extraction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Digital Telugu PDFs with ~6% NUL glyph slots stay on fast direct_pdf extraction."""
+
+    class _FakePage:
+        def extract_text(self) -> str:
+            return ("నిబంధన 1: అద్దెదారు ప్రతి నెలా అద్దె చెల్లించాలి.\x00 " * 5)
+
+    class _FakeReader:
+        def __init__(self, _stream: object) -> None:
+            self.pages = [_FakePage()]
+
+    monkeypatch.setattr("app.services.ocr.PdfReader", _FakeReader)
+    result = extract_document_pages(b"%PDF-1.4\nfake", "telugu_digital.pdf", language_hint="en")
+    assert result.pages[0].method == "direct_pdf"
+    assert result.pages[0].used_ocr is False
+    assert result.average_confidence == 100.0
+    assert "\x00" not in result.pages[0].text
+
+
 def test_pipeline_sanitizes_nul_bytes_and_supports_telugu_filename(
     client: TestClient,
     db_session_factory: sessionmaker[Session],

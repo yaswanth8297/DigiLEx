@@ -2,6 +2,7 @@
 
 import io
 import logging
+import os
 import re
 import shutil
 from dataclasses import dataclass
@@ -22,11 +23,19 @@ logger = logging.getLogger(__name__)
 LOW_CONFIDENCE_THRESHOLD = 70.0
 MIN_DIRECT_PDF_CHARS = 40
 CORRUPTED_CHAR_RATIO_THRESHOLD = 0.05
+CONTROL_CHAR_CORRUPTION_THRESHOLD = 0.15
+TESSERACT_PAGE_TIMEOUT_SECONDS = 45
 PDF_RENDER_SCALE = 200 / 72  # ~200 DPI (fast on free CPU while keeping Telugu crisp)
+
+# Prevent Tesseract OpenMP from spawning host-core thread pools on low-vCPU
+# containers (e.g. Render free tier 0.1 vCPU), which otherwise causes severe
+# thrashing or apparent hangs during Telugu OCR.
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 
 # Strip NUL bytes, lone UTF-16 surrogates, and disallowed C0 control chars that
 # PostgreSQL TEXT/JSON columns reject (common in Telugu/CID PDF ToUnicode tables).
 _BAD_TEXT_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]")
+_SEVERE_CORRUPTION_RE = re.compile(r"[\ufffd\ud800-\udfff]")
 
 
 def sanitize_extracted_text(text: str) -> str:
@@ -46,12 +55,17 @@ def _is_corrupted_pdf_text(raw_text: str, clean_text: str) -> bool:
     if raw_non_ws == 0:
         return True
 
-    bad_count = len(_BAD_TEXT_CHARS_RE.findall(raw_text)) + raw_text.count("\ufffd")
+    severe_count = len(_SEVERE_CORRUPTION_RE.findall(raw_text))
+    if severe_count > 0 and (severe_count / raw_non_ws) >= CORRUPTED_CHAR_RATIO_THRESHOLD:
+        return True
+
+    # Digital Telugu PDFs often emit ~5-8% NUL glyph slots while keeping 90%+ valid
+    # Unicode Telugu; only force OCR when control-character corruption is widespread.
+    bad_count = len(_BAD_TEXT_CHARS_RE.findall(raw_text)) + severe_count
     if bad_count == 0:
         return False
 
-    # Broken Telugu/Indic ToUnicode CMaps often emit NULs or replacement chars.
-    return (bad_count / raw_non_ws) >= CORRUPTED_CHAR_RATIO_THRESHOLD
+    return (bad_count / raw_non_ws) >= CONTROL_CHAR_CORRUPTION_THRESHOLD
 
 
 class TesseractNotAvailableError(RuntimeError):
@@ -122,12 +136,17 @@ def _run_tesseract_on_image(
     processed = _preprocess_image(image, language_hint=language_hint)
     lang_code = tesseract_langs_for_hint(language_hint)
     config = "--oem 1 --psm 6" if _is_devanagari_hint(language_hint) else ""
-    data = pytesseract.image_to_data(
-        processed,
-        lang=lang_code,
-        config=config,
-        output_type=Output.DICT,
-    )
+    try:
+        data = pytesseract.image_to_data(
+            processed,
+            lang=lang_code,
+            config=config,
+            timeout=TESSERACT_PAGE_TIMEOUT_SECONDS,
+            output_type=Output.DICT,
+        )
+    except RuntimeError as exc:
+        logger.warning("tesseract_timeout_or_error lang=%s error=%s", lang_code, type(exc).__name__)
+        return "", 0.0
 
     lines: dict[tuple[int, int, int], list[str]] = {}
     weighted_conf_sum = 0.0
