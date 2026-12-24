@@ -7,6 +7,11 @@ db.version(1).stores({
   summaries: "key, document_id, language, updated_at",
   content: "key, kind, language, updated_at",
 });
+db.version(2).stores({
+  summaries: "key, document_id, language, updated_at",
+  content: "key, kind, language, updated_at",
+  lawyerCases: "case_id, updated_at",
+});
 
 /**
  * Save a document analysis summary into IndexedDB and retain only the 20 most recent (FR26).
@@ -133,5 +138,70 @@ export async function clearOfflineSummaries() {
     await db.summaries.clear();
   } catch {
     // Ignore errors during cleanup.
+  }
+}
+
+/**
+ * Save a lawyer case bundle (brief, notes, hearings, tasks, evidence, authorities, clauses)
+ * into IndexedDB for court-room offline mode (L14).
+ *
+ * @param {string} caseId Case UUID.
+ * @param {Record<string, any>} bundle Complete offline case snapshot.
+ * @returns {Promise<void>}
+ */
+export async function saveOfflineLawyerCase(caseId, bundle) {
+  if (!caseId || !bundle) return;
+  try {
+    await db.lawyerCases.put({
+      case_id: caseId,
+      updated_at: Date.now(),
+      bundle,
+    });
+  } catch {
+    // Ignore IndexedDB quota/availability errors gracefully.
+  }
+}
+
+/**
+ * Load a cached lawyer case bundle from IndexedDB for court-room offline mode (L14).
+ *
+ * @param {string} caseId Case UUID.
+ * @returns {Promise<{ bundle: Record<string, any>, updatedAt: number } | null>}
+ */
+export async function loadOfflineLawyerCase(caseId) {
+  if (!caseId) return null;
+  try {
+    const row = await db.lawyerCases.get(caseId);
+    return row ? { bundle: row.bundle, updatedAt: row.updated_at } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Remove a cached lawyer case bundle from IndexedDB.
+ *
+ * @param {string} caseId Case UUID.
+ * @returns {Promise<void>}
+ */
+export async function removeOfflineLawyerCase(caseId) {
+  if (!caseId) return;
+  try {
+    await db.lawyerCases.delete(caseId);
+  } catch {
+    // Ignore cleanup errors.
+  }
+}
+
+/**
+ * List IDs of cases currently available offline in IndexedDB (L14).
+ *
+ * @returns {Promise<string[]>}
+ */
+export async function listOfflineLawyerCaseIds() {
+  try {
+    return await db.lawyerCases.toCollection().primaryKeys();
+  } catch {
+    return [];
   }
 }

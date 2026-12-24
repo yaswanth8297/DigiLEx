@@ -22,8 +22,12 @@ import DocumentsPage from "./pages/DocumentsPage.jsx";
 import DraftsPage from "./pages/DraftsPage.jsx";
 import ForLawyersPage from "./pages/ForLawyersPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import LawyerCalendarPage from "./pages/LawyerCalendarPage.jsx";
+import LawyerCaseDetailPage from "./pages/LawyerCaseDetailPage.jsx";
+import LawyerCasesPage from "./pages/LawyerCasesPage.jsx";
+import LawyerDashboardPage from "./pages/LawyerDashboardPage.jsx";
+import LawyerLawSearchPage from "./pages/LawyerLawSearchPage.jsx";
 import LawyerRegisterPage from "./pages/LawyerRegisterPage.jsx";
-import LawyerWorkspacePlaceholder from "./pages/LawyerWorkspacePlaceholder.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NextStepsPage from "./pages/NextStepsPage.jsx";
@@ -157,7 +161,7 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
 
-          {/* Lawyer routes (verification handled inside LawyerLayout; full UI in R9) */}
+          {/* Lawyer routes (verification enforced inside LawyerLayout) */}
           <Route
             path="/lawyer"
             element={
@@ -166,10 +170,11 @@ export default function App() {
               </RequireRole>
             }
           >
-            <Route index element={<LawyerWorkspacePlaceholder />} />
-            <Route path="cases" element={<LawyerWorkspacePlaceholder />} />
-            <Route path="calendar" element={<LawyerWorkspacePlaceholder />} />
-            <Route path="search" element={<LawyerWorkspacePlaceholder />} />
+            <Route index element={<LawyerDashboardPage />} />
+            <Route path="cases" element={<LawyerCasesPage />} />
+            <Route path="cases/:caseId" element={<LawyerCaseDetailPage />} />
+            <Route path="calendar" element={<LawyerCalendarPage />} />
+            <Route path="search" element={<LawyerLawSearchPage />} />
           </Route>
 
           {/* Admin routes (desktop-only gate; full portal in R10) */}

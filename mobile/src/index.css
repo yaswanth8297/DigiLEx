@@ -168,3 +168,25 @@
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Print stylesheet for Lawyer Case Brief PDF export (L15) — preserves bundled Telugu fonts */
+@media print {
+  header,
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #ffffff !important;
+    color: #14202b !important;
+    font-family: "Inter", "Noto Sans Telugu", sans-serif !important;
+  }
+  .print-brief {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
