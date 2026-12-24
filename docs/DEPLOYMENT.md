@@ -99,6 +99,14 @@ The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and produc
    ```
 7. Verify `https://<your-service>.onrender.com/api/v1/health` returns `{"status":"ok",...}`.
 
+### Append-Only `audit_logs` on PostgreSQL
+Migration `0005` installs a PostgreSQL trigger (`trg_audit_logs_no_update_delete`) calling `prevent_audit_log_mutation()` so any `UPDATE` or `DELETE` on `audit_logs` raises an exception. For defense in depth in production, also restrict the application database user so it holds only `INSERT` and `SELECT` privileges on `audit_logs`:
+
+```sql
+REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM <app_db_user>;
+GRANT SELECT, INSERT ON audit_logs TO <app_db_user>;
+```
+
 ---
 
 ## 4. Keep-Warm Monitoring — UptimeRobot

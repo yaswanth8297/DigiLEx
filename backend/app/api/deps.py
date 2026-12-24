@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,7 @@ from app.core.security import TokenError, decode_token
 from app.models import LawyerProfile, User
 from app.services.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.llm import LLMProvider, get_llm_provider
+from app.services.llm_usage import UsageLoggingLLMProvider
 from app.services.storage import StorageService, get_storage_service
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -29,8 +30,8 @@ def get_storage(
 def get_llm(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> LLMProvider:
-    """Return the configured LLMProvider (primary + fallback or disabled)."""
-    return get_llm_provider(settings)
+    """Return the configured LLMProvider wrapped with metadata-only usage logging."""
+    return UsageLoggingLLMProvider(get_llm_provider(settings))
 
 
 def get_embeddings(
@@ -41,6 +42,7 @@ def get_embeddings(
 
 
 def get_current_user(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -74,6 +76,7 @@ def get_current_user(
             code="ACCOUNT_SUSPENDED",
             message="Your account has been suspended. Please contact support.",
         )
+    request.state.user_id = user.id
     return user
 
 

@@ -378,6 +378,52 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
   - `200`: Successful Response (`FeedbackResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `GET /api/v1/public/announcements/active`
+
+**Get Active Announcements**
+
+Return announcements whose active window includes the current UTC time.
+
+- **Auth:** Public
+- **Parameters:** `lang` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `PublicAnnouncementItem`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/public/glossary`
+
+**Get Public Glossary**
+
+Public searchable glossary terms in English or Telugu.
+
+- **Auth:** Public
+- **Parameters:** `lang` (query), `q` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/public/legal-aid`
+
+**Get Public Legal Aid**
+
+Public searchable directory of free legal aid bodies and helplines.
+
+- **Auth:** Public
+- **Parameters:** `lang` (query), `q` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/public/stats`
+
+**Get Public Stats**
+
+Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
+
+- **Auth:** Public
+- **Responses:**
+  - `200`: Successful Response (`PublicStatsResponse`)
+
 ## Schemas
 
 ### `AnalysisResponse`
@@ -717,6 +763,28 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | --- | --- | --- |
 | `email` | `string` | yes |
 | `password` | `string` | yes |
+
+### `PublicAnnouncementItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `text` | `string` | yes |
+| `language` | `string` | yes |
+| `starts_at` | `string` | yes |
+| `ends_at` | `string` | yes |
+
+### `PublicStatsResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `documents_processed` | `integer` | `null` | no |
+| `questions_answered` | `integer` | `null` | no |
+| `clauses_flagged` | `integer` | `null` | no |
+| `median_processing_seconds` | `number` | `null` | no |
+| `languages_supported` | `integer` | no |
+| `document_types_supported` | `integer` | no |
+| `window_days` | `integer` | no |
 
 ### `RefreshRequest`
 
@@ -2412,6 +2480,112 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "PublicAnnouncementItem": {
+        "description": "Active banner announcement item localized to the requested language.",
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "language",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "PublicAnnouncementItem",
+        "type": "object"
+      },
+      "PublicStatsResponse": {
+        "description": "Anonymous aggregate stats; any count below 50 is returned as null.",
+        "properties": {
+          "clauses_flagged": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clauses Flagged"
+          },
+          "document_types_supported": {
+            "default": 6,
+            "title": "Document Types Supported",
+            "type": "integer"
+          },
+          "documents_processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents Processed"
+          },
+          "languages_supported": {
+            "default": 2,
+            "title": "Languages Supported",
+            "type": "integer"
+          },
+          "median_processing_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Processing Seconds"
+          },
+          "questions_answered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questions Answered"
+          },
+          "window_days": {
+            "default": 30,
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "title": "PublicStatsResponse",
         "type": "object"
       },
       "RefreshRequest": {
@@ -4309,6 +4483,216 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "summary": "Submit Message Feedback",
         "tags": [
           "chat"
+        ]
+      }
+    },
+    "/api/v1/public/announcements/active": {
+      "get": {
+        "description": "Return announcements whose active window includes the current UTC time.",
+        "operationId": "get_active_announcements_api_v1_public_announcements_active_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PublicAnnouncementItem"
+                  },
+                  "title": "Response Get Active Announcements Api V1 Public Announcements Active Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Active Announcements",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/glossary": {
+      "get": {
+        "description": "Public searchable glossary terms in English or Telugu.",
+        "operationId": "get_public_glossary_api_v1_public_glossary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response Get Public Glossary Api V1 Public Glossary Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Public Glossary",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/legal-aid": {
+      "get": {
+        "description": "Public searchable directory of free legal aid bodies and helplines.",
+        "operationId": "get_public_legal_aid_api_v1_public_legal_aid_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "te"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response Get Public Legal Aid Api V1 Public Legal Aid Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Public Legal Aid",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/stats": {
+      "get": {
+        "description": "Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.",
+        "operationId": "get_public_stats_api_v1_public_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicStatsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Public Stats",
+        "tags": [
+          "public"
         ]
       }
     }

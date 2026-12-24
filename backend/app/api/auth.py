@@ -32,6 +32,7 @@ from app.schemas.auth import (
     UserResponse,
     UserUpdateRequest,
 )
+from app.services.security_events import record_security_event
 from app.services.storage import StorageError, StorageService
 
 logger = logging.getLogger(__name__)
@@ -179,6 +180,7 @@ def login(
         window_seconds=60.0,
     )
     if not allowed:
+        record_security_event(db, "login_rate_limited", request=request)
         raise AppError(
             status_code=429,
             code="RATE_LIMITED",
@@ -189,6 +191,12 @@ def login(
     normalized_email = payload.email.strip().lower()
     user = db.scalar(select(User).where(User.email == normalized_email))
     if user is None or not verify_password(payload.password, user.password_hash):
+        record_security_event(
+            db,
+            "login_failed",
+            user_id=user.id if user is not None else None,
+            request=request,
+        )
         raise AppError(
             status_code=401,
             code="INVALID_CREDENTIALS",
