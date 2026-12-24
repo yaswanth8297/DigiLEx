@@ -929,6 +929,82 @@ Delete an owned case with explicit confirm=true; keeps documents by default (L2)
   - `204`: Successful Response
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `GET /api/v1/lawyer/cases/{case_id}/brief`
+
+**Read Latest Case Brief**
+
+Return the latest stored brief version for an owned case (L4).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`CaseBriefResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/brief`
+
+**Create Case Brief**
+
+Generate and persist a new versioned pre-trial case brief (L4).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseBriefGenerateRequest` | `null`
+- **Responses:**
+  - `201`: Successful Response (`CaseBriefResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/lawyer/cases/{case_id}/brief`
+
+**Edit Latest Case Brief**
+
+Edit sections on the latest stored brief and mark edited_by_user=True (L4).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseBriefPatchRequest`
+- **Responses:**
+  - `200`: Successful Response (`CaseBriefResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/chat`
+
+**Get Case Chat History**
+
+Return saved case-scoped chat messages for an owned case (L6).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`CaseChatHistoryResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/chat`
+
+**Chat Across Case**
+
+Ask a question across all documents in a case plus the law corpus (L6).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseChatRequest`
+- **Responses:**
+  - `200`: Successful Response (`CaseChatAnswerResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/compare`
+
+**Compare Case Documents**
+
+Compare two documents belonging to the same owned case (L13).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseCompareRequest`
+- **Responses:**
+  - `200`: Successful Response (`CompareResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `GET /api/v1/lawyer/cases/{case_id}/documents`
 
 **List Case Documents**
@@ -1007,6 +1083,18 @@ Link an existing owned document into a case (L3).
 - **Parameters:** `case_id` (path, required), `evidence_id` (path, required)
 - **Responses:**
   - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/export`
+
+**Export Case Json**
+
+Export brief, timeline, notes, hearings, tasks, evidence, and authorities as JSON (L15).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`CaseExportResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
 ### `GET /api/v1/lawyer/cases/{case_id}/hearings`
@@ -1156,6 +1244,30 @@ Return operational counts for the verified lawyer's dashboard (L2, L5, L9).
 - **Auth:** Bearer JWT
 - **Responses:**
   - `200`: Successful Response (`LawyerDashboardResponse`)
+
+### `GET /api/v1/lawyer/documents/{document_id}/clauses`
+
+**Get Lawyer Document Clauses**
+
+Return clauses with section references/formal wording or plain citizen wording (L11).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `document_id` (path, required), `mode` (query)
+- **Responses:**
+  - `200`: Successful Response (`LawyerClausesResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/drafts`
+
+**Create Lawyer Draft**
+
+Generate a lawyer draft using case facts only when explicitly selected (L12).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `LawyerDraftRequest`
+- **Responses:**
+  - `200`: Successful Response (`LawyerDraftResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
 
 ### `GET /api/v1/lawyer/hearings/upcoming`
 
@@ -1803,6 +1915,59 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `case_id` | `string` | `null` | no |
 | `language` | `string` | `null` | no |
 
+### `BriefAuthorityItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `authority_id` | `string` | yes |
+| `law_name` | `string` | yes |
+| `section` | `string` | yes |
+| `source_url` | `string` | yes |
+| `note` | `string` | `null` | no |
+| `sources` | array of `BriefSource` | yes |
+
+### `BriefEvidenceItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `evidence_id` | `string` | yes |
+| `kind` | `string` | yes |
+| `title` | `string` | yes |
+| `status` | `string` | yes |
+| `sources` | array of `BriefSource` | yes |
+
+### `BriefNoteItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `note_id` | `string` | yes |
+| `body` | `string` | yes |
+| `clause_id` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+| `sources` | array of `BriefSource` | yes |
+
+### `BriefSource`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `source_id` | `string` | `null` | no |
+| `source_kind` | `string` | no |
+| `document_id` | `string` | `null` | no |
+| `document_title` | `string` | `null` | no |
+| `page_no` | `integer` | `null` | no |
+| `clause_no` | `string` | `null` | no |
+| `ref_id` | `string` | `null` | no |
+
+### `BriefTaskItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `task_id` | `string` | yes |
+| `title` | `string` | yes |
+| `due_date` | `string` | `null` | no |
+| `priority` | `string` | yes |
+| `sources` | array of `BriefSource` | yes |
+
 ### `CaseAuthorityCreateRequest`
 
 | Field | Type | Required |
@@ -1822,6 +1987,116 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `text` | `string` | yes |
 | `source_url` | `string` | yes |
 | `note` | `string` | `null` | no |
+
+### `CaseBriefData`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `header` | `CaseBriefHeader` | yes |
+| `snapshot` | array of `SourcedStatement` | no |
+| `key_facts` | array of `SourcedStatement` | no |
+| `chronology` | array of `ChronologyItem` | no |
+| `claims_and_amounts` | array of `SourcedStatement` | no |
+| `risks_and_issues` | array of `RiskIssueItem` | no |
+| `open_tasks` | array of `BriefTaskItem` | no |
+| `latest_notes` | array of `BriefNoteItem` | no |
+| `evidence` | array of `BriefEvidenceItem` | no |
+| `authorities` | array of `BriefAuthorityItem` | no |
+| `verify_points` | array of `SourcedStatement` | no |
+| `disclaimer` | `string` | no |
+
+### `CaseBriefGenerateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `lang` | `string` | `null` | no |
+
+### `CaseBriefHeader`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `case_id` | `string` | yes |
+| `title` | `string` | yes |
+| `case_number` | `string` | `null` | no |
+| `court` | `string` | `null` | no |
+| `client_name` | `string` | `null` | no |
+| `opposite_party` | `string` | `null` | no |
+| `stage` | `string` | `null` | no |
+| `status` | `string` | yes |
+| `next_hearing_date` | `string` | `null` | no |
+| `days_to_next_hearing` | `integer` | `null` | no |
+
+### `CaseBriefPatchRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `snapshot` | array of `SourcedStatement` | `null` | no |
+| `key_facts` | array of `SourcedStatement` | `null` | no |
+| `chronology` | array of `ChronologyItem` | `null` | no |
+| `claims_and_amounts` | array of `SourcedStatement` | `null` | no |
+| `risks_and_issues` | array of `RiskIssueItem` | `null` | no |
+| `verify_points` | array of `SourcedStatement` | `null` | no |
+
+### `CaseBriefResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `case_id` | `string` | yes |
+| `version` | `integer` | yes |
+| `generated_at` | `string` | yes |
+| `edited_by_user` | `boolean` | yes |
+| `is_stale` | `boolean` | yes |
+| `brief` | `CaseBriefData` | yes |
+
+### `CaseChatAnswerResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `chat_id` | `string` | `null` | no |
+| `case_id` | `string` | yes |
+| `message_id` | `string` | `null` | no |
+| `question_message_id` | `string` | `null` | no |
+| `answer` | `string` | yes |
+| `found` | `boolean` | yes |
+| `weak_retrieval` | `boolean` | no |
+| `unverified_citations_dropped` | `boolean` | no |
+| `language` | `string` | yes |
+| `citations` | array of `CitationSource` | no |
+| `disclaimer` | `string` | yes |
+
+### `CaseChatHistoryResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `case_id` | `string` | yes |
+| `messages` | array of `CaseChatMessageItem` | no |
+
+### `CaseChatMessageItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `role` | `string` | yes |
+| `text` | `string` | yes |
+| `language` | `string` | yes |
+| `sources` | array of `CitationSource` | no |
+| `created_at` | `string` | yes |
+
+### `CaseChatRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `question` | `string` | yes |
+| `lang` | `string` | `null` | no |
+
+### `CaseCompareRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_a_id` | `string` | yes |
+| `document_b_id` | `string` | yes |
+| `lang` | `string` | `null` | no |
 
 ### `CaseCreateRequest`
 
@@ -1862,6 +2137,21 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `kind` | `string` | `null` | no |
 | `title` | `string` | `null` | no |
 | `status` | `string` | `null` | no |
+
+### `CaseExportResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `case` | `CaseResponse` | yes |
+| `brief` | `CaseBriefResponse` | `null` | no |
+| `timeline` | `LawyerTimelineResponse` | yes |
+| `notes` | array of `CaseNoteResponse` | no |
+| `hearings` | array of `HearingResponse` | no |
+| `tasks` | array of `CaseTaskResponse` | no |
+| `evidence` | array of `CaseEvidenceResponse` | no |
+| `authorities` | array of `CaseAuthorityResponse` | no |
+| `exported_at` | `string` | yes |
+| `disclaimer` | `string` | yes |
 
 ### `CaseListResponse`
 
@@ -2008,6 +2298,14 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `question` | `string` | yes |
 | `lang` | `string` | `null` | no |
 
+### `ChronologyItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `date` | `string` | `null` | no |
+| `text` | `string` | yes |
+| `sources` | array of `BriefSource` | yes |
+
 ### `CitationSource`
 
 | Field | Type | Required |
@@ -2015,6 +2313,7 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `source_id` | `string` | yes |
 | `kind` | `string` | yes |
 | `document_id` | `string` | `null` | no |
+| `document_title` | `string` | `null` | no |
 | `page_no` | `integer` | `null` | no |
 | `clause_no` | `string` | `null` | no |
 | `law_name` | `string` | `null` | no |
@@ -2299,6 +2598,31 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `source_url` | `string` | yes |
 | `score` | `number` | yes |
 
+### `LawyerClauseItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `document_id` | `string` | yes |
+| `page_no` | `integer` | yes |
+| `clause_no` | `string` | yes |
+| `text` | `string` | yes |
+| `risk_level` | `string` | `null` | no |
+| `risk_reason` | `string` | `null` | no |
+| `summary` | `string` | `null` | no |
+| `section_references` | array of `string` | no |
+| `wording` | `string` | no |
+| `mode` | `string` | yes |
+
+### `LawyerClausesResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_id` | `string` | yes |
+| `document_title` | `string` | yes |
+| `mode` | `string` | yes |
+| `clauses` | array of `LawyerClauseItem` | no |
+
 ### `LawyerDashboardResponse`
 
 | Field | Type | Required |
@@ -2307,6 +2631,30 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `hearings_this_week` | `integer` | yes |
 | `overdue_tasks` | `integer` | yes |
 | `documents_processing` | `integer` | yes |
+
+### `LawyerDraftRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `template` | `string` | yes |
+| `answers` | `object` | no |
+| `lang` | `string` | `null` | no |
+| `case_id` | `string` | `null` | no |
+| `selected_clause_ids` | array of `string` | no |
+| `selected_note_ids` | array of `string` | no |
+
+### `LawyerDraftResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `template` | `string` | yes |
+| `language` | `string` | yes |
+| `title` | `string` | yes |
+| `draft_text` | `string` | yes |
+| `case_id` | `string` | `null` | no |
+| `used_case_facts_count` | `integer` | no |
+| `disclaimer` | `string` | yes |
+| `model` | `string` | yes |
 
 ### `LawyerProfileResponse`
 
@@ -2419,6 +2767,21 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `password` | `string` | yes |
 | `language` | `string` | no |
 | `text_size` | `string` | no |
+
+### `RiskIssueItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `risk_level` | `string` | no |
+| `text` | `string` | yes |
+| `sources` | array of `BriefSource` | yes |
+
+### `SourcedStatement`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `text` | `string` | yes |
+| `sources` | array of `BriefSource` | yes |
 
 ### `StructuredFields`
 
@@ -4625,6 +4988,270 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "Body_upload_document_api_v1_documents_post",
         "type": "object"
       },
+      "BriefAuthorityItem": {
+        "description": "Saved authority item included in the case brief.",
+        "properties": {
+          "authority_id": {
+            "title": "Authority Id",
+            "type": "string"
+          },
+          "law_name": {
+            "title": "Law Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "authority_id",
+          "law_name",
+          "section",
+          "source_url",
+          "sources"
+        ],
+        "title": "BriefAuthorityItem",
+        "type": "object"
+      },
+      "BriefEvidenceItem": {
+        "description": "Evidence/witness checklist item included in the case brief.",
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "kind",
+          "title",
+          "status",
+          "sources"
+        ],
+        "title": "BriefEvidenceItem",
+        "type": "object"
+      },
+      "BriefNoteItem": {
+        "description": "Recent lawyer note included in the case brief.",
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "clause_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Id"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "note_id",
+          "body",
+          "created_at",
+          "sources"
+        ],
+        "title": "BriefNoteItem",
+        "type": "object"
+      },
+      "BriefSource": {
+        "description": "Source pointer attached to every statement in a case brief (L4).",
+        "properties": {
+          "clause_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause No"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Title"
+          },
+          "page_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page No"
+          },
+          "ref_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Id"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source_kind": {
+            "default": "clause",
+            "enum": [
+              "clause",
+              "analysis",
+              "deadline",
+              "hearing",
+              "note",
+              "task",
+              "evidence",
+              "authority",
+              "case"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "title": "BriefSource",
+        "type": "object"
+      },
+      "BriefTaskItem": {
+        "description": "Open task included in the case brief.",
+        "properties": {
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "title",
+          "priority",
+          "sources"
+        ],
+        "title": "BriefTaskItem",
+        "type": "object"
+      },
       "CaseAuthorityCreateRequest": {
         "properties": {
           "law_chunk_id": {
@@ -4704,6 +5331,569 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "source_url"
         ],
         "title": "CaseAuthorityResponse",
+        "type": "object"
+      },
+      "CaseBriefData": {
+        "description": "Validated JSON structure stored in case_briefs.brief_json (L4).",
+        "properties": {
+          "authorities": {
+            "items": {
+              "$ref": "#/components/schemas/BriefAuthorityItem"
+            },
+            "title": "Authorities",
+            "type": "array"
+          },
+          "chronology": {
+            "items": {
+              "$ref": "#/components/schemas/ChronologyItem"
+            },
+            "title": "Chronology",
+            "type": "array"
+          },
+          "claims_and_amounts": {
+            "items": {
+              "$ref": "#/components/schemas/SourcedStatement"
+            },
+            "title": "Claims And Amounts",
+            "type": "array"
+          },
+          "disclaimer": {
+            "default": "AI-assisted summary. Verify against the original documents before relying on it.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/BriefEvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "header": {
+            "$ref": "#/components/schemas/CaseBriefHeader"
+          },
+          "key_facts": {
+            "items": {
+              "$ref": "#/components/schemas/SourcedStatement"
+            },
+            "title": "Key Facts",
+            "type": "array"
+          },
+          "latest_notes": {
+            "items": {
+              "$ref": "#/components/schemas/BriefNoteItem"
+            },
+            "title": "Latest Notes",
+            "type": "array"
+          },
+          "open_tasks": {
+            "items": {
+              "$ref": "#/components/schemas/BriefTaskItem"
+            },
+            "title": "Open Tasks",
+            "type": "array"
+          },
+          "risks_and_issues": {
+            "items": {
+              "$ref": "#/components/schemas/RiskIssueItem"
+            },
+            "title": "Risks And Issues",
+            "type": "array"
+          },
+          "snapshot": {
+            "items": {
+              "$ref": "#/components/schemas/SourcedStatement"
+            },
+            "maxItems": 5,
+            "title": "Snapshot",
+            "type": "array"
+          },
+          "verify_points": {
+            "items": {
+              "$ref": "#/components/schemas/SourcedStatement"
+            },
+            "title": "Verify Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "header"
+        ],
+        "title": "CaseBriefData",
+        "type": "object"
+      },
+      "CaseBriefGenerateRequest": {
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "title": "CaseBriefGenerateRequest",
+        "type": "object"
+      },
+      "CaseBriefHeader": {
+        "description": "Header metadata shown at the top of the pre-trial brief.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "days_to_next_hearing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days To Next Hearing"
+          },
+          "next_hearing_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Hearing Date"
+          },
+          "opposite_party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "title",
+          "status"
+        ],
+        "title": "CaseBriefHeader",
+        "type": "object"
+      },
+      "CaseBriefPatchRequest": {
+        "description": "Editable sections on the latest stored brief (sets edited_by_user=True).",
+        "properties": {
+          "chronology": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChronologyItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chronology"
+          },
+          "claims_and_amounts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SourcedStatement"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claims And Amounts"
+          },
+          "key_facts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SourcedStatement"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Facts"
+          },
+          "risks_and_issues": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RiskIssueItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risks And Issues"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SourcedStatement"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot"
+          },
+          "verify_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SourcedStatement"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verify Points"
+          }
+        },
+        "title": "CaseBriefPatchRequest",
+        "type": "object"
+      },
+      "CaseBriefResponse": {
+        "properties": {
+          "brief": {
+            "$ref": "#/components/schemas/CaseBriefData"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "edited_by_user": {
+            "title": "Edited By User",
+            "type": "boolean"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_stale": {
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "version",
+          "generated_at",
+          "edited_by_user",
+          "is_stale",
+          "brief"
+        ],
+        "title": "CaseBriefResponse",
+        "type": "object"
+      },
+      "CaseChatAnswerResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationSource"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "question_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Message Id"
+          },
+          "unverified_citations_dropped": {
+            "default": false,
+            "title": "Unverified Citations Dropped",
+            "type": "boolean"
+          },
+          "weak_retrieval": {
+            "default": false,
+            "title": "Weak Retrieval",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "case_id",
+          "answer",
+          "found",
+          "language",
+          "disclaimer"
+        ],
+        "title": "CaseChatAnswerResponse",
+        "type": "object"
+      },
+      "CaseChatHistoryResponse": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/CaseChatMessageItem"
+            },
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id"
+        ],
+        "title": "CaseChatHistoryResponse",
+        "type": "object"
+      },
+      "CaseChatMessageItem": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CitationSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "text",
+          "language",
+          "created_at"
+        ],
+        "title": "CaseChatMessageItem",
+        "type": "object"
+      },
+      "CaseChatRequest": {
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "CaseChatRequest",
+        "type": "object"
+      },
+      "CaseCompareRequest": {
+        "properties": {
+          "document_a_id": {
+            "minLength": 1,
+            "title": "Document A Id",
+            "type": "string"
+          },
+          "document_b_id": {
+            "minLength": 1,
+            "title": "Document B Id",
+            "type": "string"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "required": [
+          "document_a_id",
+          "document_b_id"
+        ],
+        "title": "CaseCompareRequest",
         "type": "object"
       },
       "CaseCreateRequest": {
@@ -4917,6 +6107,78 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           }
         },
         "title": "CaseEvidenceUpdateRequest",
+        "type": "object"
+      },
+      "CaseExportResponse": {
+        "properties": {
+          "authorities": {
+            "items": {
+              "$ref": "#/components/schemas/CaseAuthorityResponse"
+            },
+            "title": "Authorities",
+            "type": "array"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseBriefResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "case": {
+            "$ref": "#/components/schemas/CaseResponse"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/CaseEvidenceResponse"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "exported_at": {
+            "format": "date-time",
+            "title": "Exported At",
+            "type": "string"
+          },
+          "hearings": {
+            "items": {
+              "$ref": "#/components/schemas/HearingResponse"
+            },
+            "title": "Hearings",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/CaseNoteResponse"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/CaseTaskResponse"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/LawyerTimelineResponse"
+          }
+        },
+        "required": [
+          "case",
+          "timeline",
+          "exported_at",
+          "disclaimer"
+        ],
+        "title": "CaseExportResponse",
         "type": "object"
       },
       "CaseListResponse": {
@@ -5648,6 +6910,41 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "ChatRequest",
         "type": "object"
       },
+      "ChronologyItem": {
+        "description": "Dated chronology entry in a case brief.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "sources"
+        ],
+        "title": "ChronologyItem",
+        "type": "object"
+      },
       "CitationSource": {
         "description": "Verified source passage cited by a chat answer.",
         "properties": {
@@ -5672,6 +6969,17 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
               }
             ],
             "title": "Document Id"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Title"
           },
           "excerpt": {
             "title": "Excerpt",
@@ -7075,6 +8383,132 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "LawSearchResultItem",
         "type": "object"
       },
+      "LawyerClauseItem": {
+        "properties": {
+          "clause_no": {
+            "title": "Clause No",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "professional",
+              "plain"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page_no": {
+            "title": "Page No",
+            "type": "integer"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "green",
+                  "yellow",
+                  "red"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          },
+          "risk_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Reason"
+          },
+          "section_references": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Section References",
+            "type": "array"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "wording": {
+            "default": "",
+            "title": "Wording",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "document_id",
+          "page_no",
+          "clause_no",
+          "text",
+          "mode"
+        ],
+        "title": "LawyerClauseItem",
+        "type": "object"
+      },
+      "LawyerClausesResponse": {
+        "properties": {
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/LawyerClauseItem"
+            },
+            "title": "Clauses",
+            "type": "array"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_title": {
+            "title": "Document Title",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "professional",
+              "plain"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "document_title",
+          "mode"
+        ],
+        "title": "LawyerClausesResponse",
+        "type": "object"
+      },
       "LawyerDashboardResponse": {
         "properties": {
           "documents_processing": {
@@ -7101,6 +8535,134 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "documents_processing"
         ],
         "title": "LawyerDashboardResponse",
+        "type": "object"
+      },
+      "LawyerDraftRequest": {
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "te"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "selected_clause_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Selected Clause Ids",
+            "type": "array"
+          },
+          "selected_note_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Selected Note Ids",
+            "type": "array"
+          },
+          "template": {
+            "enum": [
+              "reply_to_notice",
+              "written_statement_outline",
+              "affidavit_skeleton"
+            ],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "title": "LawyerDraftRequest",
+        "type": "object"
+      },
+      "LawyerDraftResponse": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "draft_text": {
+            "title": "Draft Text",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "template": {
+            "enum": [
+              "reply_to_notice",
+              "written_statement_outline",
+              "affidavit_skeleton"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "used_case_facts_count": {
+            "default": 0,
+            "title": "Used Case Facts Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "template",
+          "language",
+          "title",
+          "draft_text",
+          "disclaimer",
+          "model"
+        ],
+        "title": "LawyerDraftResponse",
         "type": "object"
       },
       "LawyerProfileResponse": {
@@ -7652,6 +9214,64 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "password"
         ],
         "title": "RegisterRequest",
+        "type": "object"
+      },
+      "RiskIssueItem": {
+        "description": "Risk or contested issue item in a case brief.",
+        "properties": {
+          "risk_level": {
+            "default": "yellow",
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "sources"
+        ],
+        "title": "RiskIssueItem",
+        "type": "object"
+      },
+      "SourcedStatement": {
+        "description": "Brief statement backed by at least one verified source reference.",
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "sources"
+        ],
+        "title": "SourcedStatement",
         "type": "object"
       },
       "StructuredFields": {
@@ -12326,6 +13946,335 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         ]
       }
     },
+    "/api/v1/lawyer/cases/{case_id}/brief": {
+      "get": {
+        "description": "Return the latest stored brief version for an owned case (L4).",
+        "operationId": "read_latest_case_brief_api_v1_lawyer_cases__case_id__brief_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseBriefResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Latest Case Brief",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "description": "Edit sections on the latest stored brief and mark edited_by_user=True (L4).",
+        "operationId": "edit_latest_case_brief_api_v1_lawyer_cases__case_id__brief_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseBriefPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseBriefResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Latest Case Brief",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "description": "Generate and persist a new versioned pre-trial case brief (L4).",
+        "operationId": "create_case_brief_api_v1_lawyer_cases__case_id__brief_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CaseBriefGenerateRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseBriefResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Case Brief",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/chat": {
+      "get": {
+        "description": "Return saved case-scoped chat messages for an owned case (L6).",
+        "operationId": "get_case_chat_history_api_v1_lawyer_cases__case_id__chat_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseChatHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Case Chat History",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "description": "Ask a question across all documents in a case plus the law corpus (L6).",
+        "operationId": "chat_across_case_api_v1_lawyer_cases__case_id__chat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseChatAnswerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Chat Across Case",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/compare": {
+      "post": {
+        "description": "Compare two documents belonging to the same owned case (L13).",
+        "operationId": "compare_case_documents_api_v1_lawyer_cases__case_id__compare_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseCompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Compare Case Documents",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
     "/api/v1/lawyer/cases/{case_id}/documents": {
       "get": {
         "description": "List documents linked to an owned case (L3).",
@@ -12710,6 +14659,54 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           }
         ],
         "summary": "Update Evidence",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/export": {
+      "get": {
+        "description": "Export brief, timeline, notes, hearings, tasks, evidence, and authorities as JSON (L15).",
+        "operationId": "export_case_json_api_v1_lawyer_cases__case_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseExportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Case Json",
         "tags": [
           "lawyer"
         ]
@@ -13442,6 +15439,115 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           }
         ],
         "summary": "Lawyer Dashboard",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/documents/{document_id}/clauses": {
+      "get": {
+        "description": "Return clauses with section references/formal wording or plain citizen wording (L11).",
+        "operationId": "get_lawyer_document_clauses_api_v1_lawyer_documents__document_id__clauses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "default": "professional",
+              "enum": [
+                "professional",
+                "plain"
+              ],
+              "title": "Mode",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawyerClausesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Lawyer Document Clauses",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/drafts": {
+      "post": {
+        "description": "Generate a lawyer draft using case facts only when explicitly selected (L12).",
+        "operationId": "create_lawyer_draft_api_v1_lawyer_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LawyerDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawyerDraftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Lawyer Draft",
         "tags": [
           "lawyer"
         ]

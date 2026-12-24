@@ -791,3 +791,40 @@ class CaseAuthority(Base):
         index=True,
     )
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class CaseBrief(Base):
+    """Versioned AI-assisted pre-trial case brief with stale tracking (L4)."""
+
+    __tablename__ = "case_briefs"
+    __table_args__ = (
+        UniqueConstraint("case_id", "version", name="uq_case_brief_case_version"),
+        Index("ix_case_briefs_case_generated", "case_id", "generated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    case_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    brief_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    generated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+    )
+    edited_by_user: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+    is_stale: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )

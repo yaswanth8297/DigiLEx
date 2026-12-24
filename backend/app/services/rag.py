@@ -59,6 +59,7 @@ class RetrievedPassage:
     vector_score: float
     lexical_overlap: float
     document_id: str | None = None
+    document_title: str | None = None
     page_no: int | None = None
     clause_no: str | None = None
     law_name: str | None = None
@@ -94,18 +95,22 @@ def _lexical_overlap_score(query_tokens: set[str], passage_text: str) -> float:
 
 def _fetch_vector_and_fts_rankings(
     db: Session,
-    document_id: str,
+    document_ids: list[str],
     query_text: str,
     query_vector: list[float],
     candidate_limit: int = 12,
+    doc_titles: dict[str, str] | None = None,
 ) -> tuple[dict[tuple[str, str], dict[str, object]], list[tuple[str, str]], list[tuple[str, str]]]:
     """Fetch candidate records and vector/FTS rank lists using pgvector+FTS on Postgres."""
     candidates: dict[tuple[str, str], dict[str, object]] = {}
     dialect_name = db.get_bind().dialect.name
+    titles = doc_titles or {}
 
-    # Load all clauses for this user's document (already owner-verified).
-    clauses = list(
-        db.scalars(select(Clause).where(Clause.document_id == document_id)).all()
+    # Load all clauses for the owner-verified document(s).
+    clauses = (
+        list(db.scalars(select(Clause).where(Clause.document_id.in_(document_ids))).all())
+        if document_ids
+        else []
     )
     for clause in clauses:
         key = ("document_clause", clause.id)
@@ -113,6 +118,7 @@ def _fetch_vector_and_fts_rankings(
             "kind": "document_clause",
             "text": clause.text,
             "document_id": clause.document_id,
+            "document_title": titles.get(clause.document_id),
             "page_no": clause.page_no,
             "clause_no": clause.clause_no,
             "law_name": None,
@@ -124,13 +130,17 @@ def _fetch_vector_and_fts_rankings(
 
     if dialect_name == "postgresql":
         # Vector top candidates from document clauses via pgvector cosine distance.
-        vec_clauses = list(
-            db.scalars(
-                select(Clause)
-                .where(Clause.document_id == document_id, Clause.embedding.is_not(None))
-                .order_by(Clause.embedding.cosine_distance(query_vector))
-                .limit(candidate_limit)
-            ).all()
+        vec_clauses = (
+            list(
+                db.scalars(
+                    select(Clause)
+                    .where(Clause.document_id.in_(document_ids), Clause.embedding.is_not(None))
+                    .order_by(Clause.embedding.cosine_distance(query_vector))
+                    .limit(candidate_limit)
+                ).all()
+            )
+            if document_ids
+            else []
         )
         vec_laws = list(
             db.scalars(
@@ -145,6 +155,7 @@ def _fetch_vector_and_fts_rankings(
                 "kind": "law_chunk",
                 "text": law.text,
                 "document_id": None,
+                "document_title": None,
                 "page_no": None,
                 "clause_no": None,
                 "law_name": law.law_name,
@@ -156,13 +167,17 @@ def _fetch_vector_and_fts_rankings(
 
         ts_query = func.plainto_tsquery("simple", query_text)
         clause_tsv = func.to_tsvector("simple", Clause.text)
-        fts_clause_rows = list(
-            db.execute(
-                select(Clause, func.ts_rank_cd(clause_tsv, ts_query).label("rank"))
-                .where(Clause.document_id == document_id, clause_tsv.op("@@")(ts_query))
-                .order_by(func.ts_rank_cd(clause_tsv, ts_query).desc())
-                .limit(candidate_limit)
-            ).all()
+        fts_clause_rows = (
+            list(
+                db.execute(
+                    select(Clause, func.ts_rank_cd(clause_tsv, ts_query).label("rank"))
+                    .where(Clause.document_id.in_(document_ids), clause_tsv.op("@@")(ts_query))
+                    .order_by(func.ts_rank_cd(clause_tsv, ts_query).desc())
+                    .limit(candidate_limit)
+                ).all()
+            )
+            if document_ids
+            else []
         )
         for clause, rank in fts_clause_rows:
             key = ("document_clause", clause.id)
@@ -184,6 +199,7 @@ def _fetch_vector_and_fts_rankings(
                 "kind": "law_chunk",
                 "text": law.text,
                 "document_id": None,
+                "document_title": None,
                 "page_no": None,
                 "clause_no": None,
                 "law_name": law.law_name,
@@ -227,6 +243,7 @@ def _fetch_vector_and_fts_rankings(
             "kind": "law_chunk",
             "text": law.text,
             "document_id": None,
+            "document_title": None,
             "page_no": None,
             "clause_no": None,
             "law_name": law.law_name,
@@ -256,23 +273,25 @@ def _fetch_vector_and_fts_rankings(
     )
 
 
-def retrieve_hybrid_passages(
+def retrieve_case_hybrid_passages(
     db: Session,
-    document_id: str,
+    document_ids: list[str],
+    doc_titles: dict[str, str],
     masked_query: str,
     embedding_provider: EmbeddingProvider,
     top_k: int = 6,
     min_similarity: float = 0.12,
 ) -> RetrievalResult:
-    """Retrieve, fuse (RRF), rerank, and label the top-K passages across clauses and laws."""
+    """Retrieve, fuse (RRF), rerank, and label top-K passages across a case's docs and laws."""
     query_vector = embedding_provider.embed_query(masked_query)
     query_tokens = _content_tokens(masked_query)
 
     candidates, vec_rank, fts_rank = _fetch_vector_and_fts_rankings(
         db=db,
-        document_id=document_id,
+        document_ids=document_ids,
         query_text=masked_query,
         query_vector=query_vector,
+        doc_titles=doc_titles,
     )
     if not candidates:
         return RetrievalResult(passages=[], weak_retrieval=True)
@@ -288,7 +307,6 @@ def retrieve_hybrid_passages(
         emb = meta["embedding"]
         vec_sim = cosine_similarity(query_vector, emb)
         overlap = _lexical_overlap_score(query_tokens, str(meta["text"]))
-        # Rerank blend: RRF fusion + vector similarity + lexical match + slight doc preference.
         doc_bonus = (
             0.05
             if meta["kind"] == "document_clause" and (overlap > 0 or vec_sim >= min_similarity)
@@ -307,7 +325,6 @@ def retrieve_hybrid_passages(
 
     best_vec = max((item[1] for item in top_items), default=0.0)
     best_overlap = max((item[2] for item in top_items), default=0.0)
-    # Require meaningful lexical overlap OR strong semantic similarity so unrelated abstain.
     weak = best_overlap == 0.0 and best_vec < max(min_similarity, 0.45)
 
     passages: list[RetrievedPassage] = []
@@ -322,6 +339,9 @@ def retrieve_hybrid_passages(
                 vector_score=round(vec_sim, 4),
                 lexical_overlap=round(overlap, 4),
                 document_id=str(meta["document_id"]) if meta["document_id"] is not None else None,
+                document_title=(
+                    str(meta["document_title"]) if meta["document_title"] is not None else None
+                ),
                 page_no=int(meta["page_no"]) if isinstance(meta["page_no"], int) else None,
                 clause_no=str(meta["clause_no"]) if meta["clause_no"] is not None else None,
                 law_name=str(meta["law_name"]) if meta["law_name"] is not None else None,
@@ -331,3 +351,23 @@ def retrieve_hybrid_passages(
         )
 
     return RetrievalResult(passages=passages, weak_retrieval=weak)
+
+
+def retrieve_hybrid_passages(
+    db: Session,
+    document_id: str,
+    masked_query: str,
+    embedding_provider: EmbeddingProvider,
+    top_k: int = 6,
+    min_similarity: float = 0.12,
+) -> RetrievalResult:
+    """Retrieve, fuse (RRF), rerank, and label the top-K passages across clauses and laws."""
+    return retrieve_case_hybrid_passages(
+        db=db,
+        document_ids=[document_id],
+        doc_titles={},
+        masked_query=masked_query,
+        embedding_provider=embedding_provider,
+        top_k=top_k,
+        min_similarity=min_similarity,
+    )
