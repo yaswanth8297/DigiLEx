@@ -53,6 +53,65 @@ Audited against `docs/PRD.md` Sections 4 (**FR1–FR27**), 9 (**NFR1–NFR12**),
 
 ---
 
+## v2 Requirements Compliance (`L1–L17`, `A1–A13`, `H1–H9`, `D1–D5`)
+
+Audited against `docs/V2_SPEC.md` and `docs/PRD.md` v2 requirements. Backend coverage **`89.72%`**, **`119/119`** OpenAPI routes classified in `tests/test_permission_matrix.py`, **`11/11`** Playwright E2E + axe checks passing.
+
+### Lawyer Module (`L1–L17`)
+
+| ID | Feature | Priority | Status | Evidence (file & test) | Notes / Known Limitations |
+| --- | --- | --- | --- | --- | --- |
+| L1 | Lawyer registration and profile | Must | **Met** | `backend/app/api/{auth,lawyer}.py`, `mobile/src/pages/LawyerRegisterPage.jsx`, `mobile/src/layouts/LawyerLayout.jsx` · `tests/test_roles_and_lawyer_auth.py`, `tests/test_permission_matrix.py` | Pending lawyers use citizen routes only until approved by admin. |
+| L2 | Case workspace | Must | **Met** | `backend/app/api/lawyer.py`, `mobile/src/pages/{LawyerDashboardPage,LawyerCasesPage,LawyerCaseDetailPage}.jsx` · `tests/test_lawyer_cases.py` | Search, filters, pagination, 404 isolation across lawyers. |
+| L3 | Case documents | Must | **Met** | `backend/app/api/lawyer.py`, `mobile/src/components/lawyer/LawyerDocumentsTab.jsx` · `tests/test_lawyer_cases.py` | Upload into case or link existing owned doc. |
+| L4 | Pre-trial case brief | Must | **Met** | `backend/app/services/case_brief.py`, `backend/app/prompts/brief_v1.txt`, `mobile/src/components/lawyer/LawyerBriefTab.jsx` · `tests/test_lawyer_ai.py`, `scripts/evaluate_brief.py` | Versioned, editable, stale flag, Hearing mode; deterministic eval **`21/21` (100%)** sourced statements. Live LLM eval pending `--use-llm`. |
+| L5 | Hearing diary and calendar | Must | **Met** | `backend/app/api/lawyer.py`, `mobile/src/components/lawyer/LawyerHearingsTab.jsx`, `mobile/src/pages/LawyerCalendarPage.jsx`, `mobile/src/features/notifications.js` · `tests/test_lawyer_cases.py` | Returns 7d / 1d / morning reminder timestamps for local notifications. |
+| L6 | Case-scoped AI chat | Must | **Met** | `backend/app/services/chat.py`, `mobile/src/components/lawyer/LawyerChatTab.jsx` · `tests/test_lawyer_ai.py` | Multi-doc + law corpus retrieval, citations, prompt-injection contained. |
+| L7 | Case timeline | Should | **Met** | `backend/app/services/timeline.py`, `backend/app/api/lawyer.py`, `mobile/src/pages/LawyerCaseDetailPage.jsx` · `tests/test_lawyer_cases.py` | Combines documents, deadlines, hearings, and notes. |
+| L8 | Notes and annotations | Should | **Met** | `backend/app/api/lawyer.py`, `mobile/src/pages/LawyerCaseDetailPage.jsx` · `tests/test_lawyer_cases.py` | Case- and clause-level notes with native voice dictation reuse. |
+| L9 | Case tasks | Should | **Met** | `backend/app/api/lawyer.py`, `mobile/src/pages/{LawyerDashboardPage,LawyerCaseDetailPage}.jsx` · `tests/test_lawyer_cases.py` | Due dates, priority, overdue dashboard counter. |
+| L10 | Authorities and law search | Should | **Met** | `backend/app/api/lawyer.py`, `mobile/src/pages/LawyerLawSearchPage.jsx` · `tests/test_lawyer_cases.py` | FTS + vector law corpus search, save to case. |
+| L11 | Professional review mode | Should | **Met** | `backend/app/api/lawyer.py`, `mobile/src/components/lawyer/LawyerDocumentsTab.jsx` · `tests/test_lawyer_ai.py` | `mode=professional` vs `mode=plain` toggle. |
+| L12 | Lawyer drafts | Should | **Met** | `backend/app/services/lawyer_drafts.py`, `backend/app/api/lawyer.py` · `tests/test_lawyer_ai.py` | Reply to notice, written statement outline, affidavit skeleton; marked "Draft for lawyer review". |
+| L13 | Document comparison | Should | **Met** | `backend/app/api/lawyer.py`, `mobile/src/components/lawyer/LawyerDocumentsTab.jsx` · `tests/test_lawyer_ai.py` | Reuses compare service inside a case. |
+| L14 | Court-room offline mode | Should | **Met** | `mobile/src/features/offlineDb.js`, `mobile/src/pages/LawyerCaseDetailPage.jsx` | Dexie v2 `lawyerCases` store; offline badge and read access without network. Physical phone check pending. |
+| L15 | Case file export | Should | **Partly met** | `backend/app/api/lawyer.py` (`/export`), `mobile/src/components/lawyer/LawyerBriefTab.jsx`, `mobile/src/index.css` | Web print stylesheet PDF + native Share sheet. Telugu font rendering inside exported Android PDF pending real-device check. |
+| L16 | Evidence and witness checklist | Could | **Met** | `backend/app/api/lawyer.py`, `mobile/src/pages/LawyerCaseDetailPage.jsx` · `tests/test_lawyer_cases.py` | CRUD for exhibits and witnesses with status tracking. |
+| L17 | Client directory and share | Could | **Missing** | — | Deferred Could feature (not in R1–R11 scope); listed honestly as known limitation. |
+
+### Admin Portal Modules (`A1–A13`)
+
+Every admin write route is enforced to call `audit()` by `tests/test_admin_api.py::test_every_admin_write_route_creates_an_audit_row`. No admin route returns document text, clause text, chat text, or case briefs. Admin UI is lazy-loaded and excluded from APK builds (`MARKER_WHEN_FALSE=0`).
+
+| ID | Module | Status | Evidence (file & test) | Notes |
+| --- | --- | --- | --- | --- |
+| A1 | Dashboard | **Met** | `backend/app/api/admin_read.py`, `mobile/src/admin/AdminDashboardPage.jsx` · `tests/test_admin_api.py` | SQL aggregates, inline SVG charts, zero document text. |
+| A2 | Users | **Met** | `backend/app/api/{admin_read,admin_write}.py`, `mobile/src/admin/AdminUsersPage.jsx` · `tests/test_admin_api.py` | Suspend, reactivate, role change, reset, full-data delete; recent-password check on dangerous routes. |
+| A3 | Lawyer verification | **Met** | `backend/app/api/{admin_read,admin_write}.py`, `mobile/src/admin/AdminLawyersPage.jsx` · `tests/test_admin_api.py` | Approve, reject (reason required), revoke. |
+| A4 | Audit log | **Met** | `backend/app/services/audit.py`, `backend/alembic/versions/0005_*`, `mobile/src/admin/AdminLogTablePage.jsx` · `tests/test_audit_logs_settings_public.py`, `tests/test_admin_api.py` | Append-only DB trigger on PostgreSQL + CSV export. |
+| A5 | System logs | **Met** | `backend/app/services/{request_logs,llm_usage}.py`, `mobile/src/admin/AdminLogTablePage.jsx` · `tests/test_audit_logs_settings_public.py` | Request, error/job failure, and LLM logs; metadata only + CSV export. |
+| A6 | Security events | **Met** | `backend/app/services/security_events.py`, `mobile/src/admin/AdminLogTablePage.jsx` · `tests/test_admin_auth.py`, `tests/test_audit_logs_settings_public.py` | Failed logins, lockouts, admin logins, role changes. |
+| A7 | Content | **Met** | `backend/app/api/{admin_read,admin_write}.py`, `mobile/src/admin/AdminContentPage.jsx` · `tests/test_admin_api.py` | EN/TE CRUD + reviewed toggle + law JSON ingest. |
+| A8 | AI controls | **Met** | `backend/app/api/{admin_read,admin_write}.py`, `mobile/src/admin/AdminAiPage.jsx` · `tests/test_admin_api.py` | Provider/model/limits/test call with fixed prompt. |
+| A9 | Feature flags and maintenance | **Met** | `backend/app/services/settings_store.py`, `mobile/src/admin/AdminSettingsPage.jsx` · `tests/test_audit_logs_settings_public.py` | 30 s cache; 503 maintenance response with message & `Retry-After`. |
+| A10 | Announcements | **Met** | `backend/app/api/{admin_read,admin_write,public}.py`, `mobile/src/admin/AdminAnnouncementsPage.jsx` · `tests/test_admin_api.py` | Scheduled EN/TE banners with UTC ISO timestamps. |
+| A11 | Feedback review | **Met** | `backend/app/api/{admin_read,admin_write}.py`, `mobile/src/admin/AdminFeedbackPage.jsx` · `tests/test_admin_api.py` | Shows question/answer/citations only, resolve with note. |
+| A12 | Data and retention | **Met** | `backend/app/services/request_logs.py`, `backend/app/api/admin_write.py`, `mobile/src/admin/AdminSettingsPage.jsx` · `tests/test_audit_logs_settings_public.py` | Retention cleanup helper + configurable retention days + user deletion job. |
+| A13 | Admin accounts | **Met** | `backend/app/api/admin_auth.py`, `backend/app/api/admin_write.py`, `mobile/src/admin/AdminAccountsPage.jsx` · `tests/test_admin_auth.py`, `tests/test_admin_api.py` | Bootstrap CLI, TOTP + recovery codes, 30 min memory-only token, disable/reset 2FA. |
+
+### Public Home Page (`H1–H9`) & Redesign (`D1–D5`)
+
+| ID | Area | Status | Evidence (file & test) | Notes |
+| --- | --- | --- | --- | --- |
+| H1–H9 | Public home page & login-then-continue | **Met** | `mobile/src/pages/{PublicHomePage,ForLawyersPage,PublicLegalAidPage,PublicGlossaryPage,PrivacyPage,TermsPage}.jsx`, `mobile/src/utils/navigation.js` · `mobile/e2e/auth-routing.spec.js` | Honest stats (`>= 50` or capability text); validated `next` redirect (`//evil.com` & `https://evil.com` blocked); 7/7 E2E passing. |
+| D1 | Civic Clarity palette | **Met** | `mobile/tailwind.config.js`, `mobile/src/index.css`, `mobile/src/components/LanguageToggle.jsx` · `mobile/e2e/a11y.spec.js` | 0 hard-coded hex colors; fixed `LanguageToggle` contrast (`4.4:1` → `6.7:1`); 0 axe contrast violations. |
+| D2 | Bundled typography | **Met** | `mobile/package.json` (`@fontsource/inter`, `@fontsource/noto-sans-telugu`, `@fontsource/source-serif-4`), `mobile/src/main.jsx` | Zero external font requests; EN `1.6` / TE `1.75` line-height. |
+| D3 | Role layouts | **Met** | `mobile/src/layouts/{PublicLayout,CitizenLayout,LawyerLayout,AdminLayout}.jsx`, `mobile/src/admin/AdminShell.jsx` · `mobile/e2e/auth-routing.spec.js` | Public 1120 px, Citizen bento/top-bar/bottom-nav, Lawyer 240 px rail, Admin desktop-only amber bar. |
+| D4 | Shared UI library | **Met** | `mobile/src/components/ui/` (14 components), `/dev/style` (dev-only) | `module` prop sets citizen/lawyer/admin accent consistently. |
+| D5 | Accessibility | **Partly met** | `mobile/e2e/a11y.spec.js`, `mobile/src/components/RiskBadge.jsx` | Axe WCAG 2.0/2.1 AA: **`0` violations** on all 4 audited pages. Manual TalkBack, 200% on-device scaling, and Telugu overflow check on physical Android phones still pending. |
+
+---
+
 ## Part C: Final Review Checklist (Tick only after real-phone team verification)
 
 **Product**
