@@ -42,4 +42,12 @@ jobs:
         run: pytest tests/test_admin_api.py -k audit -v
 
       - name: Run pytest with coverage
-        run: pytest --cov=app --cov-report=term-missing --cov-report=xml
+        run: pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=70
+
+      - name: Upload coverage report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage-xml
+          path: backend/coverage.xml
+          retention-days: 14
