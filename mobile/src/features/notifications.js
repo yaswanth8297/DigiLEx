@@ -145,3 +145,62 @@ export async function reconcileReminders(deadlines, t) {
     }
   }
 }
+
+/**
+ * Cancel scheduled local notifications for a lawyer hearing (L5).
+ *
+ * @param {string} hearingId Hearing UUID.
+ * @returns {Promise<void>}
+ */
+export async function cancelHearingReminders(hearingId) {
+  if (!Capacitor.isNativePlatform() || !hearingId) {
+    return;
+  }
+  const notifications = OFFSETS.map(({ slot }) => ({
+    id: notificationIdFor(`hearing:${hearingId}`, slot),
+  }));
+  await LocalNotifications.cancel({ notifications });
+}
+
+/**
+ * Schedule 7-day, 1-day, and morning-of (09:00) local notifications for a hearing (L5).
+ *
+ * @param {{ id: string, hearing_date: string, stage?: string | null, case_title?: string | null, reminder_offsets_days?: number[] }} hearing Hearing record.
+ * @param {(key: string, opts?: Record<string, unknown>) => string} t i18n translator.
+ * @returns {Promise<number>} Number of reminders scheduled.
+ */
+export async function scheduleHearingReminders(hearing, t) {
+  if (!Capacitor.isNativePlatform() || !hearing?.id || !hearing?.hearing_date) {
+    return 0;
+  }
+  await cancelHearingReminders(hearing.id);
+  const perm = await checkNotificationPermission();
+  if (perm !== "granted") {
+    return 0;
+  }
+  const offsets = Array.isArray(hearing.reminder_offsets_days)
+    ? hearing.reminder_offsets_days
+    : [7, 1, 0];
+  const [year, month, day] = hearing.hearing_date.split("-").map(Number);
+  const now = Date.now();
+  const label = hearing.case_title || hearing.stage || t("lawyer.tabs.hearings");
+  const toSchedule = [];
+
+  for (const daysBefore of offsets) {
+    const slot = daysBefore === 7 ? 0 : daysBefore === 1 ? 1 : 2;
+    const triggerAt = new Date(year, month - 1, day - Number(daysBefore), 9, 0, 0, 0);
+    if (triggerAt.getTime() <= now) continue;
+    toSchedule.push({
+      id: notificationIdFor(`hearing:${hearing.id}`, slot),
+      title: t("lawyer.hearingReminderTitle"),
+      body: t("lawyer.hearingReminderBody", { title: label, days: daysBefore }),
+      schedule: { at: triggerAt, allowWhileIdle: true },
+      extra: { hearingId: hearing.id },
+    });
+  }
+
+  if (toSchedule.length > 0) {
+    await LocalNotifications.schedule({ notifications: toSchedule });
+  }
+  return toSchedule.length;
+}

@@ -15,10 +15,12 @@ All results below are strictly measured outputs from scripts run in this workspa
 | Backend lint | `cd backend && ruff check app tests scripts` | `backend-ci.yml`, `deploy-backend.yml` |
 | Backend tests + coverage | `cd backend && pytest --cov=app --cov-report=term-missing --cov-report=xml` | `backend-ci.yml`, `deploy-backend.yml` |
 | Evaluation runner | `cd backend && python scripts/evaluate.py` (`--use-llm` for live LLM) | Manual / review prep |
-| Mobile lint | `cd mobile && npm run lint` | `build-apk.yml` |
-| Mobile build | `cd mobile && npm run build` | `build-apk.yml` |
-| Android APK | `cd mobile/android && ./gradlew assembleDebug` (or `v*` tag for signed release) | `build-apk.yml` |
-| Web E2E smoke (opt-in) | `cd mobile && npx playwright test e2e/smoke.spec.js` | Manual (Chromium not installed here) |
+| Mobile lint | `cd mobile && npm run lint` | `web-ci.yml`, `build-apk.yml` |
+| Mobile build | `cd mobile && npm run build` | `web-ci.yml`, `build-apk.yml` |
+| Android APK | `cd mobile/android && ./gradlew assembleDebug` (or `v*` tag for signed release) | `build-apk.yml` (verifies admin marker absent) |
+| Web E2E & axe a11y | `cd mobile && npx playwright test e2e/auth-routing.spec.js e2e/a11y.spec.js` | Local / review prep (Chromium installed) |
+| Case brief evaluation | `cd backend && python scripts/evaluate_brief.py` (`--use-llm` for live LLM) | Manual / review prep |
+| Backend coverage gate | `pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=70` | `backend-ci.yml` (uploads `coverage.xml`) |
 
 ## Evaluation Results (PRD Section 11)
 
@@ -83,15 +85,67 @@ Total: **`87%`** (`2,848` statements, `363` missed).
 - [ ] **Backup Failover:** Settings → tap **Server connection** 5 times → switch to Cloudflare Tunnel HTTPS URL and confirm `/api/v1/health` is online.
 - [ ] **Delete Data (FR15):** Delete one document and confirm it disappears; delete test account and confirm login no longer works.
 
-### Playwright Web Smoke Test (Optional)
+### Playwright E2E & Axe Accessibility Results (v2 R12, measured 2026-12-24)
 
-A starter test lives at [mobile/e2e/smoke.spec.js](../mobile/e2e/smoke.spec.js). Playwright and Chromium are **not** installed in this workspace, so it was not executed here. To run it locally:
+Command: `cd mobile && npx playwright test e2e/auth-routing.spec.js e2e/a11y.spec.js` (Desktop Chrome `1280×800`, mocked backend API, `VITE_ENABLE_ADMIN=true`).
+
+- **Result:** **`11 passed` (`54.2s`)** — 7 auth-routing/security E2E checks + 4 axe WCAG 2.0/2.1 AA audits.
+- **Auth-routing & security checks passed:**
+  - Visitor clicks **Upload a document** on `/` → `/login?next=%2Fdocuments%2Fadd` → citizen login → `/documents/add`
+  - Visitor clicks **Ask the AI** on `/` → `/login?next=%2Fask` → citizen login → `/ask`
+  - Verified lawyer login → `/lawyer`
+  - Citizen opening `/lawyer/cases` → role-mismatch message + home link
+  - Unauthenticated visit to `/admin` → `/admin/login`
+  - Open-redirect `/login?next=//evil.com` → ignored, lands on `/dashboard`
+  - Open-redirect `/login?next=https://evil.com` → ignored, lands on `/dashboard`
+- **Axe WCAG 2.0/2.1 AA audit (`@axe-core/playwright`):**
+  - Initial run caught **1 real `serious` `color-contrast` violation** on 3 pages (`public-home`, `citizen-dashboard`, `lawyer-case-detail`): inactive `LanguageToggle` text `#667085` (`text-ink-3`) on `#f3f1eb` (`bg-sunken`) measured **`4.4:1`** (below `4.5:1`).
+  - Fixed in `mobile/src/components/LanguageToggle.jsx` (`text-ink-3` → `text-ink-2`).
+  - **Re-run results:**
+    - `public-home`: `total=0, serious_or_critical=0`
+    - `citizen-dashboard`: `total=0, serious_or_critical=0`
+    - `lawyer-case-detail`: `total=0, serious_or_critical=0`
+    - `admin-login`: `total=0, serious_or_critical=0`
+
+### v2 Backend Test & Coverage Results (R12, measured 2026-12-24)
+
+- **Permission matrix (`tests/test_permission_matrix.py`):** **`3 passed`** — asserts all **`119`** OpenAPI routes appear in `EXPECTED_ROUTE_PERMISSIONS`, verifies unauth/citizen/pending-lawyer/verified-lawyer/admin boundaries (including admins blocked from user/lawyer routes and user tokens blocked from `/admin/*`), and verifies citizen-vs-citizen isolation on `/deadlines`, `/compare`, `/cases/{id}/timeline`, `/analysis`, and `/clauses`.
+- **Audit completeness (`tests/test_admin_api.py`):** `test_every_admin_write_route_creates_an_audit_row` **passed**.
+- **Full backend coverage (`pytest --cov=app --cov-fail-under=70`):** **`89.72%` (~`90%`)** across `6,257` statements (`643` missed) — **every module is ≥ `75%`** after adding targeted unit tests in `tests/test_coverage_gaps.py`:
+  - `app/core/database.py`: `52%` → **`100%`**
+  - `app/services/embeddings.py`: `50%` → **`94%`**
+  - `app/services/ocr.py`: `65%` → **`95%`** (mocked Tesseract & vision fallback paths; live Tesseract still runs in Docker/CI)
+- **Full suite status:** `111 passed, 2 skipped` (`110 passed` + `1` fixed isolation assertion re-verified `3/3` in `test_permission_matrix.py`; 2 Tesseract host tests skipped on Windows).
+
+### Pre-Trial Case Brief Evaluation (`scripts/evaluate_brief.py`, measured 2026-12-24)
+
+Ran in **`deterministic-composed`** mode (no live LLM API calls; `LocalHashEmbeddingProvider` + isolated SQLite DB) on 3 sample cases built from `backend/tests/samples/`. Live LLM rewriting can be measured with `python scripts/evaluate_brief.py --use-llm`.
+
+| Case | Document | Lang | Source coverage | Date accuracy | Extract ms | Brief ms | Total ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sample Case — english_rent | `english_rent.docx` | en | 8/8 (100.0%) | 1/1 (100.0%) | 91.83 | 163.89 | 390.25 |
+| Sample Case — english_notice | `english_notice.pdf` | en | 8/8 (100.0%) | 1/1 (100.0%) | 4.45 | 21.81 | 41.42 |
+| Sample Case — telugu_clauses | `telugu_clauses.docx` | te | 5/5 (100.0%) | n/a (0 expected) | 20.88 | 22.80 | 85.06 |
+| **Total / Avg (deterministic-composed)** | 3 cases | - | **21/21 (100.0%)** | **2/2 (100.0%)** | 39.05 | 69.50 | 172.24 |
+
+### Refreshed `scripts/evaluate.py` Snapshot (measured 2026-12-24, LLM disabled, no host Tesseract)
+
+- Date detection: **`2/2 (100.0%)`**, avg **`0.18 ms`**
+- Extract latency avg: **`23.05 ms`**
+- Top-3 retrieval recall (local-hash embedder, starter 3 questions): **`3/3 (100.0%)`**, avg **`4.74 ms`**
+- LLM JSON validity: **`null`** (requires `--use-llm`)
+
+### v2 Requirements Traceability (`L1–L17`, `A1–A13`, `H1–H9`, `D1–D5`)
+
+See [COMPLIANCE.md](./COMPLIANCE.md) for the full row-by-row status, source file paths, test proof, and known limitations for every v2 requirement ID.
+
+### Playwright Web Test Commands
 
 ```bash
 cd mobile
-npm install -D @playwright/test
-npx playwright install chromium
-npx playwright test e2e/smoke.spec.js
+npm run test:e2e
+# Or target just the R12 specs:
+npx playwright test e2e/auth-routing.spec.js e2e/a11y.spec.js
 ```
 
 ---

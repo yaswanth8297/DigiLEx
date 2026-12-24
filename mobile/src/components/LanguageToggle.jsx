@@ -35,7 +35,7 @@ export default function LanguageToggle({ onChange }) {
             className={`min-h-[48px] min-w-[72px] rounded-[7px] px-3.5 text-sm font-medium transition-colors sm:min-h-[40px] ${
               isActive
                 ? "btn-primary bg-surface text-ink shadow-soft"
-                : "text-ink-3 hover:text-ink"
+                : "text-ink-2 hover:text-ink"
             }`}
           >
             {lang.label}

@@ -10,7 +10,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from scripts.seed_content import seed_content  # noqa: E402
+from scripts.seed_content import seed_content, seed_content_if_empty  # noqa: E402
 
 
 def test_seed_content_is_idempotent_and_marks_review_required(
@@ -65,3 +65,31 @@ def test_public_content_endpoints_search_and_filter(
     assert any("NALSA" in item["name"] for item in aid_15100)
     assert any("DLSA" in item["name"] for item in aid_15100)
     assert all(item["needs_human_review"] is True for item in aid_15100)
+
+
+def test_seed_content_if_empty_preserves_existing_rows(
+    db_session_factory: sessionmaker[Session],
+) -> None:
+    """Auto-seeding populates an empty DB once and never overwrites existing admin edits."""
+    from sqlalchemy import select
+
+    from app.models import ContentItem
+
+    with db_session_factory() as db:
+        seeded = seed_content_if_empty(db)
+        assert seeded is not None
+        assert seeded["glossary"] == 100
+
+        row = db.scalar(select(ContentItem).where(ContentItem.kind == "glossary").limit(1))
+        assert row is not None
+        edited = dict(row.data_json or {})
+        edited["term"] = "Admin Edited Term"
+        row.data_json = edited
+        db.commit()
+        edited_id = row.id
+
+        skipped = seed_content_if_empty(db)
+        assert skipped is None
+        reloaded = db.get(ContentItem, edited_id)
+        assert reloaded is not None
+        assert reloaded.data_json["term"] == "Admin Edited Term"

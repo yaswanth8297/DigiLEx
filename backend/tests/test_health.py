@@ -18,6 +18,9 @@ def test_health_endpoint_returns_ok_version_and_time(client: TestClient) -> None
     parsed_time = datetime.fromisoformat(payload["time"].replace("Z", "+00:00"))
     assert parsed_time.tzinfo is not None
     assert "x-request-id" in response.headers
+    assert response.headers.get("x-content-type-options") == "nosniff"
+    assert response.headers.get("x-frame-options") == "DENY"
+    assert response.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
 
 
 def test_not_found_uses_uniform_error_shape(client: TestClient) -> None:

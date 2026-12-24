@@ -47,11 +47,20 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      - name: Build web bundle
+      - name: Build web bundle (admin portal ALWAYS disabled in APK)
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://api.example.invalid' }}
           VITE_BACKUP_API_BASE_URL: ${{ vars.VITE_BACKUP_API_BASE_URL || '' }}
+          VITE_ENABLE_ADMIN: "false"
         run: npm run build
+
+      - name: Guard — fail if admin portal marker is present in APK bundle
+        run: |
+          if grep -rn "DIGILEX_ADMIN_PORTAL_CHUNK_MARKER" dist/assets/*.js; then
+            echo "::error::Admin portal code leaked into the Android APK bundle! Ensure VITE_ENABLE_ADMIN=false."
+            exit 1
+          fi
+          echo "Verified: admin portal chunk is absent from APK assets."
 
       - name: Sync Capacitor Android project
         run: npx cap sync android

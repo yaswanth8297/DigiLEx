@@ -1,17 +1,25 @@
 import { Network } from "@capacitor/network";
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { setUnauthorizedListener, setWakingListener } from "./api/client.js";
 import LoadingState from "./components/LoadingState.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
-import AdminLayout from "./layouts/AdminLayout.jsx";
 import CitizenLayout from "./layouts/CitizenLayout.jsx";
-import LawyerLayout from "./layouts/LawyerLayout.jsx";
 import PublicLayout from "./layouts/PublicLayout.jsx";
 import RequireRole from "./layouts/RequireRole.jsx";
 import AddDocumentPage from "./pages/AddDocumentPage.jsx";
-import AdminPortalPlaceholder from "./pages/AdminPortalPlaceholder.jsx";
+
+const ENABLE_ADMIN = import.meta.env.VITE_ENABLE_ADMIN === "true";
+const AdminRoutes = ENABLE_ADMIN ? lazy(() => import("./admin/AdminRoutes.jsx")) : null;
+
+// Lazy-load the lawyer module so visitors & citizens don't download it on initial load (R13).
+const LawyerLayout = lazy(() => import("./layouts/LawyerLayout.jsx"));
+const LawyerDashboardPage = lazy(() => import("./pages/LawyerDashboardPage.jsx"));
+const LawyerCasesPage = lazy(() => import("./pages/LawyerCasesPage.jsx"));
+const LawyerCaseDetailPage = lazy(() => import("./pages/LawyerCaseDetailPage.jsx"));
+const LawyerCalendarPage = lazy(() => import("./pages/LawyerCalendarPage.jsx"));
+const LawyerLawSearchPage = lazy(() => import("./pages/LawyerLawSearchPage.jsx"));
 import AskPage from "./pages/AskPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
@@ -23,7 +31,6 @@ import DraftsPage from "./pages/DraftsPage.jsx";
 import ForLawyersPage from "./pages/ForLawyersPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LawyerRegisterPage from "./pages/LawyerRegisterPage.jsx";
-import LawyerWorkspacePlaceholder from "./pages/LawyerWorkspacePlaceholder.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NextStepsPage from "./pages/NextStepsPage.jsx";
@@ -157,32 +164,70 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
 
-          {/* Lawyer routes (verification handled inside LawyerLayout; full UI in R9) */}
+          {/* Lawyer routes (lazy-loaded; verification enforced inside LawyerLayout) */}
           <Route
             path="/lawyer"
             element={
               <RequireRole allowedRoles={["lawyer"]}>
-                <LawyerLayout />
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerLayout />
+                </Suspense>
               </RequireRole>
             }
           >
-            <Route index element={<LawyerWorkspacePlaceholder />} />
-            <Route path="cases" element={<LawyerWorkspacePlaceholder />} />
-            <Route path="calendar" element={<LawyerWorkspacePlaceholder />} />
-            <Route path="search" element={<LawyerWorkspacePlaceholder />} />
+            <Route
+              index
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerDashboardPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="cases"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerCasesPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="cases/:caseId"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerCaseDetailPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="calendar"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerCalendarPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="search"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerLawSearchPage />
+                </Suspense>
+              }
+            />
           </Route>
 
-          {/* Admin routes (desktop-only gate; full portal in R10) */}
-          <Route
-            path="/admin"
-            element={
-              <RequireRole allowedRoles={["admin"]}>
-                <AdminLayout />
-              </RequireRole>
-            }
-          >
-            <Route index element={<AdminPortalPlaceholder />} />
-          </Route>
+          {/* Admin portal (web-only, lazy-loaded ONLY when VITE_ENABLE_ADMIN=true) */}
+          {ENABLE_ADMIN && AdminRoutes ? (
+            <Route
+              path="/admin/*"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <AdminRoutes />
+                </Suspense>
+              }
+            />
+          ) : null}
 
           {/* Dev-only design system preview */}
           {import.meta.env.DEV ? <Route path="/dev/style" element={<DevStylePage />} /> : null}

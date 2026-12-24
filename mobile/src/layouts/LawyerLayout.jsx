@@ -1,10 +1,32 @@
-import { Briefcase, Clock } from "lucide-react";
+import {
+  Briefcase,
+  CalendarDays,
+  Clock,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Search,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
 import { Badge, Button, Card, ModuleShell } from "../components/ui/index.js";
 import { useAppStore } from "../store/useAppStore.js";
+
+const DESKTOP_NAV = [
+  { to: "/lawyer", labelKey: "lawyer.nav.dashboard", Icon: LayoutDashboard, end: true },
+  { to: "/lawyer/cases", labelKey: "lawyer.nav.cases", Icon: Briefcase, end: false },
+  { to: "/lawyer/calendar", labelKey: "lawyer.nav.calendar", Icon: CalendarDays, end: false },
+  { to: "/lawyer/search", labelKey: "lawyer.nav.search", Icon: Search, end: false },
+];
+
+const MOBILE_NAV = [
+  { to: "/lawyer/cases", labelKey: "lawyer.nav.cases", Icon: Briefcase },
+  { to: "/lawyer/calendar", labelKey: "lawyer.nav.calendar", Icon: CalendarDays },
+  { to: "/lawyer/search", labelKey: "lawyer.nav.search", Icon: Search },
+  { to: "/lawyer", labelKey: "lawyer.nav.tasks", Icon: LayoutDashboard },
+];
 
 export default function LawyerLayout() {
   const { t } = useTranslation();
@@ -12,34 +34,31 @@ export default function LawyerLayout() {
   const clearSession = useAppStore((state) => state.clearSession);
   const isVerified = user?.verification_status === "verified";
 
-  return (
-    <ModuleShell className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-public flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <BrandLogo size="sm" wordmark={t("appName")} />
-            <Badge module="lawyer">{t("roles.lawyer")}</Badge>
+  if (!isVerified) {
+    return (
+      <ModuleShell className="flex min-h-screen flex-col">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
+          <div className="mx-auto flex w-full max-w-public flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-3">
+              <BrandLogo size="sm" wordmark={t("appName")} />
+              <Badge module="lawyer">{t("roles.lawyer")}</Badge>
+            </div>
+            <div className="flex items-center gap-2">
+              <LanguageToggle />
+              <Button module="lawyer" variant="secondary" onClick={clearSession}>
+                {t("auth.signOut")}
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <LanguageToggle />
-            <Button module="lawyer" variant="secondary" onClick={clearSession}>
-              {t("auth.signOut", { defaultValue: "Log out" })}
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-public flex-1 px-4 py-8 sm:px-6">
-        {!isVerified ? (
-          <Card module="lawyer" className="mx-auto max-w-xl p-6">
+        </header>
+        <main className="mx-auto flex w-full max-w-public flex-1 items-center justify-center px-4 py-12 sm:px-6">
+          <Card module="lawyer" className="w-full max-w-xl p-6">
             <div className="flex items-center gap-3 text-lawyer-900">
               <Clock className="h-6 w-6 shrink-0" aria-hidden="true" />
-              <h1 className="font-serif text-2xl font-medium">
-                {t("lawyer.pendingTitle")}
-              </h1>
+              <h1 className="font-serif text-2xl font-medium">{t("lawyer.pendingTitle")}</h1>
             </div>
             <p className="mt-3 text-base text-ink-2">{t("lawyer.pendingBody")}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/dashboard">
                 <Button module="citizen">{t("lawyer.openCitizenFeatures")}</Button>
               </Link>
@@ -50,16 +69,120 @@ export default function LawyerLayout() {
               </Link>
             </div>
           </Card>
-        ) : (
-          <>
-            <div className="mb-4 inline-flex items-center gap-2 text-sm text-lawyer-900">
-              <Briefcase className="h-4 w-4" aria-hidden="true" />
-              <span>{t("lawyer.verifiedBadge")}</span>
-            </div>
-            <Outlet />
-          </>
-        )}
+        </main>
+      </ModuleShell>
+    );
+  }
+
+  return (
+    <ModuleShell className="flex min-h-screen flex-col pb-24 lg:pb-0 lg:pl-[240px]">
+      {/* Desktop 240px royal-navy left rail */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col bg-lawyer-900 px-4 py-5 text-white lg:flex">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="font-serif text-xl font-medium text-white">{t("appName")}</span>
+          <Badge module="lawyer" className="bg-white/15 text-white">
+            {t("roles.lawyer")}
+          </Badge>
+        </div>
+
+        <nav aria-label={t("roles.lawyer")} className="mt-7 flex flex-col gap-1">
+          {DESKTOP_NAV.map(({ to, labelKey, Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `focus-lawyer flex min-h-[48px] items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-white/15 text-white"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
+                }`
+              }
+            >
+              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{t(labelKey)}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mt-auto flex flex-col gap-2 border-t border-white/15 pt-4">
+          <Link
+            to="/dashboard"
+            className="flex min-h-[48px] items-center gap-3 rounded-control px-3 text-sm text-white/85 hover:bg-white/10 hover:text-white"
+          >
+            <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("lawyer.nav.citizenView")}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={clearSession}
+            className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 text-sm text-white/85 hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("auth.signOut")}</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Top utility bar */}
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm">
+        <div className="mx-auto flex w-full max-w-public items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <div className="flex items-center gap-2 lg:hidden">
+            <BrandLogo size="sm" wordmark={t("appName")} />
+            <Badge module="lawyer">{t("roles.lawyer")}</Badge>
+          </div>
+          <span className="hidden text-sm font-medium text-lawyer-900 lg:inline">
+            {t("lawyer.verifiedBadge")}
+          </span>
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <button
+              type="button"
+              onClick={clearSession}
+              aria-label={t("auth.signOut")}
+              className="focus-lawyer inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-control border border-line text-ink-2 hover:bg-sunken lg:hidden"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="enter-rise mx-auto w-full max-w-public flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        <Outlet />
       </main>
+
+      {/* Mobile bottom nav: Cases, Calendar, Search, Tasks */}
+      <nav
+        aria-label={t("roles.lawyer")}
+        className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-sm lg:hidden"
+      >
+        <ul className="flex items-stretch justify-around px-1">
+          {MOBILE_NAV.map(({ to, labelKey, Icon }) => (
+            <li key={labelKey} className="min-w-0 flex-1">
+              <NavLink
+                to={to}
+                end={to === "/lawyer"}
+                className={({ isActive }) =>
+                  `focus-lawyer relative flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium ${
+                    isActive ? "text-lawyer-700" : "text-ink-3"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive ? (
+                      <span className="absolute inset-x-4 top-0 h-[3px] rounded-pill bg-lawyer-700" />
+                    ) : null}
+                    <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(labelKey)}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </ModuleShell>
   );
 }
