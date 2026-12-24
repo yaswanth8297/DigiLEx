@@ -1,17 +1,18 @@
 import { Network } from "@capacitor/network";
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { setUnauthorizedListener, setWakingListener } from "./api/client.js";
 import LoadingState from "./components/LoadingState.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
-import AdminLayout from "./layouts/AdminLayout.jsx";
 import CitizenLayout from "./layouts/CitizenLayout.jsx";
 import LawyerLayout from "./layouts/LawyerLayout.jsx";
 import PublicLayout from "./layouts/PublicLayout.jsx";
 import RequireRole from "./layouts/RequireRole.jsx";
 import AddDocumentPage from "./pages/AddDocumentPage.jsx";
-import AdminPortalPlaceholder from "./pages/AdminPortalPlaceholder.jsx";
+
+const ENABLE_ADMIN = import.meta.env.VITE_ENABLE_ADMIN === "true";
+const AdminRoutes = ENABLE_ADMIN ? lazy(() => import("./admin/AdminRoutes.jsx")) : null;
 import AskPage from "./pages/AskPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
@@ -177,17 +178,17 @@ export default function App() {
             <Route path="search" element={<LawyerLawSearchPage />} />
           </Route>
 
-          {/* Admin routes (desktop-only gate; full portal in R10) */}
-          <Route
-            path="/admin"
-            element={
-              <RequireRole allowedRoles={["admin"]}>
-                <AdminLayout />
-              </RequireRole>
-            }
-          >
-            <Route index element={<AdminPortalPlaceholder />} />
-          </Route>
+          {/* Admin portal (web-only, lazy-loaded ONLY when VITE_ENABLE_ADMIN=true) */}
+          {ENABLE_ADMIN && AdminRoutes ? (
+            <Route
+              path="/admin/*"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <AdminRoutes />
+                </Suspense>
+              }
+            />
+          ) : null}
 
           {/* Dev-only design system preview */}
           {import.meta.env.DEV ? <Route path="/dev/style" element={<DevStylePage />} /> : null}
