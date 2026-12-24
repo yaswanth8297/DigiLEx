@@ -4,12 +4,13 @@ Run from backend/:
     python scripts/seed_content.py
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -72,11 +73,33 @@ def seed_content(db: Session, data_dir: Path = DATA_DIR) -> dict[str, int]:
     return counts
 
 
+def seed_content_if_empty(db: Session, data_dir: Path = DATA_DIR) -> dict[str, int] | None:
+    """Seed curated content only when content_items is completely empty."""
+    existing = int(db.scalar(select(func.count()).select_from(ContentItem)) or 0)
+    if existing > 0:
+        return None
+    return seed_content(db, data_dir=data_dir)
+
+
 def main() -> None:
     """CLI entrypoint to seed curated JSON content into the configured database."""
+    parser = argparse.ArgumentParser(description="Seed DigiLEx curated content into content_items.")
+    parser.add_argument(
+        "--if-empty",
+        action="store_true",
+        help="Seed only when content_items has zero rows (preserves admin edits).",
+    )
+    args = parser.parse_args()
+
     factory = get_session_factory()
     with factory() as db:
-        counts = seed_content(db)
+        if args.if_empty:
+            counts = seed_content_if_empty(db)
+            if counts is None:
+                print("Skipped seeding: content_items already populated")
+                return
+        else:
+            counts = seed_content(db)
     print(f"Seeded content_items: {counts}")
 
 

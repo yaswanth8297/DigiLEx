@@ -1,6 +1,7 @@
 """Background document processing pipeline (PRD section 5 steps 1 to 4)."""
 
 import logging
+import re
 import time
 from datetime import UTC, datetime
 
@@ -17,18 +18,41 @@ from app.services.dates import (
     parse_absolute_date,
     parse_relative_days,
 )
-from app.services.embeddings import EmbeddingProvider, get_embedding_provider
+from app.services.embeddings import EmbeddingError, EmbeddingProvider, get_embedding_provider
 from app.services.language import detect_language_and_script
-from app.services.llm import LLMProvider, get_llm_provider
+from app.services.llm import LLMError, LLMProvider, get_llm_provider
 from app.services.ocr import (
     TesseractNotAvailableError,
     extract_document_pages,
     sanitize_extracted_text,
 )
 from app.services.pii import mask_pages, mask_pii
-from app.services.storage import StorageService, get_storage_service
+from app.services.storage import StorageError, StorageService, get_storage_service
 
 logger = logging.getLogger(__name__)
+_HTTP_STATUS_RE = re.compile(r"\bHTTP\s+(\d{3})\b")
+
+
+def _safe_http_status(exc: Exception) -> str | None:
+    """Extract only a 3-digit HTTP status code if present; never return message text."""
+    if not isinstance(exc, LLMError | EmbeddingError):
+        return None
+    match = _HTTP_STATUS_RE.search(str(exc))
+    return match.group(1) if match else None
+
+
+def _safe_job_error_message(step: str, exc: Exception) -> str:
+    """Map an exception and pipeline step to a safe, non-sensitive user-facing message."""
+    if isinstance(exc, StorageError):
+        return "Storage error while reading or saving the document"
+    if isinstance(exc, EmbeddingError):
+        return "Embedding service error while indexing the document"
+    if isinstance(exc, LLMError):
+        return "AI analysis service error while processing the document"
+    step_label = step.replace("_", " ").strip()
+    if step_label and step_label != "queued":
+        return f"Document processing failed during {step_label}"
+    return "Document processing failed"
 
 
 def _update_job(
@@ -251,12 +275,22 @@ def run_document_job(
             )
     except Exception as exc:
         session.rollback()
-        logger.error(
-            "Background job failed: job_id=%s step=%s error=%s",
-            job_id,
-            current_step,
-            type(exc).__name__,
-        )
+        http_status = _safe_http_status(exc)
+        if http_status is not None:
+            logger.error(
+                "Background job failed: job_id=%s step=%s error=%s http_status=%s",
+                job_id,
+                current_step,
+                type(exc).__name__,
+                http_status,
+            )
+        else:
+            logger.error(
+                "Background job failed: job_id=%s step=%s error=%s",
+                job_id,
+                current_step,
+                type(exc).__name__,
+            )
         job = session.get(Job, job_id)
         document = session.get(Document, document_id)
         if document is not None:
@@ -267,7 +301,7 @@ def run_document_job(
                 job,
                 step="failed",
                 status="failed",
-                error="Document processing failed",
+                error=_safe_job_error_message(current_step, exc),
             )
     finally:
         session.close()

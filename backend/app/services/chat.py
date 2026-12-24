@@ -1,5 +1,6 @@
 """Grounded RAG chat orchestration with strict citation verification (FR9, FR10)."""
 
+import logging
 import re
 from typing import Any
 
@@ -24,6 +25,8 @@ from app.services.rag import (
     retrieve_hybrid_passages,
 )
 
+logger = logging.getLogger(__name__)
+
 NOT_FOUND_BY_LANG: dict[str, str] = {
     "en": "I could not find this in the document.",
     "te": "ఈ సమాచారం పత్రంలో కనిపించలేదు.",
@@ -46,6 +49,40 @@ _DOC_LANG_TO_SCRIPT: dict[str, str] = {
     "hi": "devanagari",
     "sa": "devanagari",
 }
+
+_OVERVIEW_EN_RE = re.compile(
+    r"\b(?:"
+    r"what(?:'s|s|\s+is|\s+are)?\s+(?:this|the)\s+"
+    r"(?:document|agreement|contract|notice|deed|letter|pdf|file|paper|lease)\s+"
+    r"(?:about|saying|for)"
+    r"|what(?:'s|s|\s+is)?\s+(?:it|this)\s+about"
+    r"|what\s+does\s+(?:this|the)\s+"
+    r"(?:document|agreement|contract|notice|deed|letter|pdf|file|paper|lease)\s+say"
+    r"|summari[sz]e(?:\s+(?:this|the)\s+\w+)?"
+    r"|give\s+(?:me\s+)?(?:an?\s+)?(?:(?:quick|short|brief|simple|plain)\s+)?(?:overview|summary|gist)"
+    r"|explain\s+(?:this|the)\s+"
+    r"(?:document|agreement|contract|notice|deed|letter|pdf|file|paper|lease)"
+    r"|tl;?dr"
+    r")\b",
+    re.IGNORECASE,
+)
+_OVERVIEW_TE_MARKERS: tuple[str, ...] = (
+    "సారాంశం",
+    "దేని గురించి",
+    "ఈ పత్రం గురించి",
+    "ఈ ఒప్పందం గురించి",
+    "క్లుప్తంగా వివరించండి",
+)
+
+
+def is_overview_query(question: str) -> bool:
+    """Return True for broad summary/overview questions that need top document clauses."""
+    text = question.strip()
+    if not text:
+        return False
+    if _OVERVIEW_EN_RE.search(text):
+        return True
+    return any(marker in text for marker in _OVERVIEW_TE_MARKERS)
 
 
 def _clause_sort_key(clause: Clause) -> tuple[int, tuple[int, ...], str]:
@@ -209,13 +246,17 @@ def answer_document_question(
     )
 
     # Local hash embeddings cannot align tokens across scripts (e.g. English question
-    # on a Telugu PDF). When script differs on the local embedder, pass ordered document
+    # on a Telugu PDF), and broad overview questions ("what is this agreement about")
+    # rarely match clause vocabulary lexically. In either case, pass ordered document
     # clauses straight to the grounded LLM so it still answers strictly with citations
     # (and abstains honestly if the answer is absent).
     passages = retrieval.passages
     weak_retrieval = retrieval.weak_retrieval
     is_local_embedder = getattr(embedding_provider, "model_name", "").startswith("local-hash")
-    if is_local_embedder and _is_cross_script_query(masked_q.masked_text, document.language):
+    should_use_doc_clauses = is_overview_query(masked_q.masked_text) or (
+        is_local_embedder and _is_cross_script_query(masked_q.masked_text, document.language)
+    )
+    if should_use_doc_clauses:
         doc_clause_count = sum(1 for p in passages if p.kind == "document_clause")
         if weak_retrieval or doc_clause_count < 2:
             doc_passages = _load_document_clause_passages(db, document.id, limit=top_k)
@@ -224,6 +265,12 @@ def answer_document_question(
                 weak_retrieval = False
 
     if weak_retrieval or not passages:
+        logger.warning(
+            "chat_weak_retrieval document_id=%s lang=%s passages=%d",
+            document.id,
+            output_lang,
+            len(passages),
+        )
         assistant_message = Message(
             chat_id=chat.id,
             role="assistant",
@@ -259,7 +306,12 @@ def answer_document_question(
     try:
         raw_obj: Any = extract_json_payload(llm_response.text)
         parsed = _ChatLLMOutput.model_validate(raw_obj)
-    except (ValueError, ValidationError):
+    except (ValueError, ValidationError) as exc:
+        logger.warning(
+            "chat_llm_parse_failed document_id=%s error=%s",
+            document.id,
+            type(exc).__name__,
+        )
         parsed = _ChatLLMOutput(found=False, answer=not_found_text, cited_source_ids=[])
 
     citations, dropped = verify_citations(parsed.cited_source_ids, passages)
@@ -267,6 +319,12 @@ def answer_document_question(
         final_found = True
         final_answer = restore_pii(parsed.answer.strip(), pii_mapping)
     else:
+        if parsed.found and not citations:
+            logger.warning(
+                "chat_citations_dropped document_id=%s dropped=%s",
+                document.id,
+                dropped,
+            )
         final_found = False
         final_answer = not_found_text
         citations = []
@@ -377,6 +435,12 @@ def answer_case_question(
     )
     passages = retrieval.passages
     if retrieval.weak_retrieval or not passages:
+        logger.warning(
+            "case_chat_weak_retrieval case_id=%s lang=%s passages=%d",
+            case.id,
+            output_lang,
+            len(passages),
+        )
         assistant_message = Message(
             chat_id=chat.id,
             case_id=case.id,
@@ -416,7 +480,12 @@ def answer_case_question(
     try:
         raw_obj: Any = extract_json_payload(llm_response.text)
         parsed = _ChatLLMOutput.model_validate(raw_obj)
-    except (ValueError, ValidationError):
+    except (ValueError, ValidationError) as exc:
+        logger.warning(
+            "case_chat_llm_parse_failed case_id=%s error=%s",
+            case.id,
+            type(exc).__name__,
+        )
         parsed = _ChatLLMOutput(found=False, answer=not_found_text, cited_source_ids=[])
 
     citations, dropped = verify_citations(parsed.cited_source_ids, passages)
@@ -424,6 +493,12 @@ def answer_case_question(
         final_found = True
         final_answer = restore_pii(parsed.answer.strip(), combined_map)
     else:
+        if parsed.found and not citations:
+            logger.warning(
+                "case_chat_citations_dropped case_id=%s dropped=%s",
+                case.id,
+                dropped,
+            )
         final_found = False
         final_answer = not_found_text
         citations = []

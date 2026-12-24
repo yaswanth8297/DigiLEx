@@ -29,6 +29,7 @@ _STOPWORDS = frozenset(
         "and",
         "or",
         "what",
+        "whats",
         "when",
         "who",
         "where",
@@ -43,6 +44,11 @@ _STOPWORDS = frozenset(
         "does",
         "it",
         "about",
+        "tell",
+        "say",
+        "says",
+        "please",
+        "give",
     }
 )
 _RRF_K = 60

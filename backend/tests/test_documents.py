@@ -225,3 +225,47 @@ def test_stale_processing_job_times_out_instead_of_hanging_forever(
     assert body["status"] == "failed"
     assert body["latest_job"]["status"] == "failed"
     assert "timed out" in (body["latest_job"]["error"] or "").lower()
+
+
+def test_job_failure_reports_safe_step_and_service_error(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Storage and embedding failures report safe step/service messages without leaking details."""
+    from app.services.embeddings import EmbeddingError
+    from app.services.storage import StorageError
+
+    def _raise_storage(*args: object, **kwargs: object) -> object:
+        del args, kwargs
+        raise StorageError("internal-bucket-secret-123")
+
+    monkeypatch.setattr("app.jobs.runner.extract_document_pages", _raise_storage)
+    headers = _auth_headers(client, "safeerr@example.com")
+    upload = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        files={"file": ("err1.pdf", PDF_BYTES, "application/pdf")},
+    )
+    assert upload.status_code == 202
+    doc_id = upload.json()["document_id"]
+    detail = client.get(f"/api/v1/documents/{doc_id}", headers=headers).json()
+    assert detail["status"] == "failed"
+    assert detail["latest_job"]["error"] == "Storage error while reading or saving the document"
+    assert "internal-bucket-secret-123" not in (detail["latest_job"]["error"] or "")
+
+    def _raise_embedding(*args: object, **kwargs: object) -> object:
+        del args, kwargs
+        raise EmbeddingError("Embedding request failed with HTTP 403 secret-key")
+
+    monkeypatch.setattr("app.jobs.runner.extract_document_pages", _raise_embedding)
+    upload2 = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        files={"file": ("err2.pdf", PDF_BYTES, "application/pdf")},
+    )
+    assert upload2.status_code == 202
+    doc_id2 = upload2.json()["document_id"]
+    detail2 = client.get(f"/api/v1/documents/{doc_id2}", headers=headers).json()
+    assert detail2["status"] == "failed"
+    assert detail2["latest_job"]["error"] == "Embedding service error while indexing the document"
+    assert "secret-key" not in (detail2["latest_job"]["error"] or "")

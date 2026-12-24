@@ -374,3 +374,68 @@ def test_cross_script_chat_english_question_on_telugu_document(
     assert [c["kind"] for c in body["citations"]] == ["document_clause"]
     assert len(fake_llm.prompts) == 1
     assert any("\u0c00" <= ch <= "\u0c7f" for ch in fake_llm.prompts[0])
+
+
+def test_overview_question_on_english_document_uses_clauses(
+    client: TestClient,
+    db_session_factory: sessionmaker[Session],
+) -> None:
+    """Broad overview questions retrieve ordered clauses instead of failing weak retrieval."""
+    from app.services.chat import is_overview_query
+
+    assert is_overview_query("whats the agreement about") is True
+    assert is_overview_query("What is this document about?") is True
+    assert is_overview_query("Give me a quick summary") is True
+    assert is_overview_query("ఈ ఒప్పందం దేని గురించి?") is True
+    assert is_overview_query("What is the recipe for chocolate lava cake?") is False
+    assert is_overview_query("What is the monthly rent amount?") is False
+
+    import io
+
+    from docx import Document as DocxDocument
+
+    buf = io.BytesIO()
+    doc = DocxDocument()
+    doc.add_paragraph("1. Landlord leases flat 4B to Tenant for 11 months at Rs. 14,000 monthly.")
+    doc.add_paragraph("2. Security deposit is Rs. 28,000 refundable on vacating the flat.")
+    doc.save(buf)
+
+    headers = _register_headers(client, "overview.en@example.com")
+    upload = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        files={
+            "file": (
+                "lease_deed.docx",
+                buf.getvalue(),
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
+    )
+    assert upload.status_code == 202
+    doc_id = str(upload.json()["document_id"])
+
+    fake_llm = _FakeChatProvider(
+        scripted=[
+            json.dumps(
+                {
+                    "found": True,
+                    "answer": "It is an 11-month residential lease with Rs. 14,000 rent.",
+                    "cited_source_ids": ["S1"],
+                }
+            )
+        ]
+    )
+    app.dependency_overrides[get_llm] = lambda: fake_llm
+
+    resp = client.post(
+        f"/api/v1/documents/{doc_id}/chat",
+        headers=headers,
+        json={"question": "whats the agreement about", "lang": "en"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["found"] is True
+    assert body["weak_retrieval"] is False
+    assert [c["kind"] for c in body["citations"]] == ["document_clause"]
+    assert len(fake_llm.prompts) == 1
