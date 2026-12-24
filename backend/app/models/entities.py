@@ -46,12 +46,54 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="citizen",
+        server_default="citizen",
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="active",
+        server_default="active",
+    )
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    failed_login_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
+    )
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+    totp_secret_encrypted: Mapped[str | None] = mapped_column(Text, nullable=True)
+    totp_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
     language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
     text_size: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=_utcnow,
+    )
+
+    lawyer_profile: Mapped["LawyerProfile | None"] = relationship(
+        back_populates="user",
+        foreign_keys="LawyerProfile.user_id",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     documents: Mapped[list["Document"]] = relationship(
@@ -356,3 +398,40 @@ class Job(Base):
     )
 
     document: Mapped["Document"] = relationship(back_populates="jobs")
+
+
+class LawyerProfile(Base):
+    """Bar Council details and admin verification state for a lawyer user (L1)."""
+
+    __tablename__ = "lawyer_profiles"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    full_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    enrolment_no: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    state_bar_council: Mapped[str] = mapped_column(String(128), nullable=False)
+    practice_areas: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    courts: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    languages: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    verification_status: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="pending",
+        server_default="pending",
+        index=True,
+    )
+    verified_by: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    user: Mapped["User"] = relationship(
+        back_populates="lawyer_profile",
+        foreign_keys=[user_id],
+    )

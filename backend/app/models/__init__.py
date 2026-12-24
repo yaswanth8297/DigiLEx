@@ -12,6 +12,7 @@ from app.models.entities import (
     DocumentPiiMap,
     Job,
     LawChunk,
+    LawyerProfile,
     Message,
     User,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "DocumentPiiMap",
     "Job",
     "LawChunk",
+    "LawyerProfile",
     "Message",
     "User",
 ]

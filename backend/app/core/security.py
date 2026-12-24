@@ -40,6 +40,7 @@ def _create_token(
     token_type: str,
     expires_delta: timedelta,
     settings: Settings,
+    role: str | None = None,
 ) -> str:
     now = datetime.now(UTC)
     payload: dict[str, Any] = {
@@ -49,16 +50,23 @@ def _create_token(
         "iat": int(now.timestamp()),
         "exp": int((now + expires_delta).timestamp()),
     }
+    if role is not None:
+        payload["role"] = role
     return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
-def create_access_token(user_id: str, settings: Settings) -> str:
-    """Issue a signed JWT access token expiring in 60 minutes by default."""
+def create_access_token(
+    user_id: str,
+    settings: Settings,
+    role: str = "citizen",
+) -> str:
+    """Issue a signed JWT access token carrying the user's role claim."""
     return _create_token(
         subject=user_id,
         token_type="access",
         expires_delta=timedelta(minutes=settings.access_token_expire_minutes),
         settings=settings,
+        role=role,
     )
 
 

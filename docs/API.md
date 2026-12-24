@@ -22,6 +22,18 @@ All error responses use one JSON envelope:
 
 ## Endpoints
 
+### `POST /api/v1/auth/lawyer/register`
+
+**Register Lawyer**
+
+Register a lawyer account starting with verification_status='pending' (L1).
+
+- **Auth:** Public
+- **Request body:** `application/json` → `LawyerRegisterRequest`
+- **Responses:**
+  - `201`: Successful Response (`AuthResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `POST /api/v1/auth/login`
 
 **Login**
@@ -50,7 +62,7 @@ Rotate access and refresh tokens using a valid refresh token.
 
 **Register**
 
-Register a new user account and issue initial access and refresh tokens.
+Register a new citizen account (always role=citizen) and issue tokens.
 
 - **Auth:** Public
 - **Request body:** `application/json` → `RegisterRequest`
@@ -325,7 +337,7 @@ Return service liveness status, version, and current UTC time.
 
 **Get Me**
 
-Return the authenticated user's profile and preferences.
+Return the authenticated user's profile, role, status, and preferences.
 
 - **Auth:** Bearer JWT
 - **Responses:**
@@ -684,6 +696,21 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | `error` | `string` | `null` | no |
 | `updated_at` | `string` | yes |
 
+### `LawyerRegisterRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+| `password` | `string` | yes |
+| `full_name` | `string` | yes |
+| `enrolment_no` | `string` | yes |
+| `state_bar_council` | `string` | yes |
+| `practice_areas` | array of `string` | no |
+| `courts` | array of `string` | no |
+| `languages` | array of `string` | no |
+| `language` | `string` | no |
+| `text_size` | `string` | no |
+
 ### `LoginRequest`
 
 | Field | Type | Required |
@@ -745,6 +772,9 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
 | --- | --- | --- |
 | `id` | `string` | yes |
 | `email` | `string` | yes |
+| `role` | `string` | no |
+| `status` | `string` | no |
+| `verification_status` | `string` | `null` | no |
 | `language` | `string` | yes |
 | `text_size` | `string` | yes |
 | `created_at` | `string` | yes |
@@ -2279,6 +2309,89 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "title": "JobSummary",
         "type": "object"
       },
+      "LawyerRegisterRequest": {
+        "description": "Payload to register a lawyer account starting in pending verification (L1).",
+        "properties": {
+          "courts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Courts",
+            "type": "array"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "enrolment_no": {
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Enrolment No",
+            "type": "string"
+          },
+          "full_name": {
+            "maxLength": 255,
+            "minLength": 2,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "practice_areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Practice Areas",
+            "type": "array"
+          },
+          "state_bar_council": {
+            "maxLength": 128,
+            "minLength": 2,
+            "title": "State Bar Council",
+            "type": "string"
+          },
+          "text_size": {
+            "default": "normal",
+            "enum": [
+              "normal",
+              "large",
+              "xlarge"
+            ],
+            "title": "Text Size",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "full_name",
+          "enrolment_no",
+          "state_bar_council"
+        ],
+        "title": "LawyerRegisterRequest",
+        "type": "object"
+      },
       "LoginRequest": {
         "description": "Payload to authenticate with email and password.",
         "properties": {
@@ -2317,7 +2430,7 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         "type": "object"
       },
       "RegisterRequest": {
-        "description": "Payload to register a new user account.",
+        "description": "Payload to register a new citizen account (ignores any supplied role).",
         "properties": {
           "email": {
             "format": "email",
@@ -2544,6 +2657,25 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
             "title": "Language",
             "type": "string"
           },
+          "role": {
+            "default": "citizen",
+            "enum": [
+              "citizen",
+              "lawyer",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "suspended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
           "text_size": {
             "enum": [
               "normal",
@@ -2552,6 +2684,22 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
             ],
             "title": "Text Size",
             "type": "string"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "verified",
+                  "rejected"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
           }
         },
         "required": [
@@ -2649,6 +2797,48 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/lawyer/register": {
+      "post": {
+        "description": "Register a lawyer account starting with verification_status='pending' (L1).",
+        "operationId": "register_lawyer_api_v1_auth_lawyer_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LawyerRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register Lawyer",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "description": "Authenticate an existing user with email and password (rate limited 5/min).",
@@ -2735,7 +2925,7 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
     },
     "/api/v1/auth/register": {
       "post": {
-        "description": "Register a new user account and issue initial access and refresh tokens.",
+        "description": "Register a new citizen account (always role=citizen) and issue tokens.",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
@@ -3994,7 +4184,7 @@ Record thumbs up, thumbs down, or report feedback for an owned message.
         ]
       },
       "get": {
-        "description": "Return the authenticated user's profile and preferences.",
+        "description": "Return the authenticated user's profile, role, status, and preferences.",
         "operationId": "get_me_api_v1_me_get",
         "responses": {
           "200": {
