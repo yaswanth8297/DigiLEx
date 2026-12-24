@@ -753,3 +753,77 @@ Use this list one week before the review and again the day before. A box is tick
 - [ ] Demo script with timings and a rehearsed answer for “how is this different from a general chatbot?” and “what if the AI is wrong?”.
 - [ ] Presentation-day checklist from section 10 completed; backup phone, backup backend and recorded demo ready.
 - [ ] Report names the project consistently as DigiLEx and lists each team member’s contribution.
+
+## v2 requirements
+
+Extended scope for DigiLEx v2 (citizen, lawyer and admin modules, public home page and “Civic Clarity” redesign). Full specification, data model and prompt sequence live in `docs/V2_SPEC.md`; visual tokens and shared components live in `docs/DESIGN_SYSTEM.md`.
+
+### Lawyer module (`L1`–`L17`)
+
+| ID | Feature | Priority | Summary |
+| --- | --- | --- | --- |
+| L1 | Lawyer registration and profile | Must | Bar Council enrolment number, state bar council, practice areas, courts, languages; status `pending`, `verified` or `rejected` |
+| L2 | Case workspace | Must | Create and edit cases: title, case or CNR number, court, case type, stage, client, opposite party, status, tags |
+| L3 | Case documents | Must | Upload or link several documents to a case; each keeps its summary, clauses, risks and deadlines |
+| L4 | Pre-trial case brief | Must | One-screen brief generated from the case’s documents and notes, with citations, regenerate and edit, and a large-text hearing mode |
+| L5 | Hearing diary and calendar | Must | Hearing date, stage, outcome and next date; reminders 7 days before, 1 day before and the morning of the hearing |
+| L6 | Case-scoped AI chat | Must | Ask across all documents of one case; answers cite document, page and clause |
+| L7 | Case timeline | Should | Existing timeline extended with hearings, filings and notes for one case |
+| L8 | Notes and annotations | Should | Private notes per case and per clause, bookmarks, voice dictation |
+| L9 | Case tasks | Should | To-dos with due date and priority, shown on the case and on the dashboard |
+| L10 | Authorities and law search | Should | Search the law corpus by section and keyword, save sections to a case |
+| L11 | Professional review mode | Should | Full clause text, section references and formal wording; one tap switches to plain language for a client |
+| L12 | Lawyer drafts | Should | Reply to notice, written statement outline, affidavit skeleton; each marked “draft for lawyer review” |
+| L13 | Document comparison | Should | Reuse the compare feature on two versions inside a case |
+| L14 | Court-room offline mode | Should | Download selected cases (brief, notes, hearings, key clauses) for use without network |
+| L15 | Case file export | Should | Export brief, timeline and notes as one PDF |
+| L16 | Evidence and witness checklist | Could | Track exhibits and witnesses, with status per item |
+| L17 | Client directory and share | Could | Client list; share a plain-language summary by expiring read-only link |
+
+### Admin portal modules (`A1`–`A13`)
+
+Ordered to match `docs/V2_SPEC.md` section 4. Admins can see metadata and aggregates only — never document text, chat text or case briefs. Every admin write route must call the audit helper.
+
+| ID | Module | Controls and views |
+| --- | --- | --- |
+| A1 | Dashboard | Users by role, new users per day, documents processed, questions answered, median processing time, failed jobs, LLM calls and estimated cost, queue depth, server and database health |
+| A2 | Users | Search, filter by role and status; view profile and activity counts; suspend, reactivate, force password reset, change role, delete account with full data removal |
+| A3 | Lawyer verification | Queue of pending lawyers with enrolment details; approve, reject with reason, revoke |
+| A4 | Audit log | Search and filter all admin actions by admin, action, target and date; CSV export; append-only |
+| A5 | System logs | Request log (path, status, latency, user ID, request ID), error log, job failures, LLM call log; filters and CSV export; metadata only |
+| A6 | Security events | Failed logins, lockouts, admin logins, role changes, token errors with event, IP and user agent |
+| A7 | Content | Edit glossary, rights cards, checklists, legal aid contacts in English and Telugu; ingest or remove law texts; mark items reviewed |
+| A8 | AI controls | Pick provider and model, set rate limits, view prompt versions, switch features on or off, test call with a sample prompt |
+| A9 | Feature flags and maintenance | Per-feature switches, maintenance mode with message, read-only mode |
+| A10 | Announcements | Banner for all users with start and end time and language |
+| A11 | Feedback review | Thumbs-down answers and reports (question, answer, cited sources), mark resolved |
+| A12 | Data and retention | Retention period for unverified accounts and failed uploads, user data deletion requests |
+| A13 | Admin accounts | Create or disable admins, reset a second factor, view active sessions |
+
+### Public home page sections (`H1`–`H9`)
+
+Ordered top to bottom to match `docs/V2_SPEC.md` section 5. Protected buttons follow the validated login-then-continue flow (`/login?next=<path>`).
+
+| ID | Section | Content |
+| --- | --- | --- |
+| H1 | Header | Logo, language switch (English, Telugu), “Log in”, “Get started”, and a quiet “For lawyers” link |
+| H2 | Hero | One sentence on what DigiLEx does, with three large buttons: Upload a document, Ask the AI, Find legal aid |
+| H3 | Metrics strip | Real, aggregated numbers from `GET /api/v1/public/stats` (shown only when count ≥ 50; otherwise fixed capability text) plus fixed facts |
+| H4 | Feature grid | Citizen cards with icon and button: summaries, risk highlighting, cited chat, deadlines and reminders, drafts, next steps, learn and glossary, voice, compare, timeline |
+| H5 | How it works | Three steps: upload or photograph, read the explanation, act before the deadline |
+| H6 | Languages and accessibility | Telugu and English, voice, large text |
+| H7 | Privacy and trust | Masking before AI, delete my data, “information, not legal advice” |
+| H8 | For lawyers | Case workspace and pre-trial brief overview with a “Lawyer login” button |
+| H9 | Footer | Legal aid directory, glossary, privacy, terms, contact |
+
+### UI redesign requirements (`D1`–`D5`)
+
+Full specification in `docs/DESIGN_SYSTEM.md` (derived from `docs/V2_SPEC.md` section 6).
+
+| ID | Area | Requirement |
+| --- | --- | --- |
+| D1 | Palette | Use “Civic Clarity” design tokens (`page`, `surface`, `sunken`, `line`, `ink`, `ink-2`, `ink-3`, `citizen`, `lawyer`, `admin`, `admin-warn`, `highlight`, `risk-*`); no hard-coded hex colours outside token definitions; all text meets WCAG AA (4.5:1) |
+| D2 | Typography | Bundle Inter, Noto Sans Telugu and Source Serif 4 offline (no external font requests); 16 px body (18 px in citizen reading screens), line height 1.6 EN / 1.75 TE, no letter-spacing on Telugu |
+| D3 | Layouts | Distinct responsive shells for Public (1120 px, sticky phone CTA), Citizen (top bar / bento grid on web; bottom nav + More sheet on phone; 720 px reading column), Lawyer (240 px rail + split panes on web; bottom nav on phone) and Admin (sidebar + amber ADMIN bar, desktop-only) |
+| D4 | Components | Shared `src/components/ui` library (`Button`, `Card`, `Badge`, `RiskBadge`, `Tabs`, `Table`, `Modal`, `Drawer`, `Toast`, `EmptyState`, `Stat`, `FormField`, `PageHeader`, `ModuleShell`), 12 px card/input radius, 999 px badge radius, 1 px borders, Lucide icons, inline SVG illustrations, 150–200 ms motion |
+| D5 | Accessibility | Risk colours always paired with icon and word; `highlight` never used for text on white; 48 px minimum touch targets; 3 px visible focus rings; text scaling to 200%; reduced motion respected; Telugu overflow verified |

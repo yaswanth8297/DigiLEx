@@ -152,6 +152,8 @@ Under **Settings → Secrets and variables → Actions**:
 
 If Render sleeps, hits limits, or fails during the review, run the exact same backend on your laptop and switch the APK **without rebuilding**:
 
+> **Do not commit `cloudflared.exe` to Git.** Download `cloudflared` separately onto the backup laptop instead (Windows: `winget install --id Cloudflare.cloudflared`, or download the latest release binary from Cloudflare's official `cloudflare/cloudflared` GitHub releases page). Verify it works with `cloudflared --version`.
+
 1. Start the local Postgres + backend stack:
    ```powershell
    cd C:\Users\yaswa\OneDrive\Documents\DigiLEx
