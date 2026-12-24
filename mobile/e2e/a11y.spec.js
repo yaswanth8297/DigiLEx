@@ -181,3 +181,59 @@ test("axe audit: admin login", async ({ page }) => {
   await expect(page.locator("#admin-email, input[type='email']").first()).toBeVisible();
   await auditPage(page, "admin-login");
 });
+
+async function switchToTeluguAndVerify(page, label) {
+  const teBtn = page.getByRole("button", { name: "తెలుగు" }).first();
+  if (await teBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
+    await teBtn.click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  }
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  console.log(`OVERFLOW [${label}] scrollWidth=${metrics.scrollWidth} clientWidth=${metrics.clientWidth}`);
+  expect(metrics.scrollWidth, `horizontal overflow on ${label}`).toBeLessThanOrEqual(
+    metrics.clientWidth + 2,
+  );
+  await auditPage(page, `${label}-te`);
+}
+
+test("telugu axe & overflow audit: public home page", async ({ page }) => {
+  await mockA11yBackend(page);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "తెలుగు" }).first()).toBeVisible();
+  await switchToTeluguAndVerify(page, "public-home");
+});
+
+test("telugu axe & overflow audit: citizen dashboard", async ({ page }) => {
+  await loginViaUi(page, "citizen");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await switchToTeluguAndVerify(page, "citizen-dashboard");
+});
+
+test("telugu axe & overflow audit: lawyer case page", async ({ page }) => {
+  await loginViaUi(page, "lawyer", "verified");
+  await expect(page).toHaveURL(/\/lawyer$/);
+  await page.goto("/lawyer/cases/case-1");
+  await expect(page.getByText(/Rao v\. Sharma Tenancy Dispute/i)).toBeVisible();
+  await switchToTeluguAndVerify(page, "lawyer-case-detail");
+});
+
+test("perf: public home page loads under 3s on throttled Fast 3G", async ({ page, context }) => {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8,
+  });
+  await mockA11yBackend(page);
+  const start = Date.now();
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: /Upload a document/i }).first()).toBeVisible();
+  const elapsedMs = Date.now() - start;
+  console.log(`PERF [public-home Fast-3G] visible_ms=${elapsedMs}`);
+  expect(elapsedMs).toBeLessThan(3000);
+});
