@@ -123,6 +123,20 @@ Never commit admin passwords or `TOTP_ENCRYPTION_KEY` to Git.
    ```
 3. Sign in at `/admin/login` — you will be forced to change the password, scan a QR code to enable TOTP 2FA, and save your 10 single-use recovery codes. Remove `ADMIN_INITIAL_PASSWORD` from the environment after bootstrapping.
 
+### Optional Demo Data (`scripts/seed_demo.py`)
+For presentation/review environments only, `backend/scripts/seed_demo.py` creates one demo citizen (`demo.citizen@digilex.example`), one verified demo lawyer (`demo.lawyer@digilex.example`), one sample case containing the English and Telugu sample documents, and sample hearings and tasks. It **refuses to run** unless `DEMO_SEED=true` and `DEMO_PASSWORD` (10+ characters) are set, and it **never creates an admin account**.
+
+```powershell
+cd backend
+$env:DEMO_SEED = "true"
+$env:DEMO_PASSWORD = "<choose-10+-char-demo-password>"
+python scripts/seed_demo.py
+```
+
+### Security Headers
+- **API (`backend/app/main.py`):** every response includes `X-Request-ID`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+- **Web SPA (`mobile/vercel.json`):** sets the same headers plus a strict `Content-Security-Policy` allowing only `'self'` and the configured API origins.
+
 ---
 
 ## 4. Web Hosting — Vercel (Static SPA)
