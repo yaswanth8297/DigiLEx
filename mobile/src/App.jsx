@@ -1,55 +1,60 @@
 import { Network } from "@capacitor/network";
 import { useEffect } from "react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { setUnauthorizedListener, setWakingListener } from "./api/client.js";
-import BottomNav from "./components/BottomNav.jsx";
 import LoadingState from "./components/LoadingState.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
+import AdminLayout from "./layouts/AdminLayout.jsx";
+import CitizenLayout from "./layouts/CitizenLayout.jsx";
+import LawyerLayout from "./layouts/LawyerLayout.jsx";
+import PublicLayout from "./layouts/PublicLayout.jsx";
+import RequireRole from "./layouts/RequireRole.jsx";
 import AddDocumentPage from "./pages/AddDocumentPage.jsx";
+import AdminPortalPlaceholder from "./pages/AdminPortalPlaceholder.jsx";
 import AskPage from "./pages/AskPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
 import ComparePage from "./pages/ComparePage.jsx";
 import DeadlinesPage from "./pages/DeadlinesPage.jsx";
+import DevStylePage from "./pages/DevStylePage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
 import DraftsPage from "./pages/DraftsPage.jsx";
+import ForLawyersPage from "./pages/ForLawyersPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import LawyerRegisterPage from "./pages/LawyerRegisterPage.jsx";
+import LawyerWorkspacePlaceholder from "./pages/LawyerWorkspacePlaceholder.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NextStepsPage from "./pages/NextStepsPage.jsx";
+import PrivacyPage from "./pages/PrivacyPage.jsx";
 import ProcessingPage from "./pages/ProcessingPage.jsx";
+import PublicGlossaryPage from "./pages/PublicGlossaryPage.jsx";
+import PublicHomePage from "./pages/PublicHomePage.jsx";
+import PublicLegalAidPage from "./pages/PublicLegalAidPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
-import SplashConsentPage from "./pages/SplashConsentPage.jsx";
 import SummaryPage from "./pages/SummaryPage.jsx";
+import TermsPage from "./pages/TermsPage.jsx";
 import TimelinePage from "./pages/TimelinePage.jsx";
 import { useAppStore } from "./store/useAppStore.js";
-
-function ProtectedLayout() {
-  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return (
-    <div className="min-h-screen bg-paper pb-24 lg:pb-10 lg:pl-[248px]">
-      <main className="enter-rise mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <Outlet />
-      </main>
-      <BottomNav />
-    </div>
-  );
-}
+import { getRoleHome } from "./utils/navigation.js";
 
 export default function App() {
   const bootstrapped = useAppStore((state) => state.bootstrapped);
-  const consentAccepted = useAppStore((state) => state.consentAccepted);
   const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const user = useAppStore((state) => state.user);
+  const language = useAppStore((state) => state.language);
   const bootstrap = useAppStore((state) => state.bootstrap);
   const clearSession = useAppStore((state) => state.clearSession);
   const setOffline = useAppStore((state) => state.setOffline);
   const setServerWaking = useAppStore((state) => state.setServerWaking);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = language === "te" ? "te" : "en";
+    }
+  }, [language]);
 
   useEffect(() => {
     bootstrap();
@@ -94,44 +99,96 @@ export default function App() {
     );
   }
 
+  const roleHome = isAuthenticated ? getRoleHome(user?.role) : "/";
+
   return (
     <BrowserRouter>
-      <div className="min-h-screen">
+      <div className="min-h-screen bg-page text-ink">
         <OfflineBanner />
         <ServerWakingBanner />
-        {!consentAccepted ? (
-          <SplashConsentPage />
-        ) : (
-          <Routes>
-            <Route
-              path="/login"
-              element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />}
-            />
-            <Route
-              path="/register"
-              element={isAuthenticated ? <Navigate to="/" replace /> : <RegisterPage />}
-            />
-            <Route element={<ProtectedLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/documents" element={<DocumentsPage />} />
-              <Route path="/documents/add" element={<AddDocumentPage />} />
-              <Route path="/documents/:documentId/processing" element={<ProcessingPage />} />
-              <Route path="/documents/:documentId/summary" element={<SummaryPage />} />
-              <Route path="/documents/:documentId/clauses" element={<ClauseReviewPage />} />
-              <Route path="/documents/:documentId/chat" element={<ChatPage />} />
-              <Route path="/deadlines" element={<DeadlinesPage />} />
-              <Route path="/next-steps" element={<NextStepsPage />} />
-              <Route path="/drafts" element={<DraftsPage />} />
-              <Route path="/compare" element={<ComparePage />} />
-              <Route path="/timeline" element={<TimelinePage />} />
-              <Route path="/cases/:caseId/timeline" element={<TimelinePage />} />
-              <Route path="/ask" element={<AskPage />} />
-              <Route path="/learn" element={<LearnPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-            </Route>
-            <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} replace />} />
-          </Routes>
-        )}
+        <Routes>
+          {/* Public website routes (no consent blocker) */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<PublicHomePage />} />
+            <Route path="/for-lawyers" element={<ForLawyersPage />} />
+            <Route path="/legal-aid" element={<PublicLegalAidPage />} />
+            <Route path="/glossary" element={<PublicGlossaryPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+          </Route>
+
+          {/* Auth routes */}
+          <Route
+            path="/login"
+            element={isAuthenticated ? <Navigate to={roleHome} replace /> : <LoginPage />}
+          />
+          <Route
+            path="/register"
+            element={isAuthenticated ? <Navigate to={roleHome} replace /> : <RegisterPage />}
+          />
+          <Route
+            path="/lawyer/register"
+            element={isAuthenticated ? <Navigate to={roleHome} replace /> : <LawyerRegisterPage />}
+          />
+
+          {/* Citizen & lawyer shared citizen routes */}
+          <Route
+            element={
+              <RequireRole allowedRoles={["citizen", "lawyer"]}>
+                <CitizenLayout />
+              </RequireRole>
+            }
+          >
+            <Route path="/dashboard" element={<HomePage />} />
+            <Route path="/documents" element={<DocumentsPage />} />
+            <Route path="/documents/add" element={<AddDocumentPage />} />
+            <Route path="/documents/:documentId/processing" element={<ProcessingPage />} />
+            <Route path="/documents/:documentId/summary" element={<SummaryPage />} />
+            <Route path="/documents/:documentId/clauses" element={<ClauseReviewPage />} />
+            <Route path="/documents/:documentId/chat" element={<ChatPage />} />
+            <Route path="/deadlines" element={<DeadlinesPage />} />
+            <Route path="/next-steps" element={<NextStepsPage />} />
+            <Route path="/drafts" element={<DraftsPage />} />
+            <Route path="/compare" element={<ComparePage />} />
+            <Route path="/timeline" element={<TimelinePage />} />
+            <Route path="/cases/:caseId/timeline" element={<TimelinePage />} />
+            <Route path="/ask" element={<AskPage />} />
+            <Route path="/learn" element={<LearnPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
+
+          {/* Lawyer routes (verification handled inside LawyerLayout; full UI in R9) */}
+          <Route
+            path="/lawyer"
+            element={
+              <RequireRole allowedRoles={["lawyer"]}>
+                <LawyerLayout />
+              </RequireRole>
+            }
+          >
+            <Route index element={<LawyerWorkspacePlaceholder />} />
+            <Route path="cases" element={<LawyerWorkspacePlaceholder />} />
+            <Route path="calendar" element={<LawyerWorkspacePlaceholder />} />
+            <Route path="search" element={<LawyerWorkspacePlaceholder />} />
+          </Route>
+
+          {/* Admin routes (desktop-only gate; full portal in R10) */}
+          <Route
+            path="/admin"
+            element={
+              <RequireRole allowedRoles={["admin"]}>
+                <AdminLayout />
+              </RequireRole>
+            }
+          >
+            <Route index element={<AdminPortalPlaceholder />} />
+          </Route>
+
+          {/* Dev-only design system preview */}
+          {import.meta.env.DEV ? <Route path="/dev/style" element={<DevStylePage />} /> : null}
+
+          <Route path="*" element={<Navigate to={roleHome} replace />} />
+        </Routes>
       </div>
     </BrowserRouter>
   );

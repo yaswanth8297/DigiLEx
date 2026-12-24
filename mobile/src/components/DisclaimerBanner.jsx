@@ -5,7 +5,7 @@ export default function DisclaimerBanner() {
   return (
     <aside
       aria-label={t("disclaimer")}
-      className="legal-margin py-0.5 text-sm leading-relaxed text-ink-secondary"
+      className="border-l-2 border-citizen-600 pl-3.5 text-sm leading-relaxed text-ink-2"
     >
       {t("disclaimer")}
     </aside>

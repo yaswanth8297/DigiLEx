@@ -14,7 +14,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -25,8 +24,8 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.core.config import get_settings  # noqa: E402
 from app.core.database import get_session_factory  # noqa: E402
-from app.models import LawChunk  # noqa: E402
 from app.services.embeddings import EmbeddingProvider, get_embedding_provider  # noqa: E402
+from app.services.law_ingest import LawSectionInput, ingest_law_sections  # noqa: E402
 
 _SECTION_HEADING_RE = re.compile(
     r"^(?:section|sec\.?|article|धारा)\s+[0-9A-Za-z.\-()]+",
@@ -140,31 +139,19 @@ def ingest_laws(
     chunks = load_law_chunks_from_dir(laws_dir)
     if not chunks:
         return 0
-
-    embeddings = embedding_provider.embed_texts(
-        [f"{c.law_name} {c.section}: {c.text}" for c in chunks]
-    )
-
-    law_names = sorted({chunk.law_name for chunk in chunks})
-    existing_laws = set(
-        db.scalars(select(LawChunk.law_name).where(LawChunk.law_name.in_(law_names))).all()
-    )
-    if existing_laws:
-        db.execute(delete(LawChunk).where(LawChunk.law_name.in_(existing_laws)))
-
-    for chunk, vector in zip(chunks, embeddings, strict=True):
-        db.add(
-            LawChunk(
+    return ingest_law_sections(
+        db,
+        embedding_provider,
+        [
+            LawSectionInput(
                 law_name=chunk.law_name,
                 section=chunk.section,
                 text=chunk.text,
                 source_url=chunk.source_url,
-                embedding=vector,
             )
-        )
-
-    db.commit()
-    return len(chunks)
+            for chunk in chunks
+        ],
+    )
 
 
 def main() -> None:

@@ -130,22 +130,22 @@ export default function NextStepsPage() {
       <header className="flex flex-col gap-3">
         <Link
           to="/"
-          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-citizen-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{t("nav.home")}</span>
         </Link>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("nextSteps.title")}</h1>
-            <p className="text-muted mt-1 text-base text-ink-secondary">{t("nextSteps.subtitle")}</p>
+            <h1 className="font-serif text-3xl font-medium text-ink">{t("nextSteps.title")}</h1>
+            <p className="text-muted mt-1 text-base text-ink-2">{t("nextSteps.subtitle")}</p>
           </div>
           <LanguageToggle />
         </div>
         {showingCached ? (
           <p
             role="status"
-            className="w-fit rounded-full border border-risk-amberBorder bg-risk-amberBg px-3 py-1 text-xs font-semibold text-risk-amberText"
+            className="w-fit rounded-full border border-risk-amberBorder bg-risk-amberBg px-3 py-1 text-xs font-semibold text-risk-amber"
           >
             {t("learn.offlineCachedBadge")}
           </p>
@@ -163,7 +163,7 @@ export default function NextStepsPage() {
       ) : (
         <>
           <section aria-label={t("nextSteps.docTypeLabel")}>
-            <p className="mb-2 text-sm font-semibold text-ink-primary">
+            <p className="mb-2 text-sm font-semibold text-ink">
               {t("nextSteps.docTypeLabel")}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("nextSteps.docTypeLabel")}>
@@ -175,10 +175,10 @@ export default function NextStepsPage() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setSearchParams({ doc_type: item.doc_type }, { replace: true })}
-                    className={`min-h-[48px] rounded-control border px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    className={`min-h-[48px] rounded-control border px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citizen-600 ${
                       selected
-                        ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                        : "border-line-strong bg-surface text-ink-primary hover:bg-surface-raised/60"
+                        ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                        : "border-line-strong bg-surface text-ink hover:bg-sunken/60"
                     }`}
                   >
                     {t(`addDocument.types.${item.doc_type}`, { defaultValue: item.doc_type })}
@@ -191,8 +191,8 @@ export default function NextStepsPage() {
           {activeChecklist ? (
             <section className="surface-card flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
               <div>
-                <h2 className="text-xl font-semibold text-ink-primary">{activeChecklist.title}</h2>
-                <p className="text-muted mt-1 text-sm font-medium text-ink-secondary">
+                <h2 className="text-xl font-semibold text-ink">{activeChecklist.title}</h2>
+                <p className="text-muted mt-1 text-sm font-medium text-ink-2">
                   {t("nextSteps.completedCount", {
                     done: checked.size,
                     total: activeChecklist.steps?.length ?? 0,
@@ -203,7 +203,7 @@ export default function NextStepsPage() {
               {activeChecklist.urgent ? (
                 <div
                   role="alert"
-                  className="flex items-start gap-3 rounded-card border-2 border-risk-redBorder bg-risk-redBg p-4 text-risk-redText"
+                  className="flex items-start gap-3 rounded-card border-2 border-risk-redBorder bg-risk-redBg p-4 text-risk-red"
                 >
                   <AlertOctagon className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                   <div className="space-y-1">
@@ -219,20 +219,20 @@ export default function NextStepsPage() {
                   </div>
                 </div>
               ) : activeChecklist.lawyer_warning ? (
-                <p className="rounded-control border border-risk-amberBorder bg-risk-amberBg p-3 text-sm font-medium text-risk-amberText">
+                <p className="rounded-control border border-risk-amberBorder bg-risk-amberBg p-3 text-sm font-medium text-risk-amber">
                   {activeChecklist.lawyer_warning}
                 </p>
               ) : null}
 
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-semibold text-ink-primary">
+                <h3 className="text-base font-semibold text-ink">
                   {t("nextSteps.checklistHeading")}
                 </h3>
                 {checked.size > 0 ? (
                   <button
                     type="button"
                     onClick={resetSteps}
-                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-secondary hover:bg-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-2 hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>{t("nextSteps.resetChecklist")}</span>
@@ -249,16 +249,16 @@ export default function NextStepsPage() {
                         type="button"
                         onClick={() => toggleStep(idx)}
                         aria-pressed={isDone}
-                        className={`flex min-h-[56px] w-full items-start gap-3 rounded-control border p-3.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                        className={`flex min-h-[56px] w-full items-start gap-3 rounded-control border p-3.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citizen-600 ${
                           isDone
-                            ? "border-risk-greenBorder bg-risk-greenBg text-risk-greenText"
-                            : "border-line bg-surface-raised/60 text-ink-primary hover:bg-surface-raised"
+                            ? "border-risk-greenBorder bg-risk-greenBg text-risk-green"
+                            : "border-line bg-sunken/60 text-ink hover:bg-sunken"
                         }`}
                       >
                         {isDone ? (
                           <CheckSquare className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                         ) : (
-                          <Square className="mt-0.5 h-5 w-5 shrink-0 text-ink-secondary" aria-hidden="true" />
+                          <Square className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" aria-hidden="true" />
                         )}
                         <span
                           className={`text-base leading-relaxed ${isDone ? "line-through" : ""}`}
@@ -272,12 +272,12 @@ export default function NextStepsPage() {
               </ul>
 
               {activeChecklist.needs_human_review ? (
-                <p className="text-muted text-xs text-ink-muted">{t("nextSteps.reviewNote")}</p>
+                <p className="text-muted text-xs text-ink-3">{t("nextSteps.reviewNote")}</p>
               ) : null}
 
               <Link
                 to="/drafts"
-                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-citizen-600 px-4 py-2 text-base font-semibold text-white hover:bg-citizen-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               >
                 <FileEdit className="h-5 w-5" aria-hidden="true" />
                 <span>{t("nextSteps.openDrafts")}</span>
@@ -290,13 +290,13 @@ export default function NextStepsPage() {
       {/* Free legal aid & tap-to-call section (FR21) */}
       <section className="surface-card flex flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
         <div>
-          <h2 className="text-xl font-semibold text-ink-primary">{t("aid.title")}</h2>
-          <p className="text-muted mt-1 text-sm text-ink-secondary">{t("aid.subtitle")}</p>
+          <h2 className="text-xl font-semibold text-ink">{t("aid.title")}</h2>
+          <p className="text-muted mt-1 text-sm text-ink-2">{t("aid.subtitle")}</p>
         </div>
 
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
             aria-hidden="true"
           />
           <input
@@ -305,7 +305,7 @@ export default function NextStepsPage() {
             onChange={(event) => setAidSearch(event.target.value)}
             placeholder={t("aid.searchPlaceholder")}
             aria-label={t("aid.searchPlaceholder")}
-            className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-base text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+            className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-base text-ink focus:border-citizen-600 focus:outline-none focus:ring-2 focus:ring-citizen-600/30"
           />
         </div>
 
@@ -320,26 +320,26 @@ export default function NextStepsPage() {
             {filteredAid.map((contact) => (
               <li
                 key={contact.id}
-                className="flex flex-col gap-2 rounded-control border border-line bg-surface-raised/60 p-4"
+                className="flex flex-col gap-2 rounded-control border border-line bg-sunken/60 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
+                  <span className="rounded-full border border-citizen-600/30 bg-citizen-50 px-2.5 py-0.5 text-xs font-semibold text-citizen-700">
                     {t(`aid.categories.${contact.category}`, {
                       defaultValue: contact.category,
                     })}
                   </span>
-                  <span className="text-muted text-xs font-medium text-ink-secondary">
+                  <span className="text-muted text-xs font-medium text-ink-2">
                     {contact.region}
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-ink-primary">{contact.name}</h3>
-                <p className="text-sm leading-relaxed text-ink-secondary">{contact.description}</p>
+                <h3 className="text-base font-semibold text-ink">{contact.name}</h3>
+                <p className="text-reading leading-relaxed text-ink-2">{contact.description}</p>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {contact.phone ? (
                     <a
                       href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
                       aria-label={`${contact.name}: ${t("aid.callButton", { phone: contact.phone })}`}
-                      className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                      className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-control bg-citizen-600 px-4 py-2 text-sm font-semibold text-white hover:bg-citizen-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                     >
                       <PhoneCall className="h-4 w-4" aria-hidden="true" />
                       <span>{t("aid.callButton", { phone: contact.phone })}</span>
@@ -351,7 +351,7 @@ export default function NextStepsPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${contact.name} — ${t("aid.websiteButton")}`}
-                      className="inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink-primary hover:bg-surface-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+                      className="inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       <span>{t("aid.websiteButton")}</span>

@@ -22,17 +22,17 @@ import { useAppStore } from "../store/useAppStore.js";
 
 const CHANGE_META = {
   added: {
-    cls: "border-risk-greenBorder bg-risk-greenBg text-risk-greenText",
+    cls: "border-risk-greenBorder bg-risk-greenBg text-risk-green",
     Icon: PlusCircle,
     labelKey: "compare.added",
   },
   removed: {
-    cls: "border-risk-redBorder bg-risk-redBg text-risk-redText",
+    cls: "border-risk-redBorder bg-risk-redBg text-risk-red",
     Icon: MinusCircle,
     labelKey: "compare.removed",
   },
   changed: {
-    cls: "border-risk-amberBorder bg-risk-amberBg text-risk-amberText",
+    cls: "border-risk-amberBorder bg-risk-amberBg text-risk-amber",
     Icon: PencilLine,
     labelKey: "compare.changed",
   },
@@ -91,15 +91,15 @@ export default function ComparePage() {
       <header className="flex flex-col gap-3">
         <Link
           to="/documents"
-          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-brand-700"
+          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-citizen-600"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{t("documents.title")}</span>
         </Link>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("compare.title")}</h1>
-            <p className="text-muted mt-1 text-base text-ink-secondary">{t("compare.subtitle")}</p>
+            <h1 className="font-serif text-3xl font-medium text-ink">{t("compare.title")}</h1>
+            <p className="text-muted mt-1 text-base text-ink-2">{t("compare.subtitle")}</p>
           </div>
           <LanguageToggle />
         </div>
@@ -119,7 +119,7 @@ export default function ComparePage() {
           action={
             <Link
               to="/documents/add"
-              className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white"
+              className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-citizen-600 px-4 py-2 text-base font-semibold text-white"
             >
               {t("documents.addButton")}
             </Link>
@@ -131,14 +131,14 @@ export default function ComparePage() {
           className="surface-card flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft"
         >
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="compare-doc-a" className="text-sm font-semibold text-ink-primary">
+            <label htmlFor="compare-doc-a" className="text-sm font-semibold text-ink">
               {t("compare.docALabel")}
             </label>
             <select
               id="compare-doc-a"
               value={docAId}
               onChange={(event) => setDocAId(event.target.value)}
-              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink focus:border-citizen-600 focus:outline-none focus:ring-2 focus:ring-citizen-600/30"
             >
               <option value="">{t("compare.selectPlaceholder")}</option>
               {readyDocs.map((doc) => (
@@ -150,14 +150,14 @@ export default function ComparePage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="compare-doc-b" className="text-sm font-semibold text-ink-primary">
+            <label htmlFor="compare-doc-b" className="text-sm font-semibold text-ink">
               {t("compare.docBLabel")}
             </label>
             <select
               id="compare-doc-b"
               value={docBId}
               onChange={(event) => setDocBId(event.target.value)}
-              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink focus:border-citizen-600 focus:outline-none focus:ring-2 focus:ring-citizen-600/30"
             >
               <option value="">{t("compare.selectPlaceholder")}</option>
               {readyDocs.map((doc) => (
@@ -171,7 +171,7 @@ export default function ComparePage() {
           <button
             type="submit"
             disabled={comparing}
-            className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+            className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-citizen-600 px-4 py-2 text-base font-semibold text-white hover:bg-citizen-700 disabled:opacity-60"
           >
             <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
             <span>{comparing ? t("compare.comparing") : t("compare.compareButton")}</span>
@@ -182,22 +182,22 @@ export default function ComparePage() {
       {result ? (
         <section className="flex flex-col gap-4">
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-control border border-risk-greenBorder bg-risk-greenBg p-3 text-center text-risk-greenText">
+            <div className="rounded-control border border-risk-greenBorder bg-risk-greenBg p-3 text-center text-risk-green">
               <p className="text-xs font-semibold">{t("compare.added")}</p>
               <p className="text-2xl font-semibold">{result.added_count}</p>
             </div>
-            <div className="rounded-control border border-risk-amberBorder bg-risk-amberBg p-3 text-center text-risk-amberText">
+            <div className="rounded-control border border-risk-amberBorder bg-risk-amberBg p-3 text-center text-risk-amber">
               <p className="text-xs font-semibold">{t("compare.changed")}</p>
               <p className="text-2xl font-semibold">{result.changed_count}</p>
             </div>
-            <div className="rounded-control border border-risk-redBorder bg-risk-redBg p-3 text-center text-risk-redText">
+            <div className="rounded-control border border-risk-redBorder bg-risk-redBg p-3 text-center text-risk-red">
               <p className="text-xs font-semibold">{t("compare.removed")}</p>
               <p className="text-2xl font-semibold">{result.removed_count}</p>
             </div>
           </div>
 
           {(result.changes ?? []).length === 0 ? (
-            <p className="surface-card rounded-card border border-line bg-surface p-6 text-center text-base font-medium text-ink-secondary">
+            <p className="surface-card rounded-card border border-line bg-surface p-6 text-center text-base font-medium text-ink-2">
               {t("compare.identical")}
             </p>
           ) : (
@@ -219,18 +219,18 @@ export default function ComparePage() {
                       </span>
                       {chg.risk_level ? <RiskBadge level={chg.risk_level} /> : null}
                     </div>
-                    <p className="text-base font-medium text-ink-primary">{chg.summary}</p>
+                    <p className="text-base font-medium text-ink">{chg.summary}</p>
                     {chg.text_a ? (
-                      <div className="rounded-control border border-line bg-surface-raised/60 p-3">
-                        <p className="text-xs font-semibold text-ink-muted">
+                      <div className="rounded-control border border-line bg-sunken/60 p-3">
+                        <p className="text-xs font-semibold text-ink-3">
                           {result.document_a_title} ({chg.clause_no_a ?? "—"})
                         </p>
-                        <p className="mt-1 text-sm leading-relaxed text-ink-secondary">{chg.text_a}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-ink-2">{chg.text_a}</p>
                       </div>
                     ) : null}
                     {chg.text_b ? (
-                      <div className="rounded-control border border-brand-200 bg-brand-50 p-3">
-                        <p className="text-xs font-semibold text-brand-800">
+                      <div className="rounded-control border border-citizen-600/30 bg-citizen-50 p-3">
+                        <p className="text-xs font-semibold text-citizen-700">
                           {result.document_b_title} ({chg.clause_no_b ?? "—"})
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-brand-950">{chg.text_b}</p>

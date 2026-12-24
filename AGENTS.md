@@ -4,8 +4,9 @@
 # DigiLEx project rules
 
 ## Source of truth
-- Read docs/PRD.md before any task. It defines scope, requirement IDs (F, FR, NFR), API and data model.
-- If a request conflicts with the PRD, stop and ask. Do not silently change scope.
+- Read docs/PRD.md and docs/V2_SPEC.md before any task. Together they define v1 and v2 scope, requirement IDs (F, FR, NFR, L, A, H, D), API and data model.
+- Follow docs/DESIGN_SYSTEM.md for all UI tokens, typography, layouts and shared components.
+- If a request conflicts with the PRD or V2_SPEC, stop and ask. Do not silently change scope.
 
 ## Structure
 - backend/  = Python 3.11, FastAPI, SQLAlchemy 2, Alembic, pytest. Deployed as a Docker image.
@@ -24,14 +25,20 @@
 ## Backend rules
 - Type hints everywhere; ruff and pytest must pass.
 - All routes under /api/v1; Pydantic schemas for input and output; one error shape.
+- Roles are citizen, lawyer and admin and are enforced in the API, never only in the UI.
 - Every document query must filter by the authenticated user.
+- Lawyers see only their own cases and documents.
+- Admins can never read document text, chat messages or case briefs.
+- Every admin write route must call the audit helper.
 - All LLM calls go through the LLMProvider interface; validate JSON outputs against schemas; cache by input hash.
 - Mask personal data before any external AI call.
-- Never log document text, tokens or secrets.
+- Logs never contain document text, prompts, tokens or secrets.
 
 ## Mobile rules
 - JavaScript with ESLint passing, JSDoc on API functions, no unused variables.
-- All user-visible text uses react-i18next keys with English and Telugu values.
+- The client uses design tokens and shared components from docs/DESIGN_SYSTEM.md and never hard-codes colours.
+- All user-visible text uses react-i18next keys; every new user-visible string has English and Telugu text.
+- Roles are enforced in the API, never only in the UI; client route guards only control what is shown.
 - API base URL comes from environment config. Use HTTPS only. Never store secrets in the app.
 - Touch targets at least 48 dp; support text scaling; never use colour alone for risk levels.
 - Handle loading, empty, error, offline and server-waking states on every screen.

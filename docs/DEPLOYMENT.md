@@ -99,6 +99,27 @@ The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and produc
    ```
 7. Verify `https://<your-service>.onrender.com/api/v1/health` returns `{"status":"ok",...}`.
 
+### Append-Only `audit_logs` on PostgreSQL
+Migration `0005` installs a PostgreSQL trigger (`trg_audit_logs_no_update_delete`) calling `prevent_audit_log_mutation()` so any `UPDATE` or `DELETE` on `audit_logs` raises an exception. For defense in depth in production, also restrict the application database user so it holds only `INSERT` and `SELECT` privileges on `audit_logs`:
+
+```sql
+REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM <app_db_user>;
+GRANT SELECT, INSERT ON audit_logs TO <app_db_user>;
+```
+
+### First Admin Account & TOTP Key (v2 R3)
+Never commit admin passwords or `TOTP_ENCRYPTION_KEY` to Git.
+
+1. Generate a Fernet key once and save it as `TOTP_ENCRYPTION_KEY` in Render (startup fails in non-local environments if missing):
+   ```powershell
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+2. Set `ADMIN_EMAIL` and `ADMIN_INITIAL_PASSWORD` (at least 12 characters) in your local `.env` or temporarily in the Render shell, then run the bootstrap script once:
+   ```bash
+   python scripts/create_admin.py
+   ```
+3. Sign in at `/admin/login` — you will be forced to change the password, scan a QR code to enable TOTP 2FA, and save your 10 single-use recovery codes. Remove `ADMIN_INITIAL_PASSWORD` from the environment after bootstrapping.
+
 ---
 
 ## 4. Keep-Warm Monitoring — UptimeRobot
@@ -151,6 +172,8 @@ Under **Settings → Secrets and variables → Actions**:
 ## 6. Presentation-Day Laptop Backup (Cloudflare Tunnel)
 
 If Render sleeps, hits limits, or fails during the review, run the exact same backend on your laptop and switch the APK **without rebuilding**:
+
+> **Do not commit `cloudflared.exe` to Git.** Download `cloudflared` separately onto the backup laptop instead (Windows: `winget install --id Cloudflare.cloudflared`, or download the latest release binary from Cloudflare's official `cloudflare/cloudflared` GitHub releases page). Verify it works with `cloudflared --version`.
 
 1. Start the local Postgres + backend stack:
    ```powershell

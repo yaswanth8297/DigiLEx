@@ -6,12 +6,12 @@ export default function EmptyState({ icon, title, message, action = null }) {
   const Icon = icon ?? FileText;
   return (
     <div className="ui-card flex flex-col items-center justify-center gap-3 border-dashed p-8 text-center">
-      <Icon className="h-6 w-6 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
-      <h2 className="text-base font-semibold text-ink-primary">
+      <Icon className="h-6 w-6 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+      <h2 className="text-base font-semibold text-ink">
         {title ?? t("common.emptyTitle")}
       </h2>
       {message ? (
-        <p className="text-muted max-w-sm text-sm leading-relaxed text-ink-secondary">
+        <p className="text-muted max-w-sm text-sm leading-relaxed text-ink-2">
           {message}
         </p>
       ) : null}

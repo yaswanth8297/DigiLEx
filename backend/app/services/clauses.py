@@ -132,3 +132,47 @@ def segment_clauses(pages: list[tuple[int, str]]) -> list[ClauseSegment]:
     for page_no, page_text in pages:
         all_segments.extend(segment_page_into_clauses(page_no=page_no, text=page_text))
     return all_segments
+
+
+_SECTION_REF_RE = re.compile(
+    r"(?:"
+    r"(?:Section|Sec\.?|u/s|Article|Art\.?|Clause|Rule|Order)\s+"
+    r"[0-9IVX]+(?:\([0-9a-zA-Z]+\))*(?:\s+Rule\s+[0-9]+[A-Za-z]*)?"
+    r"|\b(?:IPC|BNS|BNSS|BSA|CrPC|CPC|TPA|NI\s+Act|RTI\s+Act|ICA|CPA)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def extract_section_references(text: str) -> list[str]:
+    """Extract unique statutory section, article, order/rule, and Act references from a clause."""
+    seen: set[str] = set()
+    refs: list[str] = []
+    for match in _SECTION_REF_RE.findall(text or ""):
+        cleaned = re.sub(r"\s+", " ", match).strip(" .,;:")
+        key = cleaned.lower()
+        if cleaned and key not in seen:
+            seen.add(key)
+            refs.append(cleaned)
+    return refs
+
+
+def format_clause_wording(
+    *,
+    text: str,
+    summary: str | None,
+    risk_level: str | None,
+    risk_reason: str | None,
+    mode: str,
+) -> str:
+    """Return formal legal wording for professional mode or citizen wording for plain mode."""
+    if mode == "professional":
+        refs = extract_section_references(text)
+        ref_note = f" Referenced provisions: {', '.join(refs)}." if refs else ""
+        risk_note = (
+            f" Risk classification: {risk_level.upper()} — {risk_reason}."
+            if risk_level and risk_reason
+            else ""
+        )
+        return f"{text.strip()}{ref_note}{risk_note}".strip()
+    return (summary or risk_reason or text).strip()

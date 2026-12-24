@@ -6,7 +6,7 @@ export default function ErrorState({ title, message, code = null, onRetry = null
   return (
     <div
       role="alert"
-      className="legal-margin surface-card flex flex-col gap-3 rounded-card border border-risk-redBorder border-l-2 border-l-risk-redText bg-risk-redBg p-4 text-risk-redText"
+      className="legal-margin surface-card flex flex-col gap-3 rounded-card border border-risk-redBorder border-l-2 border-l-risk-redText bg-risk-redBg p-4 text-risk-red"
     >
       <div className="flex items-start gap-2.5">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
@@ -22,7 +22,7 @@ export default function ErrorState({ title, message, code = null, onRetry = null
         <button
           type="button"
           onClick={onRetry}
-          className="min-h-[48px] w-full rounded-control border border-risk-redBorder bg-surface px-4 py-2 text-sm font-medium text-risk-redText transition-colors hover:bg-risk-redBg"
+          className="min-h-[48px] w-full rounded-control border border-risk-redBorder bg-surface px-4 py-2 text-sm font-medium text-risk-red transition-colors hover:bg-risk-redBg"
         >
           {t("common.retry")}
         </button>

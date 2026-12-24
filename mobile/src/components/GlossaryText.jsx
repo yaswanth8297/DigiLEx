@@ -64,7 +64,7 @@ export default function GlossaryText({ text, glossaryItems = [], onTermClick }) 
               key={`${seg.value}-${index}`}
               type="button"
               onClick={() => onTermClick(seg.item)}
-              className="inline rounded font-medium text-brand-800 underline decoration-brand-600 decoration-dotted underline-offset-4 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+              className="inline rounded font-medium text-citizen-700 underline decoration-citizen-600 decoration-dotted underline-offset-4 hover:bg-citizen-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
             >
               {seg.value}
             </button>

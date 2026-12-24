@@ -4,7 +4,7 @@ Plain-language legal document explainer for Android, supporting **English and Te
 
 > **Disclaimer:** DigiLEx provides legal information, not legal advice.
 
-> **Status:** Phases 0–7b complete. Deployed backend runs on Render (`https://digilex-api.onrender.com/api/v1/health`) with Supabase Postgres (`pgvector`) and private S3 storage.
+> **Status:** **v1 is complete** and tagged as `v1-final` (live Render backend at `https://digilex-api.onrender.com/api/v1/health` with Supabase Postgres `pgvector` and private S3 storage). **v2** (public home page, lawyer module, admin portal, and “Civic Clarity” redesign) is currently in specification and housekeeping (**R0**); v2 features are planned in [`docs/V2_SPEC.md`](docs/V2_SPEC.md) and are not yet implemented.
 
 ## Repository Structure
 
@@ -15,7 +15,9 @@ DigiLEx/
   render.yaml               # free-tier Render Docker Blueprint
   docker-compose.yml        # local Postgres (pgvector) + backend
   docs/
-    PRD.md                  # source of truth (F, FR, NFR)
+    PRD.md                  # source of truth (F, FR, NFR + v2 IDs L, A, H, D)
+    V2_SPEC.md              # DigiLEx v2 specification and prompt sequence
+    DESIGN_SYSTEM.md        # "Civic Clarity" v2 palette, typography, layouts & components
     API.md                  # generated OpenAPI contract
     DEPLOYMENT.md           # free-tier deploy + presentation-day guide
     TEST_PLAN.md            # measured evaluation + usability template
@@ -117,7 +119,9 @@ For signed release APKs via GitHub Actions on a `v*` tag, see [`docs/DEPLOYMENT.
 ---
 
 ## Documentation
-- [`docs/PRD.md`](docs/PRD.md) — requirements and acceptance criteria
+- [`docs/PRD.md`](docs/PRD.md) — v1 and v2 requirements (`F`, `FR`, `NFR`, `L`, `A`, `H`, `D`)
+- [`docs/V2_SPEC.md`](docs/V2_SPEC.md) — DigiLEx v2 specification (citizen, lawyer, admin, redesign)
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — “Civic Clarity” tokens, typography, layouts and components
 - [`docs/API.md`](docs/API.md) — generated REST API contract
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — free-tier deployment, UptimeRobot, Cloudflare Tunnel backup
 - [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) — test results, coverage, mobile checklist, SUS study template

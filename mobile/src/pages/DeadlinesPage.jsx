@@ -155,8 +155,8 @@ export default function DeadlinesPage() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("deadlines.title")}</h1>
-        <p className="text-muted text-base text-ink-muted">{t("deadlines.subtitle")}</p>
+        <h1 className="font-serif text-3xl font-medium text-ink">{t("deadlines.title")}</h1>
+        <p className="text-muted text-base text-ink-3">{t("deadlines.subtitle")}</p>
         <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("deadlines.title")}>
           <button
             type="button"
@@ -164,8 +164,8 @@ export default function DeadlinesPage() {
             aria-pressed={viewMode === "list"}
             className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border text-sm font-semibold ${
               viewMode === "list"
-                ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                : "border-line-strong bg-surface text-ink-secondary"
+                ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                : "border-line-strong bg-surface text-ink-2"
             }`}
           >
             <List className="h-4 w-4" aria-hidden="true" />
@@ -177,8 +177,8 @@ export default function DeadlinesPage() {
             aria-pressed={viewMode === "calendar"}
             className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border text-sm font-semibold ${
               viewMode === "calendar"
-                ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                : "border-line-strong bg-surface text-ink-secondary"
+                ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                : "border-line-strong bg-surface text-ink-2"
             }`}
           >
             <CalendarIcon className="h-4 w-4" aria-hidden="true" />
@@ -188,26 +188,26 @@ export default function DeadlinesPage() {
       </header>
 
       {permState === "prompt" ? (
-        <section className="surface-card flex flex-col gap-3 rounded-card border border-brand-200 bg-brand-50 p-4">
+        <section className="surface-card flex flex-col gap-3 rounded-card border border-citizen-600/30 bg-citizen-50 p-4">
           <div className="flex items-start gap-3">
-            <Bell className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+            <Bell className="mt-0.5 h-5 w-5 shrink-0 text-citizen-600" aria-hidden="true" />
             <div>
-              <h2 className="text-base font-semibold text-brand-900">
+              <h2 className="text-base font-semibold text-citizen-700">
                 {t("deadlines.permBannerTitle")}
               </h2>
-              <p className="mt-1 text-sm text-brand-900/90">{t("deadlines.permBannerBody")}</p>
+              <p className="mt-1 text-sm text-citizen-700/90">{t("deadlines.permBannerBody")}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleRequestNotifications}
-            className="btn-primary min-h-[48px] w-full rounded-control bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
+            className="btn-primary min-h-[48px] w-full rounded-control bg-citizen-600 px-4 py-2 text-sm font-semibold text-white"
           >
             {t("deadlines.permEnableButton")}
           </button>
         </section>
       ) : permState === "denied" ? (
-        <p className="rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-medium text-risk-amberText">
+        <p className="rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-medium text-risk-amber">
           {t("deadlines.permDenied")}
         </p>
       ) : null}
@@ -216,7 +216,7 @@ export default function DeadlinesPage() {
       {statusNotice ? (
         <p
           role="status"
-          className="rounded-control border border-risk-greenBorder bg-risk-greenBg px-4 py-3 text-sm font-semibold text-risk-greenText"
+          className="rounded-control border border-risk-greenBorder bg-risk-greenBg px-4 py-3 text-sm font-semibold text-risk-green"
         >
           {statusNotice}
         </p>
@@ -245,22 +245,22 @@ export default function DeadlinesPage() {
             <button
               type="button"
               onClick={() => stepMonth(-1)}
-              className="min-h-[48px] rounded-control border border-line-strong px-3 text-sm font-semibold text-ink-secondary"
+              className="min-h-[48px] rounded-control border border-line-strong px-3 text-sm font-semibold text-ink-2"
             >
               {t("deadlines.prevMonth")}
             </button>
-            <h2 className="text-base font-semibold text-ink-primary">
+            <h2 className="text-base font-semibold text-ink">
               {monthLabel(calYear, calMonth)}
             </h2>
             <button
               type="button"
               onClick={() => stepMonth(1)}
-              className="min-h-[48px] rounded-control border border-line-strong px-3 text-sm font-semibold text-ink-secondary"
+              className="min-h-[48px] rounded-control border border-line-strong px-3 text-sm font-semibold text-ink-2"
             >
               {t("deadlines.nextMonth")}
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-muted">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-3">
             {["S", "M", "T", "W", "T", "F", "S"].map((label, idx) => (
               <div key={`${label}-${idx}`}>{label}</div>
             ))}
@@ -270,15 +270,15 @@ export default function DeadlinesPage() {
               cell ? (
                 <div
                   key={cell.dateStr}
-                  className={`flex min-h-[44px] flex-col items-center justify-center rounded-lg border text-xs ${
+                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-lg border text-xs ${
                     cell.items.length > 0
-                      ? "border-brand-600 bg-brand-50 font-semibold text-brand-900"
-                      : "border-line text-ink-secondary"
+                      ? "border-citizen-600 bg-citizen-50 font-semibold text-citizen-700"
+                      : "border-line text-ink-2"
                   }`}
                 >
                   <span>{cell.day}</span>
                   {cell.items.length > 0 ? (
-                    <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-brand-700" />
+                    <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-citizen-600" />
                   ) : null}
                 </div>
               ) : (
@@ -287,19 +287,19 @@ export default function DeadlinesPage() {
             )}
           </div>
           {monthItems.length === 0 ? (
-            <p className="text-sm text-ink-muted">{t("deadlines.noDatesThisMonth")}</p>
+            <p className="text-sm text-ink-3">{t("deadlines.noDatesThisMonth")}</p>
           ) : (
             <ul className="divide-y divide-line">
               {monthItems.map((dl) => (
                 <li key={dl.id} className="flex items-center justify-between gap-2 py-2">
                   <div>
-                    <p className="text-sm font-semibold text-ink-primary">{dl.title}</p>
-                    <p className="text-xs text-ink-muted">{dl.due_date}</p>
+                    <p className="text-sm font-semibold text-ink">{dl.title}</p>
+                    <p className="text-xs text-ink-3">{dl.due_date}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleExportIcs(dl)}
-                    className="min-h-[44px] rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-brand-800"
+                    className="min-h-[48px] rounded-lg border border-citizen-600/30 bg-citizen-50 px-3 text-xs font-semibold text-citizen-700"
                   >
                     .ics
                   </button>
@@ -319,14 +319,14 @@ export default function DeadlinesPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-semibold text-ink-primary">{dl.title}</h2>
-                    <p className="text-xs text-ink-muted">{dl.document_title}</p>
+                    <h2 className="text-base font-semibold text-ink">{dl.title}</h2>
+                    <p className="text-xs text-ink-3">{dl.document_title}</p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                       dl.confirmed
-                        ? "border-risk-greenBorder bg-risk-greenBg text-risk-greenText"
-                        : "border-risk-amberBorder bg-risk-amberBg text-risk-amberText"
+                        ? "border-risk-greenBorder bg-risk-greenBg text-risk-green"
+                        : "border-risk-amberBorder bg-risk-amberBg text-risk-amber"
                     }`}
                   >
                     {dl.confirmed ? (
@@ -338,21 +338,21 @@ export default function DeadlinesPage() {
                   </span>
                 </div>
 
-                <p className="rounded-control bg-surface-raised/60 p-3 text-sm text-ink-secondary">{dl.base_text}</p>
+                <p className="rounded-control bg-sunken/60 p-3 text-sm text-ink-2">{dl.base_text}</p>
 
                 {dl.due_date ? (
-                  <p className="text-sm font-semibold text-brand-800">
+                  <p className="text-sm font-semibold text-citizen-700">
                     {t("deadlines.dueDateLabel")}: <span className="font-mono">{dl.due_date}</span>
                   </p>
                 ) : dl.needs_base_date ? (
-                  <p className="text-sm font-semibold text-risk-amberText">
+                  <p className="text-sm font-semibold text-risk-amber">
                     {t("deadlines.needsBaseDate", { days: dl.relative_days })}
                   </p>
                 ) : null}
 
                 {isEditing ? (
                   <div className="flex flex-col gap-3 border-t border-line pt-3">
-                    <label className="flex flex-col gap-1 text-sm font-semibold text-ink-secondary">
+                    <label className="flex flex-col gap-1 text-sm font-semibold text-ink-2">
                       {t("deadlines.titleLabel")}
                       <input
                         type="text"
@@ -362,7 +362,7 @@ export default function DeadlinesPage() {
                       />
                     </label>
                     {dl.needs_base_date ? (
-                      <label className="flex flex-col gap-1 text-sm font-semibold text-ink-secondary">
+                      <label className="flex flex-col gap-1 text-sm font-semibold text-ink-2">
                         {t("deadlines.baseDateLabel")}
                         <input
                           type="date"
@@ -372,7 +372,7 @@ export default function DeadlinesPage() {
                         />
                       </label>
                     ) : (
-                      <label className="flex flex-col gap-1 text-sm font-semibold text-ink-secondary">
+                      <label className="flex flex-col gap-1 text-sm font-semibold text-ink-2">
                         {t("deadlines.dueDateLabel")}
                         <input
                           type="date"
@@ -387,14 +387,14 @@ export default function DeadlinesPage() {
                         type="button"
                         disabled={updateMutation.isPending}
                         onClick={() => handleSave(dl)}
-                        className="btn-primary min-h-[48px] flex-1 rounded-control bg-brand-700 px-4 text-sm font-semibold text-white"
+                        className="btn-primary min-h-[48px] flex-1 rounded-control bg-citizen-600 px-4 text-sm font-semibold text-white"
                       >
                         {t("deadlines.saveConfirm")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="min-h-[48px] rounded-control border border-line-strong px-4 text-sm font-semibold text-ink-secondary"
+                        className="min-h-[48px] rounded-control border border-line-strong px-4 text-sm font-semibold text-ink-2"
                       >
                         {t("common.cancel")}
                       </button>
@@ -405,7 +405,7 @@ export default function DeadlinesPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(dl)}
-                      className="min-h-[48px] flex-1 rounded-control border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-secondary hover:bg-surface-raised/60"
+                      className="min-h-[48px] flex-1 rounded-control border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-2 hover:bg-sunken/60"
                     >
                       {dl.needs_base_date ? t("deadlines.baseDateLabel") : t("deadlines.edit")}
                     </button>
@@ -413,7 +413,7 @@ export default function DeadlinesPage() {
                       <button
                         type="button"
                         onClick={() => handleExportIcs(dl)}
-                        className="btn-primary min-h-[48px] flex-1 rounded-control bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
+                        className="btn-primary min-h-[48px] flex-1 rounded-control bg-citizen-600 px-4 text-sm font-semibold text-white hover:bg-citizen-700"
                       >
                         {t("deadlines.exportIcs")}
                       </button>

@@ -7,16 +7,22 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from app.models import Chat, Clause, Document, Message, User
+from app.models import Case, Chat, Clause, Document, Message, User
 from app.schemas.analysis import DISCLAIMER_BY_LANG, OutputLanguage
 from app.schemas.chat import ChatAnswerResponse, CitationSource
+from app.schemas.lawyer import CaseChatAnswerResponse
 from app.services.analysis import extract_json_payload, get_pii_mapping, normalize_output_language
 from app.services.embeddings import EmbeddingProvider
 from app.services.language import detect_language_and_script
 from app.services.llm import LLMProvider
+from app.services.llm_usage import llm_usage_context
 from app.services.pii import mask_pii, restore_pii
 from app.services.prompts import load_prompt
-from app.services.rag import RetrievedPassage, retrieve_hybrid_passages
+from app.services.rag import (
+    RetrievedPassage,
+    retrieve_case_hybrid_passages,
+    retrieve_hybrid_passages,
+)
 
 NOT_FOUND_BY_LANG: dict[str, str] = {
     "en": "I could not find this in the document.",
@@ -95,7 +101,8 @@ def _format_sources_for_prompt(
         masked = mask_pii(passage.text, existing_mapping=updated_map)
         updated_map = masked.mapping
         if passage.kind == "document_clause":
-            label = f"Document page {passage.page_no}, clause {passage.clause_no}"
+            title_prefix = f"{passage.document_title}, " if passage.document_title else "Document "
+            label = f"{title_prefix}page {passage.page_no}, clause {passage.clause_no}"
         else:
             label = f"Law: {passage.law_name}, {passage.section}"
         lines.append(f"[{passage.source_id}] ({label})\n{masked.masked_text}")
@@ -110,6 +117,7 @@ def _passage_to_citation(passage: RetrievedPassage) -> CitationSource:
         source_id=passage.source_id,
         kind="document_clause" if passage.kind == "document_clause" else "law_chunk",
         document_id=passage.document_id,
+        document_title=passage.document_title,
         page_no=passage.page_no,
         clause_no=passage.clause_no,
         law_name=passage.law_name,
@@ -276,6 +284,165 @@ def answer_document_question(
 
     return ChatAnswerResponse(
         chat_id=chat.id,
+        message_id=assistant_message.id,
+        question_message_id=user_message.id,
+        answer=final_answer,
+        found=final_found,
+        weak_retrieval=False,
+        unverified_citations_dropped=dropped,
+        language=output_lang,
+        citations=citations,
+        disclaimer=disclaimer,
+    )
+
+
+CASE_NOT_FOUND_BY_LANG: dict[str, str] = {
+    "en": "I could not find relevant information in the case documents.",
+    "te": "కేసు పత్రాలలో ఈ ప్రశ్నకు సంబంధించిన సమాచారం కనిపించలేదు.",
+}
+
+
+def answer_case_question(
+    db: Session,
+    case: Case,
+    user: User,
+    question: str,
+    llm_provider: LLMProvider,
+    embedding_provider: EmbeddingProvider,
+    requested_lang: str | None = None,
+    top_k: int = 6,
+    min_similarity: float = 0.12,
+) -> CaseChatAnswerResponse:
+    """Answer a lawyer question across all documents in a case plus law corpus (L6)."""
+    output_lang: OutputLanguage = normalize_output_language(requested_lang, fallback=user.language)
+    not_found_text = CASE_NOT_FOUND_BY_LANG[output_lang]
+    disclaimer = DISCLAIMER_BY_LANG[output_lang]
+
+    docs = list(
+        db.scalars(
+            select(Document).where(
+                Document.user_id == user.id,
+                Document.case_ref == case.id,
+            )
+        ).all()
+    )
+    doc_ids = [d.id for d in docs]
+    doc_titles = {d.id: d.title for d in docs}
+
+    if not docs:
+        return CaseChatAnswerResponse(
+            chat_id=None,
+            case_id=case.id,
+            message_id=None,
+            question_message_id=None,
+            answer=not_found_text,
+            found=False,
+            weak_retrieval=True,
+            unverified_citations_dropped=False,
+            language=output_lang,
+            citations=[],
+            disclaimer=disclaimer,
+        )
+
+    combined_map: dict[str, str] = {}
+    for doc in docs:
+        combined_map.update(get_pii_mapping(db, doc.id))
+
+    masked_q = mask_pii(question.strip(), existing_mapping=combined_map)
+    combined_map = masked_q.mapping
+
+    # Anchor the case chat thread to the case's primary document (FK requirement on chats)
+    # while stamping every saved Message row with case_id for case-level retrieval.
+    chat = get_or_create_chat(db, docs[0], user)
+    user_message = Message(
+        chat_id=chat.id,
+        case_id=case.id,
+        role="user",
+        text=question.strip(),
+        language=output_lang,
+        sources_json=None,
+    )
+    db.add(user_message)
+    db.commit()
+    db.refresh(user_message)
+
+    retrieval = retrieve_case_hybrid_passages(
+        db=db,
+        document_ids=doc_ids,
+        doc_titles=doc_titles,
+        masked_query=masked_q.masked_text,
+        embedding_provider=embedding_provider,
+        top_k=top_k,
+        min_similarity=min_similarity,
+    )
+    passages = retrieval.passages
+    if retrieval.weak_retrieval or not passages:
+        assistant_message = Message(
+            chat_id=chat.id,
+            case_id=case.id,
+            role="assistant",
+            text=not_found_text,
+            language=output_lang,
+            sources_json=[],
+        )
+        db.add(assistant_message)
+        db.commit()
+        db.refresh(assistant_message)
+        return CaseChatAnswerResponse(
+            chat_id=chat.id,
+            case_id=case.id,
+            message_id=assistant_message.id,
+            question_message_id=user_message.id,
+            answer=not_found_text,
+            found=False,
+            weak_retrieval=True,
+            unverified_citations_dropped=False,
+            language=output_lang,
+            citations=[],
+            disclaimer=disclaimer,
+        )
+
+    formatted_sources, combined_map = _format_sources_for_prompt(passages, combined_map)
+    prompt = load_prompt("chat").format(
+        output_language_name=_LANGUAGE_NAMES[output_lang],
+        not_found_text=not_found_text,
+        formatted_sources=formatted_sources,
+        masked_question=masked_q.masked_text,
+    )
+
+    with llm_usage_context(feature="case_chat", user_id=user.id):
+        llm_response = llm_provider.generate_text(prompt, expect_json=True, temperature=0.1)
+
+    try:
+        raw_obj: Any = extract_json_payload(llm_response.text)
+        parsed = _ChatLLMOutput.model_validate(raw_obj)
+    except (ValueError, ValidationError):
+        parsed = _ChatLLMOutput(found=False, answer=not_found_text, cited_source_ids=[])
+
+    citations, dropped = verify_citations(parsed.cited_source_ids, passages)
+    if parsed.found and citations:
+        final_found = True
+        final_answer = restore_pii(parsed.answer.strip(), combined_map)
+    else:
+        final_found = False
+        final_answer = not_found_text
+        citations = []
+
+    assistant_message = Message(
+        chat_id=chat.id,
+        case_id=case.id,
+        role="assistant",
+        text=final_answer,
+        language=output_lang,
+        sources_json=[c.model_dump() for c in citations],
+    )
+    db.add(assistant_message)
+    db.commit()
+    db.refresh(assistant_message)
+
+    return CaseChatAnswerResponse(
+        chat_id=chat.id,
+        case_id=case.id,
         message_id=assistant_message.id,
         question_message_id=user_message.id,
         answer=final_answer,

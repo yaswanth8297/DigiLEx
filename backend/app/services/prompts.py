@@ -14,6 +14,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "dates": "v1",
     "draft": "v1",
     "compare": "v1",
+    "brief": "v1",
 }
 
 

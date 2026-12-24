@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     login_rate_limit_per_minute: int = 5
     ai_rate_limit_per_minute: int = 20
 
+    # Admin Auth / 2FA (R3)
+    admin_access_token_expire_minutes: int = 30
+    admin_pre_auth_expire_minutes: int = 10
+    admin_login_rate_limit_per_minute: int = 3
+    admin_lockout_failures: int = 5
+    admin_lockout_minutes: int = 15
+    totp_encryption_key: str = ""
+
     # Storage
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_dir: str = "./storage"
@@ -127,6 +135,17 @@ class Settings(BaseSettings):
                 raise ValueError(
                     f"Missing required S3 configuration: {', '.join(missing)}"
                 )
+        if is_prod:
+            if not self.totp_encryption_key.strip():
+                raise ValueError(
+                    "TOTP_ENCRYPTION_KEY must be set in non-local environments"
+                )
+            try:
+                from cryptography.fernet import Fernet
+
+                Fernet(self.totp_encryption_key.strip().encode("utf-8"))
+            except Exception as exc:
+                raise ValueError("TOTP_ENCRYPTION_KEY must be a valid Fernet key") from exc
         return self
 
 

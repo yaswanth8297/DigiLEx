@@ -143,21 +143,21 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("settings.title")}</h1>
+        <h1 className="font-serif text-3xl font-medium text-ink">{t("settings.title")}</h1>
       </header>
 
       {errorInfo ? <ErrorState message={t(errorInfo.key)} code={errorInfo.code} /> : null}
 
       <section className="surface-card flex flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
-        <h2 className="text-base font-semibold text-ink-primary">{t("settings.accountSection")}</h2>
+        <h2 className="text-base font-semibold text-ink">{t("settings.accountSection")}</h2>
         <div>
-          <p className="text-muted text-sm text-ink-muted">{t("settings.signedInAs")}</p>
-          <p className="break-all text-base font-medium text-ink-primary">{user?.email ?? "—"}</p>
+          <p className="text-muted text-sm text-ink-3">{t("settings.signedInAs")}</p>
+          <p className="break-all text-base font-medium text-ink">{user?.email ?? "—"}</p>
         </div>
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-secondary hover:bg-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-2 hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citizen-600"
         >
           <LogOut className="h-5 w-5" aria-hidden="true" />
           <span>{t("settings.signOut")}</span>
@@ -166,24 +166,24 @@ export default function SettingsPage() {
 
       <section className="surface-card flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-ink-primary">
+          <h2 className="text-base font-semibold text-ink">
             {t("settings.preferencesSection")}
           </h2>
           {saveMessage ? (
-            <span className="text-sm font-medium text-brand-700" role="status">
+            <span className="text-sm font-medium text-citizen-600" role="status">
               {saveMessage}
             </span>
           ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold text-ink-secondary">{t("languageLabel")}</p>
+          <p className="text-sm font-semibold text-ink-2">{t("languageLabel")}</p>
           <LanguageToggle onChange={handleLanguageChange} />
-          <p className="text-muted text-sm text-ink-muted">{t("settings.languageHelp")}</p>
+          <p className="text-muted text-sm text-ink-3">{t("settings.languageHelp")}</p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold text-ink-secondary">{t("settings.textSizeLabel")}</p>
+          <p className="text-sm font-semibold text-ink-2">{t("settings.textSizeLabel")}</p>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("settings.textSizeLabel")}>
             {TEXT_SIZES.map((item) => {
               const active = textSize === item.id;
@@ -193,10 +193,10 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => handleTextSizeChange(item.id)}
                   aria-pressed={active}
-                  className={`min-h-[48px] rounded-control border px-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                  className={`min-h-[48px] rounded-control border px-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citizen-600 ${
                     active
-                      ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                      : "border-line-strong bg-surface text-ink-secondary hover:bg-surface-raised/60"
+                      ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                      : "border-line-strong bg-surface text-ink-2 hover:bg-sunken/60"
                   }`}
                 >
                   {t(item.labelKey)}
@@ -208,22 +208,22 @@ export default function SettingsPage() {
 
         <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 rounded-control border border-line p-3">
           <div>
-            <p className="text-sm font-semibold text-ink-primary">
+            <p className="text-sm font-semibold text-ink">
               {t("settings.highContrastLabel")}
             </p>
-            <p className="text-muted text-sm text-ink-muted">{t("settings.highContrastHelp")}</p>
+            <p className="text-muted text-sm text-ink-3">{t("settings.highContrastHelp")}</p>
           </div>
           <input
             type="checkbox"
             checked={highContrast}
             onChange={(event) => setHighContrast(event.target.checked)}
             aria-label={t("settings.highContrastLabel")}
-            className="h-6 w-6 shrink-0 accent-brand-700"
+            className="h-6 w-6 shrink-0 accent-citizen-600"
           />
         </label>
 
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold text-ink-secondary">{t("settings.readingLevelLabel")}</p>
+          <p className="text-sm font-semibold text-ink-2">{t("settings.readingLevelLabel")}</p>
           <div
             className="grid grid-cols-2 gap-2"
             role="group"
@@ -240,10 +240,10 @@ export default function SettingsPage() {
                     queryClient.invalidateQueries({ queryKey: ["document-analysis"] });
                   }}
                   aria-pressed={active}
-                  className={`min-h-[48px] rounded-control border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                  className={`min-h-[48px] rounded-control border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citizen-600 ${
                     active
-                      ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                      : "border-line-strong bg-surface text-ink-secondary hover:bg-surface-raised/60"
+                      ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                      : "border-line-strong bg-surface text-ink-2 hover:bg-sunken/60"
                   }`}
                 >
                   {t(item.labelKey)}
@@ -251,7 +251,7 @@ export default function SettingsPage() {
               );
             })}
           </div>
-          <p className="text-muted text-sm text-ink-muted">{t("settings.readingLevelHelp")}</p>
+          <p className="text-muted text-sm text-ink-3">{t("settings.readingLevelHelp")}</p>
         </div>
       </section>
 
@@ -259,18 +259,18 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={handleServerHeadingTap}
-          className="w-fit text-left text-base font-semibold text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+          className="w-fit text-left text-base font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
         >
           {t("settings.serverSection")}
         </button>
         <div>
-          <p className="text-muted text-sm text-ink-muted">{t("settings.apiBaseUrl")}</p>
-          <p className="break-all font-mono text-sm text-ink-primary">{apiUrl}</p>
+          <p className="text-muted text-sm text-ink-3">{t("settings.apiBaseUrl")}</p>
+          <p className="break-all font-mono text-sm text-ink">{apiUrl}</p>
         </div>
 
         {showBackendSwitcher ? (
-          <div className="mt-2 flex flex-col gap-3 rounded-control border border-brand-200 bg-brand-50 p-4">
-            <p className="text-sm font-semibold text-brand-900">
+          <div className="mt-2 flex flex-col gap-3 rounded-control border border-citizen-600/30 bg-citizen-50 p-4">
+            <p className="text-sm font-semibold text-citizen-700">
               {t("settings.backendSwitcherTitle")}
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -280,8 +280,8 @@ export default function SettingsPage() {
                 onClick={() => handleApplyBackend("primary")}
                 className={`min-h-[48px] rounded-control border px-3 text-sm font-semibold ${
                   overrideMode === "primary"
-                    ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                    : "border-line-strong bg-surface text-ink-primary"
+                    ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                    : "border-line-strong bg-surface text-ink"
                 }`}
               >
                 {t("settings.useMainServer")}
@@ -293,8 +293,8 @@ export default function SettingsPage() {
                 onClick={() => handleApplyBackend("backup")}
                 className={`min-h-[48px] rounded-control border px-3 text-sm font-semibold disabled:opacity-50 ${
                   overrideMode === "backup"
-                    ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                    : "border-line-strong bg-surface text-ink-primary"
+                    ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                    : "border-line-strong bg-surface text-ink"
                 }`}
               >
                 {t("settings.useBackupServer")}
@@ -304,7 +304,7 @@ export default function SettingsPage() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="custom-backend-url"
-                className="text-xs font-semibold text-ink-secondary"
+                className="text-xs font-semibold text-ink-2"
               >
                 {t("settings.customServerLabel")}
               </label>
@@ -314,12 +314,12 @@ export default function SettingsPage() {
                 value={customBackendUrl}
                 onChange={(event) => setCustomBackendUrl(event.target.value)}
                 placeholder="https://your-tunnel.trycloudflare.com"
-                className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-ink-primary"
+                className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-ink"
               />
               <button
                 type="button"
                 onClick={() => handleApplyBackend("custom")}
-                className="btn-primary min-h-[48px] w-full rounded-control bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
+                className="btn-primary min-h-[48px] w-full rounded-control bg-citizen-600 px-4 py-2 text-sm font-semibold text-white hover:bg-citizen-700"
               >
                 {t("settings.applyCustomServer")}
               </button>
@@ -329,7 +329,7 @@ export default function SettingsPage() {
               <p
                 role="status"
                 className={`text-sm font-semibold ${
-                  backendStatus.ok ? "text-risk-greenText" : "text-risk-redText"
+                  backendStatus.ok ? "text-risk-green" : "text-risk-red"
                 }`}
               >
                 {backendStatus.text}
@@ -362,7 +362,7 @@ export default function SettingsPage() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setConfirmingDelete(false)}
-                className="min-h-[48px] flex-1 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-secondary hover:bg-surface-raised/60"
+                className="min-h-[48px] flex-1 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-2 hover:bg-sunken/60"
               >
                 {t("common.cancel")}
               </button>

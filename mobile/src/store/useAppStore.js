@@ -3,6 +3,7 @@ import { fetchMe, signOutLocal } from "../api/auth.js";
 import { loadPreferences, savePreference } from "../api/preferencesStorage.js";
 import { clearTokens, loadTokens } from "../api/tokenStorage.js";
 import i18n from "../i18n/index.js";
+import { readStoredNext, writeStoredNext } from "../utils/navigation.js";
 
 function applyDisplayPreferences({ textSize, highContrast, readingLevel }) {
   if (typeof document === "undefined") {
@@ -27,6 +28,18 @@ export const useAppStore = create((set, get) => ({
   readingLevel: "simple",
   isOffline: typeof navigator !== "undefined" ? navigator.onLine === false : false,
   isServerWaking: false,
+  pendingNext: typeof window !== "undefined" ? readStoredNext() : null,
+
+  setPendingNext: (rawPath) => {
+    const safe = writeStoredNext(rawPath);
+    set({ pendingNext: safe });
+    return safe;
+  },
+
+  clearPendingNext: () => {
+    writeStoredNext(null);
+    set({ pendingNext: null });
+  },
 
   bootstrap: async () => {
     const prefs = await loadPreferences();

@@ -16,6 +16,7 @@ class CitationSource(BaseModel):
     source_id: str
     kind: Literal["document_clause", "law_chunk"]
     document_id: str | None = None
+    document_title: str | None = None
     page_no: int | None = None
     clause_no: str | None = None
     law_name: str | None = None

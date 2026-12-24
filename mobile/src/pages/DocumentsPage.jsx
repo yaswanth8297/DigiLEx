@@ -22,10 +22,10 @@ import ErrorState from "../components/ErrorState.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 
 const STATUS_BADGES = {
-  uploaded: { cls: "bg-surface-raised text-ink-secondary border-line-strong", Icon: Clock },
-  processing: { cls: "bg-brand-50 text-brand-800 border-brand-200", Icon: Clock },
-  ready: { cls: "bg-risk-greenBg text-risk-greenText border-risk-greenBorder", Icon: CheckCircle2 },
-  failed: { cls: "bg-risk-redBg text-risk-redText border-risk-redBorder", Icon: XCircle },
+  uploaded: { cls: "bg-sunken text-ink-2 border-line-strong", Icon: Clock },
+  processing: { cls: "bg-citizen-50 text-citizen-700 border-citizen-600/30", Icon: Clock },
+  ready: { cls: "bg-risk-greenBg text-risk-green border-risk-greenBorder", Icon: CheckCircle2 },
+  failed: { cls: "bg-risk-redBg text-risk-red border-risk-redBorder", Icon: XCircle },
 };
 
 export default function DocumentsPage() {
@@ -84,10 +84,10 @@ export default function DocumentsPage() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("documents.title")}</h1>
+        <h1 className="font-serif text-3xl font-medium text-ink">{t("documents.title")}</h1>
         <Link
           to="/documents/add"
-          className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-brand-800"
+          className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-control bg-citizen-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-citizen-700"
         >
           <FilePlus2 className="h-5 w-5" aria-hidden="true" />
           <span>{t("documents.addButton")}</span>
@@ -99,23 +99,23 @@ export default function DocumentsPage() {
       <div className="grid grid-cols-2 gap-2">
         <Link
           to="/compare"
-          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink-primary hover:bg-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
         >
-          <ArrowLeftRight className="h-4 w-4 text-brand-700" aria-hidden="true" />
+          <ArrowLeftRight className="h-4 w-4 text-citizen-600" aria-hidden="true" />
           <span>{t("compare.title")}</span>
         </Link>
         <Link
           to="/timeline"
-          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink-primary hover:bg-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
         >
-          <GitCommitHorizontal className="h-4 w-4 text-brand-700" aria-hidden="true" />
+          <GitCommitHorizontal className="h-4 w-4 text-citizen-600" aria-hidden="true" />
           <span>{t("timeline.title")}</span>
         </Link>
       </div>
 
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
           aria-hidden="true"
         />
         <input
@@ -124,7 +124,7 @@ export default function DocumentsPage() {
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t("documents.searchPlaceholder")}
           aria-label={t("documents.searchPlaceholder")}
-          className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-base text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+          className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-base text-ink focus:border-citizen-600 focus:outline-none focus:ring-2 focus:ring-citizen-600/30"
         />
       </div>
 
@@ -148,7 +148,7 @@ export default function DocumentsPage() {
           action={
             <Link
               to="/documents/add"
-              className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800"
+              className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-citizen-600 px-4 py-2 text-base font-semibold text-white hover:bg-citizen-700"
             >
               {t("documents.addButton")}
             </Link>
@@ -171,7 +171,7 @@ export default function DocumentsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpen(doc)}
-                      className="min-h-[48px] text-left text-base font-semibold text-ink-primary hover:text-brand-700"
+                      className="min-h-[48px] text-left text-base font-semibold text-ink hover:text-citizen-600"
                     >
                       {doc.title}
                     </button>
@@ -183,13 +183,13 @@ export default function DocumentsPage() {
                         {t(`documents.status.${doc.status}`)}
                       </span>
                       {doc.ocr_warning ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-risk-amberBorder bg-risk-amberBg px-2.5 py-0.5 text-xs font-semibold text-risk-amberText">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-risk-amberBorder bg-risk-amberBg px-2.5 py-0.5 text-xs font-semibold text-risk-amber">
                           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                           {t("documents.ocrLowBadge")}
                         </span>
                       ) : null}
                       {doc.case_id ? (
-                        <span className="rounded-full bg-surface-raised px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
+                        <span className="rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium text-ink-2">
                           {doc.case_id}
                         </span>
                       ) : null}
@@ -208,7 +208,7 @@ export default function DocumentsPage() {
                 <button
                   type="button"
                   onClick={() => handleOpen(doc)}
-                  className="min-h-[48px] w-full rounded-control border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                  className="min-h-[48px] w-full rounded-control border border-citizen-600/30 bg-citizen-50 px-4 py-2 text-sm font-semibold text-citizen-700 hover:bg-citizen-50"
                 >
                   {doc.status === "ready"
                     ? t("documents.openSummary")
@@ -227,10 +227,10 @@ export default function DocumentsPage() {
           aria-modal="true"
         >
           <div className="surface-card w-full max-w-md rounded-card border border-line bg-surface p-6 shadow-float">
-            <h2 className="text-lg font-semibold text-ink-primary">
+            <h2 className="text-lg font-semibold text-ink">
               {t("documents.deleteConfirmTitle")}
             </h2>
-            <p className="mt-2 text-base text-ink-secondary">
+            <p className="mt-2 text-base text-ink-2">
               {pendingDelete.title} — {t("documents.deleteConfirmMessage")}
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -246,7 +246,7 @@ export default function DocumentsPage() {
                 type="button"
                 disabled={deleteMutation.isPending}
                 onClick={() => setPendingDelete(null)}
-                className="min-h-[48px] flex-1 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-secondary hover:bg-surface-raised/60"
+                className="min-h-[48px] flex-1 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-2 hover:bg-sunken/60"
               >
                 {t("common.cancel")}
               </button>
