@@ -32,6 +32,7 @@ htmlcov/
 dist/
 build/
 backend/storage/
+recovery-codes.txt
 
 # Node / mobile
 node_modules/

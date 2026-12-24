@@ -95,7 +95,7 @@ def main() -> int:
     with factory() as db:
         user, created = create_or_update_admin(db, email, password)
         verb = "Created" if created else "Updated"
-        print(f"{verb} admin account {user.email} (must_change_password=True).")
+        print(f"{verb} admin account {user.email} (must_change_password=false).")
     return 0
 
 
