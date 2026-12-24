@@ -22,6 +22,131 @@ All error responses use one JSON envelope:
 
 ## Endpoints
 
+### `GET /api/v1/admin/admins`
+
+**Admin List Admins**
+
+List administrator accounts (A13).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (array of `AdminAccountItem`)
+
+### `POST /api/v1/admin/admins`
+
+**Admin Create Admin**
+
+Create a new admin account with forced password change & 2FA setup (A13).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/admins/{user_id}/disable`
+
+**Admin Disable Admin**
+
+Disable another admin account; cannot disable self or the last active admin (A13).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Request body:** `application/json` → `AdminReasonRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/admins/{user_id}/reset-totp`
+
+**Admin Reset Totp**
+
+Reset an admin's TOTP secret and delete their recovery codes (A13).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/ai/settings`
+
+**Admin Get Ai Settings**
+
+Return active AI provider, model, rate limit, price table, and prompt versions (A8).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`AdminAiSettingsResponse`)
+
+### `PATCH /api/v1/admin/ai/settings`
+
+**Admin Update Ai Settings**
+
+Update AI provider, model, rate limit, or price table overrides (A8).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminAiSettingsUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/ai/test`
+
+**Admin Test Ai Provider**
+
+Run a fixed sample prompt against the active LLM provider (zero user data) (A8).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`AdminAiTestResponse`)
+
+### `GET /api/v1/admin/announcements`
+
+**Admin List Announcements**
+
+List all scheduled and historical bilingual announcements (A10).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (array of `AdminAnnouncementItem`)
+
+### `POST /api/v1/admin/announcements`
+
+**Admin Create Announcement**
+
+Create a scheduled bilingual banner announcement (A10).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminAnnouncementCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/admin/announcements/{announcement_id}`
+
+**Admin Delete Announcement**
+
+Delete an announcement banner (A10).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `announcement_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/audit-logs`
+
+**Admin Audit Logs**
+
+List append-only audit logs with filters, pagination, and streaming CSV export (A4).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `actor_id` (query), `action` (query), `target_type` (query), `date_from` (query), `date_to` (query), `format` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminAuditLogListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `POST /api/v1/admin/auth/change-password`
 
 **Admin Change Password**
@@ -86,6 +211,319 @@ Verify TOTP or single-use recovery code and issue a 30-min admin access token.
 - **Request body:** `application/json` → `AdminTotpVerifyRequest`
 - **Responses:**
   - `200`: Successful Response (`AdminTokenResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/content/laws`
+
+**Admin List Laws**
+
+List ingested law names with section counts and source URLs (A7).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (array of `AdminLawSummaryItem`)
+
+### `POST /api/v1/admin/content/laws/ingest`
+
+**Admin Ingest Law Json**
+
+Ingest and embed a law JSON payload using the shared corpus ingest service (A7).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminLawIngestRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/content/{kind}`
+
+**Admin List Content**
+
+List curated content items for admin editing (A7).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `kind` (path, required), `lang` (query), `reviewed` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `AdminContentItemResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/content/{kind}`
+
+**Admin Create Content**
+
+Create a bilingual curated content entry with a reviewed flag (A7).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `kind` (path, required)
+- **Request body:** `application/json` → `AdminContentCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`AdminContentItemResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/admin/content/{kind}/{item_id}`
+
+**Admin Update Content**
+
+Update a curated content entry and/or its reviewed status (A7).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `kind` (path, required), `item_id` (path, required)
+- **Request body:** `application/json` → `AdminContentUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminContentItemResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/admin/content/{kind}/{item_id}`
+
+**Admin Delete Content**
+
+Delete a curated content entry (A7).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `kind` (path, required), `item_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/feedback`
+
+**Admin List Feedback**
+
+List thumbs-down and reported answers (question, answer, cited sources only) (A11).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `resolved` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminFeedbackListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/feedback/{message_id}/resolve`
+
+**Admin Resolve Feedback**
+
+Mark a thumbs-down or reported answer as resolved (A11).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `message_id` (path, required)
+- **Request body:** `application/json` → `AdminFeedbackResolveRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/flags`
+
+**Admin List Flags**
+
+List all runtime feature flags (A9).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (array of `AdminFeatureFlagItem`)
+
+### `PATCH /api/v1/admin/flags/{key}`
+
+**Admin Update Flag**
+
+Toggle a runtime feature flag and clear the 30s cache (A9).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `key` (path, required)
+- **Request body:** `application/json` → `AdminFlagUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/lawyers/pending`
+
+**Admin Pending Lawyers**
+
+Return paginated queue of lawyer profiles for verification review (A3).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `verification_status` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminPendingLawyerListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/lawyers/{user_id}/decision`
+
+**Admin Lawyer Decision**
+
+Approve, reject (with reason), or revoke a lawyer's verification (A3).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Request body:** `application/json` → `AdminLawyerDecisionRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/logs/errors`
+
+**Admin Error Logs**
+
+List HTTP >= 400 errors and failed jobs (metadata only) (A5).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `format` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminErrorLogsResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/logs/llm`
+
+**Admin Llm Logs**
+
+List metadata-only LLM usage logs with optional CSV export (A5, A8).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `feature` (query), `provider` (query), `status` (query), `format` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminLlmLogListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/logs/requests`
+
+**Admin Request Logs**
+
+List metadata-only HTTP request logs with optional CSV export (A5).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `method` (query), `status` (query), `path_template` (query), `user_id` (query), `format` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminRequestLogListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/metrics`
+
+**Admin Metrics**
+
+Return SQL-aggregated platform, job, and LLM metrics with zero user content (A1).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`AdminMetricsResponse`)
+
+### `GET /api/v1/admin/security-events`
+
+**Admin Security Events**
+
+List security events with filters and optional streaming CSV export (A6).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `kind` (query), `user_id` (query), `format` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminSecurityEventListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/settings`
+
+**Admin List Settings**
+
+List runtime site settings (maintenance mode, retention, etc.) (A9, A12).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (array of `AdminSiteSettingItem`)
+
+### `PATCH /api/v1/admin/settings`
+
+**Admin Update Settings**
+
+Update maintenance mode or retention settings (requires recent password) (A9, A12).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminSettingsUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/users`
+
+**Admin List Users**
+
+List users with search, role/status filters, and server-side pagination (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `q` (query), `role` (query), `status` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`AdminUserListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/admin/users/{user_id}`
+
+**Admin Get User**
+
+Return user metadata and activity counts without exposing any user text (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`AdminUserDetail`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/admin/users/{user_id}`
+
+**Admin Delete User**
+
+Schedule full user data removal in the background and audit initiation + result (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Responses:**
+  - `202`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/users/{user_id}/force-password-reset`
+
+**Admin Force Password Reset**
+
+Flag a user account as requiring a password reset (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Request body:** `application/json` → `AdminReasonRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/users/{user_id}/reactivate`
+
+**Admin Reactivate User**
+
+Reactivate a suspended user account (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Request body:** `application/json` → `AdminReasonRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/admin/users/{user_id}/role`
+
+**Admin Change User Role**
+
+Change a user's role; never change own role or remove the last admin (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Request body:** `application/json` → `AdminUserRoleUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/users/{user_id}/suspend`
+
+**Admin Suspend User**
+
+Suspend a user account (A2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `user_id` (path, required)
+- **Request body:** `application/json` → `AdminReasonRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminActionResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
 ### `POST /api/v1/auth/lawyer/register`
@@ -492,6 +930,104 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 
 ## Schemas
 
+### `AdminAccountItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `email` | `string` | yes |
+| `status` | `string` | yes |
+| `totp_enabled` | `boolean` | yes |
+| `must_change_password` | `boolean` | yes |
+| `last_login_at` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminActionResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `status` | `string` | no |
+| `id` | `string` | `null` | no |
+| `detail` | `string` | `null` | no |
+
+### `AdminAiSettingsResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `provider` | `string` | yes |
+| `model` | `string` | yes |
+| `fallback_provider` | `string` | yes |
+| `fallback_model` | `string` | yes |
+| `rpm_limit` | `integer` | yes |
+| `price_table_per_1m` | `object` | yes |
+| `prompt_versions` | `object` | yes |
+
+### `AdminAiSettingsUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `provider` | `string` | `null` | no |
+| `model` | `string` | `null` | no |
+| `rpm_limit` | `integer` | `null` | no |
+| `price_table_per_1m` | `object` | `null` | no |
+
+### `AdminAiTestResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `ok` | `boolean` | yes |
+| `provider` | `string` | yes |
+| `model` | `string` | yes |
+| `latency_ms` | `number` | yes |
+| `sample_output_preview` | `string` | yes |
+
+### `AdminAnnouncementCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `text_en` | `string` | yes |
+| `text_te` | `string` | yes |
+| `starts_at` | `string` | yes |
+| `ends_at` | `string` | yes |
+
+### `AdminAnnouncementItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `text_en` | `string` | yes |
+| `text_te` | `string` | yes |
+| `starts_at` | `string` | yes |
+| `ends_at` | `string` | yes |
+| `created_by` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminAuditLogItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `actor_id` | `string` | `null` | no |
+| `actor_role` | `string` | yes |
+| `action` | `string` | yes |
+| `target_type` | `string` | yes |
+| `target_id` | `string` | `null` | no |
+| `before_json` | `object` | `null` | no |
+| `after_json` | `object` | `null` | no |
+| `ip` | `string` | `null` | no |
+| `user_agent` | `string` | `null` | no |
+| `request_id` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminAuditLogListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminAuditLogItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
 ### `AdminChangePasswordRequest`
 
 | Field | Type | Required |
@@ -507,6 +1043,152 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `pre_auth_token` | `string` | `null` | no |
 | `admin_access_token` | `string` | `null` | no |
 
+### `AdminContentCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `language` | `string` | no |
+| `data_json` | `object` | yes |
+| `reviewed` | `boolean` | no |
+
+### `AdminContentItemResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `kind` | `string` | yes |
+| `language` | `string` | yes |
+| `data_json` | `object` | yes |
+
+### `AdminContentUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `data_json` | `object` | `null` | no |
+| `reviewed` | `boolean` | `null` | no |
+
+### `AdminCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+| `initial_password` | `string` | yes |
+
+### `AdminErrorLogsResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `request_errors` | array of `AdminRequestLogItem` | yes |
+| `failed_jobs` | array of `AdminFailedJobItem` | yes |
+| `total_request_errors` | `integer` | yes |
+| `total_failed_jobs` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
+### `AdminFailedJobItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `document_id` | `string` | yes |
+| `step` | `string` | yes |
+| `status` | `string` | yes |
+| `error` | `string` | `null` | no |
+| `updated_at` | `string` | yes |
+
+### `AdminFeatureFlagItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `key` | `string` | yes |
+| `enabled` | `boolean` | yes |
+| `description` | `string` | yes |
+| `updated_by` | `string` | `null` | no |
+| `updated_at` | `string` | yes |
+
+### `AdminFeedbackItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `message_id` | `string` | yes |
+| `feedback` | `string` | yes |
+| `question` | `string` | yes |
+| `answer` | `string` | yes |
+| `cited_sources` | array of `object` | yes |
+| `language` | `string` | yes |
+| `resolved` | `boolean` | yes |
+| `resolution_note` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminFeedbackListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminFeedbackItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
+### `AdminFeedbackResolveRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `note` | `string` | no |
+
+### `AdminFlagUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `enabled` | `boolean` | yes |
+
+### `AdminLawIngestRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `law_name` | `string` | yes |
+| `source_url` | `string` | no |
+| `sections` | array of `object` | yes |
+
+### `AdminLawSummaryItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `law_name` | `string` | yes |
+| `section_count` | `integer` | yes |
+| `source_url` | `string` | yes |
+
+### `AdminLawyerDecisionRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `decision` | `string` | yes |
+| `reason` | `string` | no |
+
+### `AdminLlmLogItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `feature` | `string` | yes |
+| `provider` | `string` | yes |
+| `model` | `string` | yes |
+| `tokens_in` | `integer` | yes |
+| `tokens_out` | `integer` | yes |
+| `latency_ms` | `number` | yes |
+| `status` | `string` | yes |
+| `estimated_cost` | `number` | yes |
+| `user_id` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminLlmLogListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminLlmLogItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
 ### `AdminLoginRequest`
 
 | Field | Type | Required |
@@ -520,6 +1202,50 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | --- | --- | --- |
 | `status` | `string` | no |
 
+### `AdminMetricsResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `users_by_role` | `object` | yes |
+| `users_by_status` | `object` | yes |
+| `new_users_per_day` | array of `DailyCountPoint` | yes |
+| `documents_processed_per_day` | array of `DailyCountPoint` | yes |
+| `questions_per_day` | array of `DailyCountPoint` | yes |
+| `median_processing_seconds` | `number` | `null` | no |
+| `p95_processing_seconds` | `number` | `null` | no |
+| `failed_jobs_total` | `integer` | yes |
+| `queue_depth` | `integer` | yes |
+| `llm_calls_total` | `integer` | yes |
+| `llm_tokens_in_total` | `integer` | yes |
+| `llm_tokens_out_total` | `integer` | yes |
+| `llm_estimated_cost_total` | `number` | yes |
+| `llm_per_day` | array of `DailyLlmPoint` | yes |
+
+### `AdminPendingLawyerItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `user_id` | `string` | yes |
+| `email` | `string` | yes |
+| `full_name` | `string` | yes |
+| `enrolment_no` | `string` | yes |
+| `state_bar_council` | `string` | yes |
+| `practice_areas` | array of `string` | yes |
+| `courts` | array of `string` | yes |
+| `languages` | array of `string` | yes |
+| `verification_status` | `string` | yes |
+| `rejection_reason` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminPendingLawyerListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminPendingLawyerItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
 ### `AdminPreAuthResponse`
 
 | Field | Type | Required |
@@ -529,6 +1255,70 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `expires_in` | `integer` | yes |
 | `must_change_password` | `boolean` | yes |
 | `totp_enabled` | `boolean` | yes |
+
+### `AdminReasonRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `reason` | `string` | no |
+
+### `AdminRequestLogItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `request_id` | `string` | `null` | no |
+| `method` | `string` | yes |
+| `path_template` | `string` | yes |
+| `status` | `integer` | yes |
+| `latency_ms` | `number` | yes |
+| `user_id` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminRequestLogListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminRequestLogItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
+### `AdminSecurityEventItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `kind` | `string` | yes |
+| `user_id` | `string` | `null` | no |
+| `ip` | `string` | `null` | no |
+| `user_agent` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminSecurityEventListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminSecurityEventItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
+### `AdminSettingsUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `maintenance_mode` | `object` | `null` | no |
+| `log_retention_days` | `object` | `null` | no |
+
+### `AdminSiteSettingItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `key` | `string` | yes |
+| `value_json` | `object` | yes |
+| `updated_by` | `string` | `null` | no |
+| `updated_at` | `string` | yes |
 
 ### `AdminTokenResponse`
 
@@ -554,6 +1344,50 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | --- | --- | --- |
 | `code` | `string` | `null` | no |
 | `recovery_code` | `string` | `null` | no |
+
+### `AdminUserDetail`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `email` | `string` | yes |
+| `role` | `string` | yes |
+| `status` | `string` | yes |
+| `verification_status` | `string` | `null` | no |
+| `last_login_at` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+| `document_count` | `integer` | yes |
+| `chat_count` | `integer` | yes |
+| `must_change_password` | `boolean` | yes |
+| `totp_enabled` | `boolean` | yes |
+
+### `AdminUserItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `email` | `string` | yes |
+| `role` | `string` | yes |
+| `status` | `string` | yes |
+| `verification_status` | `string` | `null` | no |
+| `last_login_at` | `string` | `null` | no |
+| `created_at` | `string` | yes |
+
+### `AdminUserListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `AdminUserItem` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
+### `AdminUserRoleUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `role` | `string` | yes |
+| `reason` | `string` | no |
 
 ### `AnalysisResponse`
 
@@ -707,6 +1541,23 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `text_b` | `string` | `null` | no |
 | `summary` | `string` | yes |
 | `risk_level` | `string` | `null` | no |
+
+### `DailyCountPoint`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `day` | `string` | yes |
+| `count` | `integer` | yes |
+
+### `DailyLlmPoint`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `day` | `string` | yes |
+| `calls` | `integer` | yes |
+| `tokens_in` | `integer` | yes |
+| `tokens_out` | `integer` | yes |
+| `estimated_cost` | `number` | yes |
 
 ### `DeadlineResponse`
 
@@ -1000,6 +1851,465 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 {
   "components": {
     "schemas": {
+      "AdminAccountItem": {
+        "description": "Administrator account summary (A13).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "must_change_password": {
+            "title": "Must Change Password",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "totp_enabled": {
+            "title": "Totp Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "totp_enabled",
+          "must_change_password",
+          "created_at"
+        ],
+        "title": "AdminAccountItem",
+        "type": "object"
+      },
+      "AdminActionResponse": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "status": {
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "AdminActionResponse",
+        "type": "object"
+      },
+      "AdminAiSettingsResponse": {
+        "description": "Current AI provider, model, rate limit, price table, and prompt versions (A8).",
+        "properties": {
+          "fallback_model": {
+            "title": "Fallback Model",
+            "type": "string"
+          },
+          "fallback_provider": {
+            "title": "Fallback Provider",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "price_table_per_1m": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Price Table Per 1M",
+            "type": "object"
+          },
+          "prompt_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Prompt Versions",
+            "type": "object"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "rpm_limit": {
+            "title": "Rpm Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "fallback_provider",
+          "fallback_model",
+          "rpm_limit",
+          "price_table_per_1m",
+          "prompt_versions"
+        ],
+        "title": "AdminAiSettingsResponse",
+        "type": "object"
+      },
+      "AdminAiSettingsUpdateRequest": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "price_table_per_1m": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Table Per 1M"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "rpm_limit": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpm Limit"
+          }
+        },
+        "title": "AdminAiSettingsUpdateRequest",
+        "type": "object"
+      },
+      "AdminAiTestResponse": {
+        "properties": {
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "sample_output_preview": {
+            "title": "Sample Output Preview",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "provider",
+          "model",
+          "latency_ms",
+          "sample_output_preview"
+        ],
+        "title": "AdminAiTestResponse",
+        "type": "object"
+      },
+      "AdminAnnouncementCreateRequest": {
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "text_en": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text En",
+            "type": "string"
+          },
+          "text_te": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text Te",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text_en",
+          "text_te",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "AdminAnnouncementCreateRequest",
+        "type": "object"
+      },
+      "AdminAnnouncementItem": {
+        "description": "Bilingual announcement banner record (A10).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "text_en": {
+            "title": "Text En",
+            "type": "string"
+          },
+          "text_te": {
+            "title": "Text Te",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text_en",
+          "text_te",
+          "starts_at",
+          "ends_at",
+          "created_at"
+        ],
+        "title": "AdminAnnouncementItem",
+        "type": "object"
+      },
+      "AdminAuditLogItem": {
+        "description": "Read-only view of an append-only audit log row (A4).",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "after_json": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Json"
+          },
+          "before_json": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Json"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_type": {
+            "title": "Target Type",
+            "type": "string"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          }
+        },
+        "required": [
+          "id",
+          "actor_role",
+          "action",
+          "target_type",
+          "created_at"
+        ],
+        "title": "AdminAuditLogItem",
+        "type": "object"
+      },
+      "AdminAuditLogListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAuditLogItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminAuditLogListResponse",
+        "type": "object"
+      },
       "AdminChangePasswordRequest": {
         "description": "Payload to change an admin's password (enforces >= 12 chars).",
         "properties": {
@@ -1058,6 +2368,545 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "AdminChangePasswordResponse",
         "type": "object"
       },
+      "AdminContentCreateRequest": {
+        "properties": {
+          "data_json": {
+            "title": "Data Json",
+            "type": "object"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "reviewed": {
+            "default": false,
+            "title": "Reviewed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data_json"
+        ],
+        "title": "AdminContentCreateRequest",
+        "type": "object"
+      },
+      "AdminContentItemResponse": {
+        "description": "Curated bilingual content record with reviewed flag (A7).",
+        "properties": {
+          "data_json": {
+            "title": "Data Json",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "language",
+          "data_json"
+        ],
+        "title": "AdminContentItemResponse",
+        "type": "object"
+      },
+      "AdminContentUpdateRequest": {
+        "properties": {
+          "data_json": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Json"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed"
+          }
+        },
+        "title": "AdminContentUpdateRequest",
+        "type": "object"
+      },
+      "AdminCreateRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "initial_password": {
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "Initial Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "initial_password"
+        ],
+        "title": "AdminCreateRequest",
+        "type": "object"
+      },
+      "AdminErrorLogsResponse": {
+        "description": "Combined HTTP error logs (>= 400) and failed background jobs (A5).",
+        "properties": {
+          "failed_jobs": {
+            "items": {
+              "$ref": "#/components/schemas/AdminFailedJobItem"
+            },
+            "title": "Failed Jobs",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "request_errors": {
+            "items": {
+              "$ref": "#/components/schemas/AdminRequestLogItem"
+            },
+            "title": "Request Errors",
+            "type": "array"
+          },
+          "total_failed_jobs": {
+            "title": "Total Failed Jobs",
+            "type": "integer"
+          },
+          "total_request_errors": {
+            "title": "Total Request Errors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_errors",
+          "failed_jobs",
+          "total_request_errors",
+          "total_failed_jobs",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminErrorLogsResponse",
+        "type": "object"
+      },
+      "AdminFailedJobItem": {
+        "description": "Metadata-only failed processing job summary (A5).",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "document_id",
+          "step",
+          "status",
+          "updated_at"
+        ],
+        "title": "AdminFailedJobItem",
+        "type": "object"
+      },
+      "AdminFeatureFlagItem": {
+        "description": "Single runtime feature flag state (A9).",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "required": [
+          "key",
+          "enabled",
+          "description",
+          "updated_at"
+        ],
+        "title": "AdminFeatureFlagItem",
+        "type": "object"
+      },
+      "AdminFeedbackItem": {
+        "description": "Flagged answer feedback entry showing question, answer, and cited sources only (A11).",
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "cited_sources": {
+            "items": {
+              "type": "object"
+            },
+            "title": "Cited Sources",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "message_id",
+          "feedback",
+          "question",
+          "answer",
+          "cited_sources",
+          "language",
+          "resolved",
+          "created_at"
+        ],
+        "title": "AdminFeedbackItem",
+        "type": "object"
+      },
+      "AdminFeedbackListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminFeedbackItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminFeedbackListResponse",
+        "type": "object"
+      },
+      "AdminFeedbackResolveRequest": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "AdminFeedbackResolveRequest",
+        "type": "object"
+      },
+      "AdminFlagUpdateRequest": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "AdminFlagUpdateRequest",
+        "type": "object"
+      },
+      "AdminLawIngestRequest": {
+        "properties": {
+          "law_name": {
+            "maxLength": 255,
+            "minLength": 2,
+            "title": "Law Name",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "source_url": {
+            "default": "",
+            "maxLength": 512,
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "law_name",
+          "sections"
+        ],
+        "title": "AdminLawIngestRequest",
+        "type": "object"
+      },
+      "AdminLawSummaryItem": {
+        "description": "Aggregated law corpus summary (no user content) (A7).",
+        "properties": {
+          "law_name": {
+            "title": "Law Name",
+            "type": "string"
+          },
+          "section_count": {
+            "title": "Section Count",
+            "type": "integer"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "law_name",
+          "section_count",
+          "source_url"
+        ],
+        "title": "AdminLawSummaryItem",
+        "type": "object"
+      },
+      "AdminLawyerDecisionRequest": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "revoke"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "AdminLawyerDecisionRequest",
+        "type": "object"
+      },
+      "AdminLlmLogItem": {
+        "description": "Metadata-only LLM call log entry (A5, A8).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "estimated_cost": {
+            "title": "Estimated Cost",
+            "type": "number"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "id",
+          "feature",
+          "provider",
+          "model",
+          "tokens_in",
+          "tokens_out",
+          "latency_ms",
+          "status",
+          "estimated_cost",
+          "created_at"
+        ],
+        "title": "AdminLlmLogItem",
+        "type": "object"
+      },
+      "AdminLlmLogListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminLlmLogItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminLlmLogListResponse",
+        "type": "object"
+      },
       "AdminLoginRequest": {
         "description": "Initial password-based login request for admins.",
         "properties": {
@@ -1093,6 +2942,227 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "AdminLogoutResponse",
         "type": "object"
       },
+      "AdminMetricsResponse": {
+        "description": "Aggregated operational and cost metrics with zero user content (A1).",
+        "properties": {
+          "documents_processed_per_day": {
+            "items": {
+              "$ref": "#/components/schemas/DailyCountPoint"
+            },
+            "title": "Documents Processed Per Day",
+            "type": "array"
+          },
+          "failed_jobs_total": {
+            "title": "Failed Jobs Total",
+            "type": "integer"
+          },
+          "llm_calls_total": {
+            "title": "Llm Calls Total",
+            "type": "integer"
+          },
+          "llm_estimated_cost_total": {
+            "title": "Llm Estimated Cost Total",
+            "type": "number"
+          },
+          "llm_per_day": {
+            "items": {
+              "$ref": "#/components/schemas/DailyLlmPoint"
+            },
+            "title": "Llm Per Day",
+            "type": "array"
+          },
+          "llm_tokens_in_total": {
+            "title": "Llm Tokens In Total",
+            "type": "integer"
+          },
+          "llm_tokens_out_total": {
+            "title": "Llm Tokens Out Total",
+            "type": "integer"
+          },
+          "median_processing_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Processing Seconds"
+          },
+          "new_users_per_day": {
+            "items": {
+              "$ref": "#/components/schemas/DailyCountPoint"
+            },
+            "title": "New Users Per Day",
+            "type": "array"
+          },
+          "p95_processing_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Processing Seconds"
+          },
+          "questions_per_day": {
+            "items": {
+              "$ref": "#/components/schemas/DailyCountPoint"
+            },
+            "title": "Questions Per Day",
+            "type": "array"
+          },
+          "queue_depth": {
+            "title": "Queue Depth",
+            "type": "integer"
+          },
+          "users_by_role": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Users By Role",
+            "type": "object"
+          },
+          "users_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Users By Status",
+            "type": "object"
+          }
+        },
+        "required": [
+          "users_by_role",
+          "users_by_status",
+          "new_users_per_day",
+          "documents_processed_per_day",
+          "questions_per_day",
+          "failed_jobs_total",
+          "queue_depth",
+          "llm_calls_total",
+          "llm_tokens_in_total",
+          "llm_tokens_out_total",
+          "llm_estimated_cost_total",
+          "llm_per_day"
+        ],
+        "title": "AdminMetricsResponse",
+        "type": "object"
+      },
+      "AdminPendingLawyerItem": {
+        "description": "Pending lawyer verification queue record (A3).",
+        "properties": {
+          "courts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Courts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "enrolment_no": {
+            "title": "Enrolment No",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "practice_areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Practice Areas",
+            "type": "array"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "state_bar_council": {
+            "title": "State Bar Council",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "verification_status": {
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "email",
+          "full_name",
+          "enrolment_no",
+          "state_bar_council",
+          "practice_areas",
+          "courts",
+          "languages",
+          "verification_status",
+          "created_at"
+        ],
+        "title": "AdminPendingLawyerItem",
+        "type": "object"
+      },
+      "AdminPendingLawyerListResponse": {
+        "description": "Paginated list of lawyers awaiting verification.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminPendingLawyerItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminPendingLawyerListResponse",
+        "type": "object"
+      },
       "AdminPreAuthResponse": {
         "description": "Short-lived pre-auth token returned after verifying an admin's password.",
         "properties": {
@@ -1126,6 +3196,264 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "totp_enabled"
         ],
         "title": "AdminPreAuthResponse",
+        "type": "object"
+      },
+      "AdminReasonRequest": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "AdminReasonRequest",
+        "type": "object"
+      },
+      "AdminRequestLogItem": {
+        "description": "Metadata-only request log entry (A5).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "path_template": {
+            "title": "Path Template",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "path_template",
+          "status",
+          "latency_ms",
+          "created_at"
+        ],
+        "title": "AdminRequestLogItem",
+        "type": "object"
+      },
+      "AdminRequestLogListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminRequestLogItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminRequestLogListResponse",
+        "type": "object"
+      },
+      "AdminSecurityEventItem": {
+        "description": "Security event metadata entry (A6).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "created_at"
+        ],
+        "title": "AdminSecurityEventItem",
+        "type": "object"
+      },
+      "AdminSecurityEventListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSecurityEventItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminSecurityEventListResponse",
+        "type": "object"
+      },
+      "AdminSettingsUpdateRequest": {
+        "properties": {
+          "log_retention_days": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Retention Days"
+          },
+          "maintenance_mode": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maintenance Mode"
+          }
+        },
+        "title": "AdminSettingsUpdateRequest",
+        "type": "object"
+      },
+      "AdminSiteSettingItem": {
+        "description": "Runtime site setting row (A9, A12).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "value_json": {
+            "title": "Value Json",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "value_json",
+          "updated_at"
+        ],
+        "title": "AdminSiteSettingItem",
         "type": "object"
       },
       "AdminTokenResponse": {
@@ -1229,6 +3557,198 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           }
         },
         "title": "AdminTotpVerifyRequest",
+        "type": "object"
+      },
+      "AdminUserDetail": {
+        "description": "Detailed user metadata with activity counts only (no document/chat content) (A2).",
+        "properties": {
+          "chat_count": {
+            "title": "Chat Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_count": {
+            "title": "Document Count",
+            "type": "integer"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "must_change_password": {
+            "title": "Must Change Password",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "totp_enabled": {
+            "title": "Totp Enabled",
+            "type": "boolean"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "status",
+          "created_at",
+          "document_count",
+          "chat_count",
+          "must_change_password",
+          "totp_enabled"
+        ],
+        "title": "AdminUserDetail",
+        "type": "object"
+      },
+      "AdminUserItem": {
+        "description": "Summary user record for paginated admin tables (A2).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "status",
+          "created_at"
+        ],
+        "title": "AdminUserItem",
+        "type": "object"
+      },
+      "AdminUserListResponse": {
+        "description": "Paginated list of users.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUserItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminUserListResponse",
+        "type": "object"
+      },
+      "AdminUserRoleUpdateRequest": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Reason",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "citizen",
+              "lawyer",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "AdminUserRoleUpdateRequest",
         "type": "object"
       },
       "AnalysisResponse": {
@@ -1997,6 +4517,59 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "summary"
         ],
         "title": "ComparedClause",
+        "type": "object"
+      },
+      "DailyCountPoint": {
+        "description": "Single day bucket for aggregate time-series charts.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "count"
+        ],
+        "title": "DailyCountPoint",
+        "type": "object"
+      },
+      "DailyLlmPoint": {
+        "description": "Single day bucket for LLM calls, tokens, and estimated cost.",
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "estimated_cost": {
+            "title": "Estimated Cost",
+            "type": "number"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "calls",
+          "tokens_in",
+          "tokens_out",
+          "estimated_cost"
+        ],
+        "title": "DailyLlmPoint",
         "type": "object"
       },
       "DeadlineResponse": {
@@ -3331,6 +5904,567 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/admins": {
+      "get": {
+        "description": "List administrator accounts (A13).",
+        "operationId": "admin_list_admins_api_v1_admin_admins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminAccountItem"
+                  },
+                  "title": "Response Admin List Admins Api V1 Admin Admins Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Admins",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Create a new admin account with forced password change & 2FA setup (A13).",
+        "operationId": "admin_create_admin_api_v1_admin_admins_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Create Admin",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/admins/{user_id}/disable": {
+      "post": {
+        "description": "Disable another admin account; cannot disable self or the last active admin (A13).",
+        "operationId": "admin_disable_admin_api_v1_admin_admins__user_id__disable_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Disable Admin",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/admins/{user_id}/reset-totp": {
+      "post": {
+        "description": "Reset an admin's TOTP secret and delete their recovery codes (A13).",
+        "operationId": "admin_reset_totp_api_v1_admin_admins__user_id__reset_totp_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Reset Totp",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/settings": {
+      "get": {
+        "description": "Return active AI provider, model, rate limit, price table, and prompt versions (A8).",
+        "operationId": "admin_get_ai_settings_api_v1_admin_ai_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAiSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Get Ai Settings",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Update AI provider, model, rate limit, or price table overrides (A8).",
+        "operationId": "admin_update_ai_settings_api_v1_admin_ai_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminAiSettingsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Update Ai Settings",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/test": {
+      "post": {
+        "description": "Run a fixed sample prompt against the active LLM provider (zero user data) (A8).",
+        "operationId": "admin_test_ai_provider_api_v1_admin_ai_test_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAiTestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Test Ai Provider",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/announcements": {
+      "get": {
+        "description": "List all scheduled and historical bilingual announcements (A10).",
+        "operationId": "admin_list_announcements_api_v1_admin_announcements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminAnnouncementItem"
+                  },
+                  "title": "Response Admin List Announcements Api V1 Admin Announcements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Announcements",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Create a scheduled bilingual banner announcement (A10).",
+        "operationId": "admin_create_announcement_api_v1_admin_announcements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminAnnouncementCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Create Announcement",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{announcement_id}": {
+      "delete": {
+        "description": "Delete an announcement banner (A10).",
+        "operationId": "admin_delete_announcement_api_v1_admin_announcements__announcement_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "announcement_id",
+            "required": true,
+            "schema": {
+              "title": "Announcement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Delete Announcement",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "description": "List append-only audit logs with filters, pagination, and streaming CSV export (A4).",
+        "operationId": "admin_audit_logs_api_v1_admin_audit_logs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "actor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAuditLogListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Audit Logs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/auth/change-password": {
       "post": {
         "description": "Change admin password using either a pre-auth token (first login) or admin access token.",
@@ -3546,6 +6680,1716 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "summary": "Admin Totp Verify",
         "tags": [
           "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/content/laws": {
+      "get": {
+        "description": "List ingested law names with section counts and source URLs (A7).",
+        "operationId": "admin_list_laws_api_v1_admin_content_laws_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminLawSummaryItem"
+                  },
+                  "title": "Response Admin List Laws Api V1 Admin Content Laws Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Laws",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/content/laws/ingest": {
+      "post": {
+        "description": "Ingest and embed a law JSON payload using the shared corpus ingest service (A7).",
+        "operationId": "admin_ingest_law_json_api_v1_admin_content_laws_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLawIngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Ingest Law Json",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/content/{kind}": {
+      "get": {
+        "description": "List curated content items for admin editing (A7).",
+        "operationId": "admin_list_content_api_v1_admin_content__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "glossary",
+                "rights_card",
+                "checklist",
+                "aid_contact"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "te"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewed",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewed"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminContentItemResponse"
+                  },
+                  "title": "Response Admin List Content Api V1 Admin Content  Kind  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Content",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Create a bilingual curated content entry with a reviewed flag (A7).",
+        "operationId": "admin_create_content_api_v1_admin_content__kind__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "glossary",
+                "rights_card",
+                "checklist",
+                "aid_contact"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminContentCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentItemResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Create Content",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/content/{kind}/{item_id}": {
+      "delete": {
+        "description": "Delete a curated content entry (A7).",
+        "operationId": "admin_delete_content_api_v1_admin_content__kind___item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "glossary",
+                "rights_card",
+                "checklist",
+                "aid_contact"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Delete Content",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Update a curated content entry and/or its reviewed status (A7).",
+        "operationId": "admin_update_content_api_v1_admin_content__kind___item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "glossary",
+                "rights_card",
+                "checklist",
+                "aid_contact"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminContentUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentItemResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Update Content",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/feedback": {
+      "get": {
+        "description": "List thumbs-down and reported answers (question, answer, cited sources only) (A11).",
+        "operationId": "admin_list_feedback_api_v1_admin_feedback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "resolved",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resolved"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedbackListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Feedback",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/feedback/{message_id}/resolve": {
+      "post": {
+        "description": "Mark a thumbs-down or reported answer as resolved (A11).",
+        "operationId": "admin_resolve_feedback_api_v1_admin_feedback__message_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminFeedbackResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Resolve Feedback",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/flags": {
+      "get": {
+        "description": "List all runtime feature flags (A9).",
+        "operationId": "admin_list_flags_api_v1_admin_flags_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminFeatureFlagItem"
+                  },
+                  "title": "Response Admin List Flags Api V1 Admin Flags Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Flags",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/flags/{key}": {
+      "patch": {
+        "description": "Toggle a runtime feature flag and clear the 30s cache (A9).",
+        "operationId": "admin_update_flag_api_v1_admin_flags__key__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminFlagUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Update Flag",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/lawyers/pending": {
+      "get": {
+        "description": "Return paginated queue of lawyer profiles for verification review (A3).",
+        "operationId": "admin_pending_lawyers_api_v1_admin_lawyers_pending_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "verification_status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "title": "Verification Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPendingLawyerListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Pending Lawyers",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/lawyers/{user_id}/decision": {
+      "post": {
+        "description": "Approve, reject (with reason), or revoke a lawyer's verification (A3).",
+        "operationId": "admin_lawyer_decision_api_v1_admin_lawyers__user_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLawyerDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Lawyer Decision",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/logs/errors": {
+      "get": {
+        "description": "List HTTP >= 400 errors and failed jobs (metadata only) (A5).",
+        "operationId": "admin_error_logs_api_v1_admin_logs_errors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminErrorLogsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Error Logs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/logs/llm": {
+      "get": {
+        "description": "List metadata-only LLM usage logs with optional CSV export (A5, A8).",
+        "operationId": "admin_llm_logs_api_v1_admin_logs_llm_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "feature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Feature"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLlmLogListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Llm Logs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/logs/requests": {
+      "get": {
+        "description": "List metadata-only HTTP request logs with optional CSV export (A5).",
+        "operationId": "admin_request_logs_api_v1_admin_logs_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "method",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Method"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path_template",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Path Template"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRequestLogListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Request Logs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/metrics": {
+      "get": {
+        "description": "Return SQL-aggregated platform, job, and LLM metrics with zero user content (A1).",
+        "operationId": "admin_metrics_api_v1_admin_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMetricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Metrics",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/security-events": {
+      "get": {
+        "description": "List security events with filters and optional streaming CSV export (A6).",
+        "operationId": "admin_security_events_api_v1_admin_security_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSecurityEventListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Security Events",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "description": "List runtime site settings (maintenance mode, retention, etc.) (A9, A12).",
+        "operationId": "admin_list_settings_api_v1_admin_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminSiteSettingItem"
+                  },
+                  "title": "Response Admin List Settings Api V1 Admin Settings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Settings",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Update maintenance mode or retention settings (requires recent password) (A9, A12).",
+        "operationId": "admin_update_settings_api_v1_admin_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSettingsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Update Settings",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "description": "List users with search, role/status filters, and server-side pagination (A2).",
+        "operationId": "admin_list_users_api_v1_admin_users_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Users",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}": {
+      "delete": {
+        "description": "Schedule full user data removal in the background and audit initiation + result (A2).",
+        "operationId": "admin_delete_user_api_v1_admin_users__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Delete User",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "description": "Return user metadata and activity counts without exposing any user text (A2).",
+        "operationId": "admin_get_user_api_v1_admin_users__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Get User",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}/force-password-reset": {
+      "post": {
+        "description": "Flag a user account as requiring a password reset (A2).",
+        "operationId": "admin_force_password_reset_api_v1_admin_users__user_id__force_password_reset_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Force Password Reset",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}/reactivate": {
+      "post": {
+        "description": "Reactivate a suspended user account (A2).",
+        "operationId": "admin_reactivate_user_api_v1_admin_users__user_id__reactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Reactivate User",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}/role": {
+      "patch": {
+        "description": "Change a user's role; never change own role or remove the last admin (A2).",
+        "operationId": "admin_change_user_role_api_v1_admin_users__user_id__role_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserRoleUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Change User Role",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}/suspend": {
+      "post": {
+        "description": "Suspend a user account (A2).",
+        "operationId": "admin_suspend_user_api_v1_admin_users__user_id__suspend_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Suspend User",
+        "tags": [
+          "admin"
         ]
       }
     },
