@@ -125,6 +125,12 @@ class Document(Base):
     doc_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
     language: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
     case_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    case_ref: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     file_path: Mapped[str] = mapped_column(String(512), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="uploaded")
     ocr_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -309,6 +315,12 @@ class Message(Base):
         String(36),
         ForeignKey("chats.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
+    )
+    case_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="SET NULL"),
+        nullable=True,
         index=True,
     )
     role: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -613,3 +625,169 @@ class RevokedToken(Base):
         nullable=False,
         index=True,
     )
+
+
+class Case(Base):
+    """Lawyer case workspace grouping documents, hearings, notes, tasks, and evidence (L2)."""
+
+    __tablename__ = "cases"
+    __table_args__ = (Index("ix_cases_owner_status", "owner_id", "status"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    owner_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    case_number: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    court: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    case_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    stage: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    client_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    opposite_party: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="open",
+        server_default="open",
+        index=True,
+    )
+    tags: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+    )
+
+
+class CaseNote(Base):
+    """Private note attached to a case or a specific document clause (L8)."""
+
+    __tablename__ = "case_notes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    case_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    clause_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("clauses.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+        onupdate=_utcnow,
+    )
+
+
+class Hearing(Base):
+    """Hearing diary entry with reminder offsets for local notifications (L5)."""
+
+    __tablename__ = "hearings"
+    __table_args__ = (Index("ix_hearings_case_date", "case_id", "hearing_date"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    case_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    hearing_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    stage: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    outcome: Mapped[str | None] = mapped_column(Text, nullable=True)
+    next_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reminder_offsets_days: Mapped[list[int]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=lambda: [7, 1, 0],
+    )
+
+
+class CaseTask(Base):
+    """Action item with due date and priority belonging to a case (L9)."""
+
+    __tablename__ = "case_tasks"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    case_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
+    priority: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="medium",
+        server_default="medium",
+    )
+    done: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+
+
+class CaseEvidence(Base):
+    """Exhibit or witness checklist item for a case (L16)."""
+
+    __tablename__ = "case_evidence"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    case_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, default="exhibit")
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="pending",
+        server_default="pending",
+    )
+
+
+class CaseAuthority(Base):
+    """Saved law corpus authority linked to a case (L10)."""
+
+    __tablename__ = "case_authorities"
+    __table_args__ = (
+        UniqueConstraint("case_id", "law_chunk_id", name="uq_case_authority_chunk"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    case_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("cases.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    law_chunk_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("law_chunks.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)

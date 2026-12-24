@@ -837,6 +837,372 @@ Return service liveness status, version, and current UTC time.
 - **Responses:**
   - `200`: Successful Response (`HealthResponse`)
 
+### `GET /api/v1/lawyer/cases`
+
+**List Cases**
+
+List owned cases with search, status/stage/tag filters, and pagination (L2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `q` (query), `status` (query), `stage` (query), `tag` (query), `page` (query), `page_size` (query)
+- **Responses:**
+  - `200`: Successful Response (`CaseListResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases`
+
+**Create Case**
+
+Create a new case workspace owned by the authenticated verified lawyer (L2).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `CaseCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`CaseResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}`
+
+**Get Case**
+
+Return one owned case or 404 if absent/owned by another lawyer (L2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`CaseResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/lawyer/cases/{case_id}`
+
+**Update Case**
+
+Update fields on an owned case (L2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`CaseResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/lawyer/cases/{case_id}`
+
+**Delete Case**
+
+Delete an owned case with explicit confirm=true; keeps documents by default (L2).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `confirm` (query), `delete_documents` (query)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/authorities`
+
+**List Authorities**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (array of `CaseAuthorityResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/authorities`
+
+**Add Authority**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseAuthorityCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`CaseAuthorityResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/lawyer/cases/{case_id}/authorities/{authority_id}`
+
+**Delete Authority**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `authority_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/documents`
+
+**List Case Documents**
+
+List documents linked to an owned case (L3).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (array of `DocumentListItem`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/documents`
+
+**Upload Case Document**
+
+Upload a new document directly into a case reusing the citizen pipeline (L3).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `multipart/form-data` → `Body_upload_case_document_api_v1_lawyer_cases__case_id__documents_post`
+- **Responses:**
+  - `202`: Successful Response (`DocumentUploadResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/documents/link`
+
+**Link Existing Document To Case**
+
+Link an existing owned document into a case (L3).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `LinkDocumentRequest`
+- **Responses:**
+  - `200`: Successful Response (`object`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/evidence`
+
+**List Evidence**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (array of `CaseEvidenceResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/evidence`
+
+**Create Evidence**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseEvidenceCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`CaseEvidenceResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/lawyer/cases/{case_id}/evidence/{evidence_id}`
+
+**Update Evidence**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `evidence_id` (path, required)
+- **Request body:** `application/json` → `CaseEvidenceUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`CaseEvidenceResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/lawyer/cases/{case_id}/evidence/{evidence_id}`
+
+**Delete Evidence**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `evidence_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/hearings`
+
+**List Hearings**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (array of `HearingResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/hearings`
+
+**Create Hearing**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `HearingCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`HearingResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/lawyer/cases/{case_id}/hearings/{hearing_id}`
+
+**Update Hearing**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `hearing_id` (path, required)
+- **Request body:** `application/json` → `HearingUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`HearingResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/lawyer/cases/{case_id}/hearings/{hearing_id}`
+
+**Delete Hearing**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `hearing_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/notes`
+
+**List Notes**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (array of `CaseNoteResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/notes`
+
+**Create Note**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseNoteCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`CaseNoteResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/lawyer/cases/{case_id}/notes/{note_id}`
+
+**Update Note**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `note_id` (path, required)
+- **Request body:** `application/json` → `CaseNoteUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`CaseNoteResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/lawyer/cases/{case_id}/notes/{note_id}`
+
+**Delete Note**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `note_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/tasks`
+
+**List Tasks**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (array of `CaseTaskResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/lawyer/cases/{case_id}/tasks`
+
+**Create Task**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Request body:** `application/json` → `CaseTaskCreateRequest`
+- **Responses:**
+  - `201`: Successful Response (`CaseTaskResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `PATCH /api/v1/lawyer/cases/{case_id}/tasks/{task_id}`
+
+**Update Task**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `task_id` (path, required)
+- **Request body:** `application/json` → `CaseTaskUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`CaseTaskResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `DELETE /api/v1/lawyer/cases/{case_id}/tasks/{task_id}`
+
+**Delete Task**
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required), `task_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/cases/{case_id}/timeline`
+
+**Get Lawyer Case Timeline**
+
+Reuse services/timeline.py and add hearings, filings, and case notes (L7).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `case_id` (path, required)
+- **Responses:**
+  - `200`: Successful Response (`LawyerTimelineResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/dashboard`
+
+**Lawyer Dashboard**
+
+Return operational counts for the verified lawyer's dashboard (L2, L5, L9).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`LawyerDashboardResponse`)
+
+### `GET /api/v1/lawyer/hearings/upcoming`
+
+**Upcoming Hearings**
+
+List upcoming hearings across all owned cases for the next N days (default 30) (L5).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `days` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `HearingResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/profile`
+
+**Get Lawyer Profile**
+
+Return the verified lawyer's Bar Council profile (L1).
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`LawyerProfileResponse`)
+
+### `PATCH /api/v1/lawyer/profile`
+
+**Update Lawyer Profile**
+
+Update editable lawyer profile fields without changing verification status (L1).
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `LawyerProfileUpdateRequest`
+- **Responses:**
+  - `200`: Successful Response (`LawyerProfileResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `GET /api/v1/lawyer/search/law`
+
+**Search Law Corpus**
+
+Hybrid keyword + section + vector search over the shared law corpus (L10).
+
+- **Auth:** Bearer JWT
+- **Parameters:** `q` (query, required), `section` (query), `limit` (query)
+- **Responses:**
+  - `200`: Successful Response (array of `LawSearchResultItem`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `GET /api/v1/me`
 
 **Get Me**
@@ -1418,6 +1784,15 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `expires_in` | `integer` | yes |
 | `user` | `UserResponse` | yes |
 
+### `Body_upload_case_document_api_v1_lawyer_cases__case_id__documents_post`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `file` | `string` | yes |
+| `title` | `string` | `null` | no |
+| `doc_type` | `string` | `null` | no |
+| `language` | `string` | `null` | no |
+
 ### `Body_upload_document_api_v1_documents_post`
 
 | Field | Type | Required |
@@ -1428,6 +1803,146 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `case_id` | `string` | `null` | no |
 | `language` | `string` | `null` | no |
 
+### `CaseAuthorityCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `law_chunk_id` | `string` | yes |
+| `note` | `string` | `null` | no |
+
+### `CaseAuthorityResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `case_id` | `string` | yes |
+| `law_chunk_id` | `string` | yes |
+| `law_name` | `string` | yes |
+| `section` | `string` | yes |
+| `text` | `string` | yes |
+| `source_url` | `string` | yes |
+| `note` | `string` | `null` | no |
+
+### `CaseCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | `string` | yes |
+| `case_number` | `string` | `null` | no |
+| `court` | `string` | `null` | no |
+| `case_type` | `string` | `null` | no |
+| `stage` | `string` | `null` | no |
+| `client_name` | `string` | `null` | no |
+| `opposite_party` | `string` | `null` | no |
+| `status` | `string` | no |
+| `tags` | array of `string` | no |
+
+### `CaseEvidenceCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `kind` | `string` | no |
+| `title` | `string` | yes |
+| `status` | `string` | no |
+
+### `CaseEvidenceResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `case_id` | `string` | yes |
+| `kind` | `string` | yes |
+| `title` | `string` | yes |
+| `status` | `string` | yes |
+
+### `CaseEvidenceUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `kind` | `string` | `null` | no |
+| `title` | `string` | `null` | no |
+| `status` | `string` | `null` | no |
+
+### `CaseListResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `items` | array of `CaseResponse` | yes |
+| `total` | `integer` | yes |
+| `page` | `integer` | yes |
+| `page_size` | `integer` | yes |
+
+### `CaseNoteCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `body` | `string` | yes |
+| `clause_id` | `string` | `null` | no |
+
+### `CaseNoteResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `case_id` | `string` | yes |
+| `clause_id` | `string` | `null` | no |
+| `body` | `string` | yes |
+| `created_at` | `string` | yes |
+| `updated_at` | `string` | yes |
+
+### `CaseNoteUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `body` | `string` | yes |
+
+### `CaseResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `owner_id` | `string` | yes |
+| `title` | `string` | yes |
+| `case_number` | `string` | `null` | no |
+| `court` | `string` | `null` | no |
+| `case_type` | `string` | `null` | no |
+| `stage` | `string` | `null` | no |
+| `client_name` | `string` | `null` | no |
+| `opposite_party` | `string` | `null` | no |
+| `status` | `string` | yes |
+| `tags` | array of `string` | yes |
+| `created_at` | `string` | yes |
+| `document_count` | `integer` | no |
+| `next_hearing_date` | `string` | `null` | no |
+
+### `CaseTaskCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | `string` | yes |
+| `due_date` | `string` | `null` | no |
+| `priority` | `string` | no |
+
+### `CaseTaskResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `case_id` | `string` | yes |
+| `title` | `string` | yes |
+| `due_date` | `string` | `null` | no |
+| `priority` | `string` | yes |
+| `done` | `boolean` | yes |
+
+### `CaseTaskUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | `string` | `null` | no |
+| `due_date` | `string` | `null` | no |
+| `priority` | `string` | `null` | no |
+| `done` | `boolean` | `null` | no |
+
 ### `CaseTimelineResponse`
 
 | Field | Type | Required |
@@ -1436,6 +1951,20 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `document_count` | `integer` | yes |
 | `events` | array of `TimelineEvent` | no |
 | `undated_events` | array of `TimelineEvent` | no |
+
+### `CaseUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | `string` | `null` | no |
+| `case_number` | `string` | `null` | no |
+| `court` | `string` | `null` | no |
+| `case_type` | `string` | `null` | no |
+| `stage` | `string` | `null` | no |
+| `client_name` | `string` | `null` | no |
+| `opposite_party` | `string` | `null` | no |
+| `status` | `string` | `null` | no |
+| `tags` | array of `string` | `null` | no |
 
 ### `ChatAnswerResponse`
 
@@ -1712,6 +2241,43 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `version` | `string` | yes |
 | `time` | `string` | yes |
 
+### `HearingCreateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `hearing_date` | `string` | yes |
+| `stage` | `string` | `null` | no |
+| `outcome` | `string` | `null` | no |
+| `next_date` | `string` | `null` | no |
+| `notes` | `string` | `null` | no |
+| `reminder_offsets_days` | array of `integer` | no |
+
+### `HearingResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | `string` | yes |
+| `case_id` | `string` | yes |
+| `case_title` | `string` | `null` | no |
+| `hearing_date` | `string` | yes |
+| `stage` | `string` | `null` | no |
+| `outcome` | `string` | `null` | no |
+| `next_date` | `string` | `null` | no |
+| `notes` | `string` | `null` | no |
+| `reminder_offsets_days` | array of `integer` | yes |
+| `reminder_times` | array of `string` | yes |
+
+### `HearingUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `hearing_date` | `string` | `null` | no |
+| `stage` | `string` | `null` | no |
+| `outcome` | `string` | `null` | no |
+| `next_date` | `string` | `null` | no |
+| `notes` | `string` | `null` | no |
+| `reminder_offsets_days` | array of `integer` | `null` | no |
+
 ### `JobSummary`
 
 | Field | Type | Required |
@@ -1721,6 +2287,51 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `status` | `string` | yes |
 | `error` | `string` | `null` | no |
 | `updated_at` | `string` | yes |
+
+### `LawSearchResultItem`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `law_chunk_id` | `string` | yes |
+| `law_name` | `string` | yes |
+| `section` | `string` | yes |
+| `text` | `string` | yes |
+| `source_url` | `string` | yes |
+| `score` | `number` | yes |
+
+### `LawyerDashboardResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `open_cases` | `integer` | yes |
+| `hearings_this_week` | `integer` | yes |
+| `overdue_tasks` | `integer` | yes |
+| `documents_processing` | `integer` | yes |
+
+### `LawyerProfileResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `user_id` | `string` | yes |
+| `full_name` | `string` | yes |
+| `enrolment_no` | `string` | yes |
+| `state_bar_council` | `string` | yes |
+| `practice_areas` | array of `string` | yes |
+| `courts` | array of `string` | yes |
+| `languages` | array of `string` | yes |
+| `verification_status` | `string` | yes |
+| `verified_at` | `string` | `null` | no |
+| `rejection_reason` | `string` | `null` | no |
+
+### `LawyerProfileUpdateRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `full_name` | `string` | `null` | no |
+| `state_bar_council` | `string` | `null` | no |
+| `practice_areas` | array of `string` | `null` | no |
+| `courts` | array of `string` | `null` | no |
+| `languages` | array of `string` | `null` | no |
 
 ### `LawyerRegisterRequest`
 
@@ -1736,6 +2347,34 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `languages` | array of `string` | no |
 | `language` | `string` | no |
 | `text_size` | `string` | no |
+
+### `LawyerTimelineEvent`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `event_type` | `string` | yes |
+| `date` | `string` | `null` | no |
+| `title` | `string` | yes |
+| `context` | `string` | no |
+| `document_id` | `string` | `null` | no |
+| `document_title` | `string` | `null` | no |
+| `confirmed` | `boolean` | `null` | no |
+
+### `LawyerTimelineResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `case_id` | `string` | yes |
+| `title` | `string` | yes |
+| `document_count` | `integer` | yes |
+| `events` | array of `LawyerTimelineEvent` | yes |
+| `undated_events` | array of `LawyerTimelineEvent` | yes |
+
+### `LinkDocumentRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `document_id` | `string` | yes |
 
 ### `LoginRequest`
 
@@ -3881,6 +4520,53 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "AuthResponse",
         "type": "object"
       },
+      "Body_upload_case_document_api_v1_lawyer_cases__case_id__documents_post": {
+        "properties": {
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "file": {
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_case_document_api_v1_lawyer_cases__case_id__documents_post",
+        "type": "object"
+      },
       "Body_upload_document_api_v1_documents_post": {
         "properties": {
           "case_id": {
@@ -3939,6 +4625,684 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "Body_upload_document_api_v1_documents_post",
         "type": "object"
       },
+      "CaseAuthorityCreateRequest": {
+        "properties": {
+          "law_chunk_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Law Chunk Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "law_chunk_id"
+        ],
+        "title": "CaseAuthorityCreateRequest",
+        "type": "object"
+      },
+      "CaseAuthorityResponse": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "law_chunk_id": {
+            "title": "Law Chunk Id",
+            "type": "string"
+          },
+          "law_name": {
+            "title": "Law Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "law_chunk_id",
+          "law_name",
+          "section",
+          "text",
+          "source_url"
+        ],
+        "title": "CaseAuthorityResponse",
+        "type": "object"
+      },
+      "CaseCreateRequest": {
+        "properties": {
+          "case_number": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Type"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "opposite_party": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "closed",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CaseCreateRequest",
+        "type": "object"
+      },
+      "CaseEvidenceCreateRequest": {
+        "properties": {
+          "kind": {
+            "default": "exhibit",
+            "enum": [
+              "exhibit",
+              "witness"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "default": "pending",
+            "maxLength": 32,
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CaseEvidenceCreateRequest",
+        "type": "object"
+      },
+      "CaseEvidenceResponse": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "kind",
+          "title",
+          "status"
+        ],
+        "title": "CaseEvidenceResponse",
+        "type": "object"
+      },
+      "CaseEvidenceUpdateRequest": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "exhibit",
+                  "witness"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CaseEvidenceUpdateRequest",
+        "type": "object"
+      },
+      "CaseListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaseResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "CaseListResponse",
+        "type": "object"
+      },
+      "CaseNoteCreateRequest": {
+        "properties": {
+          "body": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "clause_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Id"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "CaseNoteCreateRequest",
+        "type": "object"
+      },
+      "CaseNoteResponse": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "clause_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "body",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CaseNoteResponse",
+        "type": "object"
+      },
+      "CaseNoteUpdateRequest": {
+        "properties": {
+          "body": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "CaseNoteUpdateRequest",
+        "type": "object"
+      },
+      "CaseResponse": {
+        "properties": {
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Type"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_count": {
+            "default": 0,
+            "title": "Document Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "next_hearing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Hearing Date"
+          },
+          "opposite_party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "owner_id",
+          "title",
+          "status",
+          "tags",
+          "created_at"
+        ],
+        "title": "CaseResponse",
+        "type": "object"
+      },
+      "CaseTaskCreateRequest": {
+        "properties": {
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "priority": {
+            "default": "medium",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CaseTaskCreateRequest",
+        "type": "object"
+      },
+      "CaseTaskResponse": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "title",
+          "priority",
+          "done"
+        ],
+        "title": "CaseTaskResponse",
+        "type": "object"
+      },
+      "CaseTaskUpdateRequest": {
+        "properties": {
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CaseTaskUpdateRequest",
+        "type": "object"
+      },
       "CaseTimelineResponse": {
         "description": "Response body for GET /api/v1/cases/{case_id}/timeline.",
         "properties": {
@@ -3970,6 +5334,127 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "document_count"
         ],
         "title": "CaseTimelineResponse",
+        "type": "object"
+      },
+      "CaseUpdateRequest": {
+        "properties": {
+          "case_number": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Type"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "opposite_party": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "closed",
+                  "archived"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CaseUpdateRequest",
         "type": "object"
       },
       "ChatAnswerResponse": {
@@ -5269,6 +6754,248 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "HealthResponse",
         "type": "object"
       },
+      "HearingCreateRequest": {
+        "properties": {
+          "hearing_date": {
+            "format": "date",
+            "title": "Hearing Date",
+            "type": "string"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reminder_offsets_days": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Reminder Offsets Days",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "hearing_date"
+        ],
+        "title": "HearingCreateRequest",
+        "type": "object"
+      },
+      "HearingResponse": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Title"
+          },
+          "hearing_date": {
+            "format": "date",
+            "title": "Hearing Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reminder_offsets_days": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Reminder Offsets Days",
+            "type": "array"
+          },
+          "reminder_times": {
+            "items": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "title": "Reminder Times",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "hearing_date",
+          "reminder_offsets_days",
+          "reminder_times"
+        ],
+        "title": "HearingResponse",
+        "type": "object"
+      },
+      "HearingUpdateRequest": {
+        "properties": {
+          "hearing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hearing Date"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reminder_offsets_days": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Offsets Days"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "title": "HearingUpdateRequest",
+        "type": "object"
+      },
       "JobSummary": {
         "description": "Status snapshot for a document processing job.",
         "properties": {
@@ -5308,6 +7035,228 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "updated_at"
         ],
         "title": "JobSummary",
+        "type": "object"
+      },
+      "LawSearchResultItem": {
+        "properties": {
+          "law_chunk_id": {
+            "title": "Law Chunk Id",
+            "type": "string"
+          },
+          "law_name": {
+            "title": "Law Name",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "law_chunk_id",
+          "law_name",
+          "section",
+          "text",
+          "source_url",
+          "score"
+        ],
+        "title": "LawSearchResultItem",
+        "type": "object"
+      },
+      "LawyerDashboardResponse": {
+        "properties": {
+          "documents_processing": {
+            "title": "Documents Processing",
+            "type": "integer"
+          },
+          "hearings_this_week": {
+            "title": "Hearings This Week",
+            "type": "integer"
+          },
+          "open_cases": {
+            "title": "Open Cases",
+            "type": "integer"
+          },
+          "overdue_tasks": {
+            "title": "Overdue Tasks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open_cases",
+          "hearings_this_week",
+          "overdue_tasks",
+          "documents_processing"
+        ],
+        "title": "LawyerDashboardResponse",
+        "type": "object"
+      },
+      "LawyerProfileResponse": {
+        "description": "Authenticated lawyer's Bar Council profile and verification status.",
+        "properties": {
+          "courts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Courts",
+            "type": "array"
+          },
+          "enrolment_no": {
+            "title": "Enrolment No",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "practice_areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Practice Areas",
+            "type": "array"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "state_bar_council": {
+            "title": "State Bar Council",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "verification_status": {
+            "title": "Verification Status",
+            "type": "string"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name",
+          "enrolment_no",
+          "state_bar_council",
+          "practice_areas",
+          "courts",
+          "languages",
+          "verification_status"
+        ],
+        "title": "LawyerProfileResponse",
+        "type": "object"
+      },
+      "LawyerProfileUpdateRequest": {
+        "description": "Editable fields on a lawyer profile (cannot change verification_status).",
+        "properties": {
+          "courts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courts"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languages"
+          },
+          "practice_areas": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practice Areas"
+          },
+          "state_bar_council": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Bar Council"
+          }
+        },
+        "title": "LawyerProfileUpdateRequest",
         "type": "object"
       },
       "LawyerRegisterRequest": {
@@ -5391,6 +7340,134 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "state_bar_council"
         ],
         "title": "LawyerRegisterRequest",
+        "type": "object"
+      },
+      "LawyerTimelineEvent": {
+        "properties": {
+          "confirmed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed"
+          },
+          "context": {
+            "default": "",
+            "title": "Context",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Title"
+          },
+          "event_type": {
+            "enum": [
+              "document",
+              "filing",
+              "deadline",
+              "hearing",
+              "note"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_type",
+          "title"
+        ],
+        "title": "LawyerTimelineEvent",
+        "type": "object"
+      },
+      "LawyerTimelineResponse": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "document_count": {
+            "title": "Document Count",
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/LawyerTimelineEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "undated_events": {
+            "items": {
+              "$ref": "#/components/schemas/LawyerTimelineEvent"
+            },
+            "title": "Undated Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "title",
+          "document_count",
+          "events",
+          "undated_events"
+        ],
+        "title": "LawyerTimelineResponse",
+        "type": "object"
+      },
+      "LinkDocumentRequest": {
+        "properties": {
+          "document_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Document Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "LinkDocumentRequest",
         "type": "object"
       },
       "LoginRequest": {
@@ -9757,6 +11834,1826 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "summary": "Health Check",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases": {
+      "get": {
+        "description": "List owned cases with search, status/stage/tag filters, and pagination (L2).",
+        "operationId": "list_cases_api_v1_lawyer_cases_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Cases",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "description": "Create a new case workspace owned by the authenticated verified lawyer (L2).",
+        "operationId": "create_case_api_v1_lawyer_cases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Case",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}": {
+      "delete": {
+        "description": "Delete an owned case with explicit confirm=true; keeps documents by default (L2).",
+        "operationId": "delete_case_api_v1_lawyer_cases__case_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "confirm",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Confirm",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "delete_documents",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Delete Documents",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Case",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "get": {
+        "description": "Return one owned case or 404 if absent/owned by another lawyer (L2).",
+        "operationId": "get_case_api_v1_lawyer_cases__case_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Case",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "description": "Update fields on an owned case (L2).",
+        "operationId": "update_case_api_v1_lawyer_cases__case_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Case",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/authorities": {
+      "get": {
+        "operationId": "list_authorities_api_v1_lawyer_cases__case_id__authorities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseAuthorityResponse"
+                  },
+                  "title": "Response List Authorities Api V1 Lawyer Cases  Case Id  Authorities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Authorities",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "operationId": "add_authority_api_v1_lawyer_cases__case_id__authorities_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseAuthorityCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAuthorityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Authority",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/authorities/{authority_id}": {
+      "delete": {
+        "operationId": "delete_authority_api_v1_lawyer_cases__case_id__authorities__authority_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "authority_id",
+            "required": true,
+            "schema": {
+              "title": "Authority Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Authority",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/documents": {
+      "get": {
+        "description": "List documents linked to an owned case (L3).",
+        "operationId": "list_case_documents_api_v1_lawyer_cases__case_id__documents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentListItem"
+                  },
+                  "title": "Response List Case Documents Api V1 Lawyer Cases  Case Id  Documents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Case Documents",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "description": "Upload a new document directly into a case reusing the citizen pipeline (L3).",
+        "operationId": "upload_case_document_api_v1_lawyer_cases__case_id__documents_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_case_document_api_v1_lawyer_cases__case_id__documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Case Document",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/documents/link": {
+      "post": {
+        "description": "Link an existing owned document into a case (L3).",
+        "operationId": "link_existing_document_to_case_api_v1_lawyer_cases__case_id__documents_link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Link Existing Document To Case Api V1 Lawyer Cases  Case Id  Documents Link Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Existing Document To Case",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/evidence": {
+      "get": {
+        "operationId": "list_evidence_api_v1_lawyer_cases__case_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseEvidenceResponse"
+                  },
+                  "title": "Response List Evidence Api V1 Lawyer Cases  Case Id  Evidence Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Evidence",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "operationId": "create_evidence_api_v1_lawyer_cases__case_id__evidence_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseEvidenceCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseEvidenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Evidence",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/evidence/{evidence_id}": {
+      "delete": {
+        "operationId": "delete_evidence_api_v1_lawyer_cases__case_id__evidence__evidence_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Evidence",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "operationId": "update_evidence_api_v1_lawyer_cases__case_id__evidence__evidence_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseEvidenceUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseEvidenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Evidence",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/hearings": {
+      "get": {
+        "operationId": "list_hearings_api_v1_lawyer_cases__case_id__hearings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HearingResponse"
+                  },
+                  "title": "Response List Hearings Api V1 Lawyer Cases  Case Id  Hearings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Hearings",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "operationId": "create_hearing_api_v1_lawyer_cases__case_id__hearings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HearingCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Hearing",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/hearings/{hearing_id}": {
+      "delete": {
+        "operationId": "delete_hearing_api_v1_lawyer_cases__case_id__hearings__hearing_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hearing_id",
+            "required": true,
+            "schema": {
+              "title": "Hearing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Hearing",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "operationId": "update_hearing_api_v1_lawyer_cases__case_id__hearings__hearing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hearing_id",
+            "required": true,
+            "schema": {
+              "title": "Hearing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HearingUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Hearing",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/notes": {
+      "get": {
+        "operationId": "list_notes_api_v1_lawyer_cases__case_id__notes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseNoteResponse"
+                  },
+                  "title": "Response List Notes Api V1 Lawyer Cases  Case Id  Notes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Notes",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "operationId": "create_note_api_v1_lawyer_cases__case_id__notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseNoteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseNoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Note",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/notes/{note_id}": {
+      "delete": {
+        "operationId": "delete_note_api_v1_lawyer_cases__case_id__notes__note_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Note",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "operationId": "update_note_api_v1_lawyer_cases__case_id__notes__note_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseNoteUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseNoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Note",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/tasks": {
+      "get": {
+        "operationId": "list_tasks_api_v1_lawyer_cases__case_id__tasks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseTaskResponse"
+                  },
+                  "title": "Response List Tasks Api V1 Lawyer Cases  Case Id  Tasks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Tasks",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "post": {
+        "operationId": "create_task_api_v1_lawyer_cases__case_id__tasks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseTaskCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Task",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/tasks/{task_id}": {
+      "delete": {
+        "operationId": "delete_task_api_v1_lawyer_cases__case_id__tasks__task_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Task",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "operationId": "update_task_api_v1_lawyer_cases__case_id__tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseTaskUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Task",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/cases/{case_id}/timeline": {
+      "get": {
+        "description": "Reuse services/timeline.py and add hearings, filings, and case notes (L7).",
+        "operationId": "get_lawyer_case_timeline_api_v1_lawyer_cases__case_id__timeline_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawyerTimelineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Lawyer Case Timeline",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/dashboard": {
+      "get": {
+        "description": "Return operational counts for the verified lawyer's dashboard (L2, L5, L9).",
+        "operationId": "lawyer_dashboard_api_v1_lawyer_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawyerDashboardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lawyer Dashboard",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/hearings/upcoming": {
+      "get": {
+        "description": "List upcoming hearings across all owned cases for the next N days (default 30) (L5).",
+        "operationId": "upcoming_hearings_api_v1_lawyer_hearings_upcoming_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HearingResponse"
+                  },
+                  "title": "Response Upcoming Hearings Api V1 Lawyer Hearings Upcoming Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upcoming Hearings",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/profile": {
+      "get": {
+        "description": "Return the verified lawyer's Bar Council profile (L1).",
+        "operationId": "get_lawyer_profile_api_v1_lawyer_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawyerProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Lawyer Profile",
+        "tags": [
+          "lawyer"
+        ]
+      },
+      "patch": {
+        "description": "Update editable lawyer profile fields without changing verification status (L1).",
+        "operationId": "update_lawyer_profile_api_v1_lawyer_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LawyerProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawyerProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Lawyer Profile",
+        "tags": [
+          "lawyer"
+        ]
+      }
+    },
+    "/api/v1/lawyer/search/law": {
+      "get": {
+        "description": "Hybrid keyword + section + vector search over the shared law corpus (L10).",
+        "operationId": "search_law_corpus_api_v1_lawyer_search_law_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "section",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LawSearchResultItem"
+                  },
+                  "title": "Response Search Law Corpus Api V1 Lawyer Search Law Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Law Corpus",
+        "tags": [
+          "lawyer"
         ]
       }
     },

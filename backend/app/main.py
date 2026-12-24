@@ -21,6 +21,7 @@ from app.api.documents import router as documents_router
 from app.api.drafts import router as drafts_router
 from app.api.files import router as files_router
 from app.api.health import router as health_router
+from app.api.lawyer import router as lawyer_router
 from app.api.public import router as public_router
 from app.core.config import get_settings
 from app.core.database import get_db, get_session_factory
@@ -133,6 +134,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_read_router, prefix="/api/v1")
     app.include_router(admin_write_router, prefix="/api/v1")
     app.include_router(auth_router, prefix="/api/v1")
+    app.include_router(lawyer_router, prefix="/api/v1")
     app.include_router(documents_router, prefix="/api/v1")
     app.include_router(compare_router, prefix="/api/v1")
     app.include_router(chat_router, prefix="/api/v1")
