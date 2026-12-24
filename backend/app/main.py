@@ -106,6 +106,9 @@ def create_app() -> FastAPI:
             response = await call_next(request)
 
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         latency_ms = (time.perf_counter() - started) * 1000
 
         route = request.scope.get("route")
