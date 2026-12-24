@@ -2,6 +2,7 @@
 
 from app.models.entities import (
     EMBEDDING_DIMENSIONS,
+    AdminRecoveryCode,
     Analysis,
     Announcement,
     AuditLog,
@@ -19,6 +20,7 @@ from app.models.entities import (
     LlmUsage,
     Message,
     RequestLog,
+    RevokedToken,
     SecurityEvent,
     SiteSetting,
     User,
@@ -26,6 +28,7 @@ from app.models.entities import (
 
 __all__ = [
     "EMBEDDING_DIMENSIONS",
+    "AdminRecoveryCode",
     "Analysis",
     "Announcement",
     "AuditLog",
@@ -43,6 +46,7 @@ __all__ = [
     "LlmUsage",
     "Message",
     "RequestLog",
+    "RevokedToken",
     "SecurityEvent",
     "SiteSetting",
     "User",

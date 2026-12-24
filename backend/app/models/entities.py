@@ -584,3 +584,32 @@ class SecurityEvent(Base):
         default=_utcnow,
         index=True,
     )
+
+
+class AdminRecoveryCode(Base):
+    """Single-use Argon2-hashed 2FA recovery code for an admin user (R3)."""
+
+    __tablename__ = "admin_recovery_codes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    code_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RevokedToken(Base):
+    """Denylist of logged-out admin JWT token IDs kept until expiry (R3)."""
+
+    __tablename__ = "revoked_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        index=True,
+    )

@@ -190,7 +190,12 @@ def login(
 
     normalized_email = payload.email.strip().lower()
     user = db.scalar(select(User).where(User.email == normalized_email))
-    if user is None or not verify_password(payload.password, user.password_hash):
+    # Admin accounts must use /admin/auth/login (2FA); return identical error here.
+    if (
+        user is None
+        or user.role == "admin"
+        or not verify_password(payload.password, user.password_hash)
+    ):
         record_security_event(
             db,
             "login_failed",

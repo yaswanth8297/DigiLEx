@@ -107,6 +107,19 @@ REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM <app_db_user>;
 GRANT SELECT, INSERT ON audit_logs TO <app_db_user>;
 ```
 
+### First Admin Account & TOTP Key (v2 R3)
+Never commit admin passwords or `TOTP_ENCRYPTION_KEY` to Git.
+
+1. Generate a Fernet key once and save it as `TOTP_ENCRYPTION_KEY` in Render (startup fails in non-local environments if missing):
+   ```powershell
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+2. Set `ADMIN_EMAIL` and `ADMIN_INITIAL_PASSWORD` (at least 12 characters) in your local `.env` or temporarily in the Render shell, then run the bootstrap script once:
+   ```bash
+   python scripts/create_admin.py
+   ```
+3. Sign in at `/admin/login` — you will be forced to change the password, scan a QR code to enable TOTP 2FA, and save your 10 single-use recovery codes. Remove `ADMIN_INITIAL_PASSWORD` from the environment after bootstrapping.
+
 ---
 
 ## 4. Keep-Warm Monitoring — UptimeRobot

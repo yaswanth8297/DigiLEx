@@ -15,7 +15,7 @@ from app.api.deps import get_embeddings, get_llm, get_storage
 from app.api.public import invalidate_public_stats_cache
 from app.core.config import Settings, get_settings
 from app.core.database import Base, get_db
-from app.core.rate_limit import ai_rate_limiter, login_rate_limiter
+from app.core.rate_limit import admin_login_rate_limiter, ai_rate_limiter, login_rate_limiter
 from app.main import app
 from app.services.embeddings import LocalHashEmbeddingProvider
 from app.services.llm import DisabledLLMProvider
@@ -82,6 +82,7 @@ def client(
 ) -> Generator[TestClient, None, None]:
     """Return a TestClient wired to isolated DB, storage, and settings."""
     login_rate_limiter.reset()
+    admin_login_rate_limiter.reset()
     ai_rate_limiter.reset()
     invalidate_runtime_caches()
     invalidate_public_stats_cache()
@@ -117,6 +118,7 @@ def client(
     finally:
         app.dependency_overrides.clear()
         login_rate_limiter.reset()
+        admin_login_rate_limiter.reset()
         ai_rate_limiter.reset()
         invalidate_runtime_caches()
         invalidate_public_stats_cache()

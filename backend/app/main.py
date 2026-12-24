@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
+from app.api.admin_auth import router as admin_auth_router
 from app.api.auth import router as auth_router
 from app.api.chat import router as chat_router
 from app.api.compare import router as compare_router
@@ -126,6 +127,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(public_router, prefix="/api/v1")
+    app.include_router(admin_auth_router, prefix="/api/v1")
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(documents_router, prefix="/api/v1")
     app.include_router(compare_router, prefix="/api/v1")

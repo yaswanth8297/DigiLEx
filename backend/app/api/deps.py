@@ -1,6 +1,7 @@
 """Shared FastAPI dependencies for authentication, roles, and services."""
 
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -10,8 +11,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.errors import AppError
-from app.core.security import TokenError, decode_token
-from app.models import LawyerProfile, User
+from app.core.security import TokenError, decode_admin_token, decode_token
+from app.models import LawyerProfile, RevokedToken, User
 from app.services.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.llm import LLMProvider, get_llm_provider
 from app.services.llm_usage import UsageLoggingLLMProvider
@@ -115,3 +116,112 @@ def require_verified_lawyer(
             message="Lawyer verification is pending or has been rejected",
         )
     return current_user
+
+
+def _is_token_revoked(db: Session, jti: str | None) -> bool:
+    if not jti:
+        return False
+    return db.get(RevokedToken, jti) is not None
+
+
+def get_current_admin_pre_auth(
+    request: Request,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> User:
+    """Validate a short-lived admin pre-auth token (for change-password & TOTP only)."""
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise AppError(
+            status_code=401,
+            code="UNAUTHORIZED",
+            message="Admin authentication credentials were not provided",
+        )
+    try:
+        payload = decode_admin_token(credentials.credentials, "admin_pre_auth", settings)
+    except TokenError as exc:
+        raise AppError(status_code=401, code=exc.code, message=exc.message) from exc
+
+    if _is_token_revoked(db, payload.get("jti")):
+        raise AppError(status_code=401, code="TOKEN_REVOKED", message="Token has been revoked")
+
+    user = db.get(User, payload["sub"])
+    if user is None or user.role != "admin":
+        raise AppError(status_code=401, code="UNAUTHORIZED", message="Admin account not found")
+    if user.status == "suspended":
+        raise AppError(
+            status_code=403,
+            code="ACCOUNT_SUSPENDED",
+            message="Your account has been suspended. Please contact support.",
+        )
+    request.state.user_id = user.id
+    request.state.admin_token_payload = payload
+    return user
+
+
+def get_current_admin(
+    request: Request,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> User:
+    """Validate a full 30-minute admin access token (aud=digilex-admin, role=admin)."""
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise AppError(
+            status_code=401,
+            code="UNAUTHORIZED",
+            message="Admin authentication credentials were not provided",
+        )
+    try:
+        payload = decode_admin_token(credentials.credentials, "admin_access", settings)
+    except TokenError as exc:
+        raise AppError(status_code=401, code=exc.code, message=exc.message) from exc
+
+    if _is_token_revoked(db, payload.get("jti")):
+        raise AppError(status_code=401, code="TOKEN_REVOKED", message="Token has been revoked")
+
+    user = db.get(User, payload["sub"])
+    if user is None or user.role != "admin":
+        raise AppError(status_code=401, code="UNAUTHORIZED", message="Admin account not found")
+    if user.status == "suspended":
+        raise AppError(
+            status_code=403,
+            code="ACCOUNT_SUSPENDED",
+            message="Your account has been suspended. Please contact support.",
+        )
+    if user.must_change_password:
+        raise AppError(
+            status_code=403,
+            code="PASSWORD_CHANGE_REQUIRED",
+            message="You must change your password before accessing the admin portal",
+        )
+    if not user.totp_enabled:
+        raise AppError(
+            status_code=403,
+            code="TOTP_SETUP_REQUIRED",
+            message="Two-factor authentication must be enabled before accessing the admin portal",
+        )
+    request.state.user_id = user.id
+    request.state.admin_token_payload = payload
+    return user
+
+
+def require_recent_password(minutes: int = 5) -> Callable[..., User]:
+    """Require the admin to have verified their password within the last N minutes."""
+
+    def _dependency(
+        request: Request,
+        admin: Annotated[User, Depends(get_current_admin)],
+    ) -> User:
+        payload = getattr(request.state, "admin_token_payload", {})
+        pwd_at = payload.get("pwd_at")
+        now_ts = int(datetime.now(UTC).timestamp())
+        if not isinstance(pwd_at, int) or (now_ts - pwd_at) > minutes * 60:
+            raise AppError(
+                status_code=403,
+                code="RECENT_PASSWORD_REQUIRED",
+                message="Please confirm your password again to perform this action",
+            )
+        return admin
+
+    return _dependency

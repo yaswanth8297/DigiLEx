@@ -22,6 +22,72 @@ All error responses use one JSON envelope:
 
 ## Endpoints
 
+### `POST /api/v1/admin/auth/change-password`
+
+**Admin Change Password**
+
+Change admin password using either a pre-auth token (first login) or admin access token.
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminChangePasswordRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminChangePasswordResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/auth/login`
+
+**Admin Login**
+
+Verify admin password with 3/min per-IP & per-account limits and 5-fail lockout.
+
+- **Auth:** Public
+- **Request body:** `application/json` → `AdminLoginRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminPreAuthResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/admin/auth/logout`
+
+**Admin Logout**
+
+Revoke the current admin access token until its expiration.
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`AdminLogoutResponse`)
+
+### `GET /api/v1/admin/auth/me`
+
+**Admin Me**
+
+Return minimal authenticated admin profile metadata.
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`object`)
+
+### `POST /api/v1/admin/auth/totp/setup`
+
+**Admin Totp Setup**
+
+Generate and encrypt a new TOTP secret, returning otpauth URI and QR image.
+
+- **Auth:** Bearer JWT
+- **Responses:**
+  - `200`: Successful Response (`AdminTotpSetupResponse`)
+
+### `POST /api/v1/admin/auth/totp/verify`
+
+**Admin Totp Verify**
+
+Verify TOTP or single-use recovery code and issue a 30-min admin access token.
+
+- **Auth:** Bearer JWT
+- **Request body:** `application/json` → `AdminTotpVerifyRequest`
+- **Responses:**
+  - `200`: Successful Response (`AdminTokenResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `POST /api/v1/auth/lawyer/register`
 
 **Register Lawyer**
@@ -425,6 +491,69 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
   - `200`: Successful Response (`PublicStatsResponse`)
 
 ## Schemas
+
+### `AdminChangePasswordRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `current_password` | `string` | yes |
+| `new_password` | `string` | yes |
+
+### `AdminChangePasswordResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `status` | `string` | no |
+| `pre_auth_token` | `string` | `null` | no |
+| `admin_access_token` | `string` | `null` | no |
+
+### `AdminLoginRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+| `password` | `string` | yes |
+
+### `AdminLogoutResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `status` | `string` | no |
+
+### `AdminPreAuthResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `pre_auth_token` | `string` | yes |
+| `token_type` | `string` | no |
+| `expires_in` | `integer` | yes |
+| `must_change_password` | `boolean` | yes |
+| `totp_enabled` | `boolean` | yes |
+
+### `AdminTokenResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `access_token` | `string` | yes |
+| `token_type` | `string` | no |
+| `expires_in` | `integer` | yes |
+| `email` | `string` | yes |
+| `role` | `string` | no |
+| `recovery_codes` | array of `string` | `null` | no |
+
+### `AdminTotpSetupResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `provisioning_uri` | `string` | yes |
+| `qr_code_data_url` | `string` | yes |
+
+### `AdminTotpVerifyRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `code` | `string` | `null` | no |
+| `recovery_code` | `string` | `null` | no |
 
 ### `AnalysisResponse`
 
@@ -871,6 +1000,237 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 {
   "components": {
     "schemas": {
+      "AdminChangePasswordRequest": {
+        "description": "Payload to change an admin's password (enforces >= 12 chars).",
+        "properties": {
+          "current_password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "AdminChangePasswordRequest",
+        "type": "object"
+      },
+      "AdminChangePasswordResponse": {
+        "description": "Response confirming password change and refreshing pre-auth / pwd_at timestamp.",
+        "properties": {
+          "admin_access_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Access Token"
+          },
+          "pre_auth_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pre Auth Token"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "AdminChangePasswordResponse",
+        "type": "object"
+      },
+      "AdminLoginRequest": {
+        "description": "Initial password-based login request for admins.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "AdminLoginRequest",
+        "type": "object"
+      },
+      "AdminLogoutResponse": {
+        "description": "Logout acknowledgement after revoking the admin token.",
+        "properties": {
+          "status": {
+            "const": "logged_out",
+            "default": "logged_out",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "AdminLogoutResponse",
+        "type": "object"
+      },
+      "AdminPreAuthResponse": {
+        "description": "Short-lived pre-auth token returned after verifying an admin's password.",
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "must_change_password": {
+            "title": "Must Change Password",
+            "type": "boolean"
+          },
+          "pre_auth_token": {
+            "title": "Pre Auth Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "totp_enabled": {
+            "title": "Totp Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pre_auth_token",
+          "expires_in",
+          "must_change_password",
+          "totp_enabled"
+        ],
+        "title": "AdminPreAuthResponse",
+        "type": "object"
+      },
+      "AdminTokenResponse": {
+        "description": "30-minute admin access token with no refresh token and optional one-time recovery codes.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "recovery_codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Codes"
+          },
+          "role": {
+            "const": "admin",
+            "default": "admin",
+            "title": "Role",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "email"
+        ],
+        "title": "AdminTokenResponse",
+        "type": "object"
+      },
+      "AdminTotpSetupResponse": {
+        "description": "Provisioning URI and base64 PNG QR image for authenticator setup.",
+        "properties": {
+          "provisioning_uri": {
+            "title": "Provisioning Uri",
+            "type": "string"
+          },
+          "qr_code_data_url": {
+            "title": "Qr Code Data Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provisioning_uri",
+          "qr_code_data_url"
+        ],
+        "title": "AdminTotpSetupResponse",
+        "type": "object"
+      },
+      "AdminTotpVerifyRequest": {
+        "description": "6-digit TOTP code or single-use recovery code to finish admin login.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "minLength": 6,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "recovery_code": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 6,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Code"
+          }
+        },
+        "title": "AdminTotpVerifyRequest",
+        "type": "object"
+      },
       "AnalysisResponse": {
         "description": "API response for GET /api/v1/documents/{id}/analysis?lang=.",
         "properties": {
@@ -2971,6 +3331,224 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/auth/change-password": {
+      "post": {
+        "description": "Change admin password using either a pre-auth token (first login) or admin access token.",
+        "operationId": "admin_change_password_api_v1_admin_auth_change_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminChangePasswordResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Change Password",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/login": {
+      "post": {
+        "description": "Verify admin password with 3/min per-IP & per-account limits and 5-fail lockout.",
+        "operationId": "admin_login_api_v1_admin_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPreAuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Login",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/logout": {
+      "post": {
+        "description": "Revoke the current admin access token until its expiration.",
+        "operationId": "admin_logout_api_v1_admin_auth_logout_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLogoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Logout",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/me": {
+      "get": {
+        "description": "Return minimal authenticated admin profile metadata.",
+        "operationId": "admin_me_api_v1_admin_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Admin Me Api V1 Admin Auth Me Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Me",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/totp/setup": {
+      "post": {
+        "description": "Generate and encrypt a new TOTP secret, returning otpauth URI and QR image.",
+        "operationId": "admin_totp_setup_api_v1_admin_auth_totp_setup_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTotpSetupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Totp Setup",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/totp/verify": {
+      "post": {
+        "description": "Verify TOTP or single-use recovery code and issue a 30-min admin access token.",
+        "operationId": "admin_totp_verify_api_v1_admin_auth_totp_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTotpVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Totp Verify",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
     "/api/v1/auth/lawyer/register": {
       "post": {
         "description": "Register a lawyer account starting with verification_status='pending' (L1).",
