@@ -6,13 +6,20 @@ import LoadingState from "./components/LoadingState.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
 import CitizenLayout from "./layouts/CitizenLayout.jsx";
-import LawyerLayout from "./layouts/LawyerLayout.jsx";
 import PublicLayout from "./layouts/PublicLayout.jsx";
 import RequireRole from "./layouts/RequireRole.jsx";
 import AddDocumentPage from "./pages/AddDocumentPage.jsx";
 
 const ENABLE_ADMIN = import.meta.env.VITE_ENABLE_ADMIN === "true";
 const AdminRoutes = ENABLE_ADMIN ? lazy(() => import("./admin/AdminRoutes.jsx")) : null;
+
+// Lazy-load the lawyer module so visitors & citizens don't download it on initial load (R13).
+const LawyerLayout = lazy(() => import("./layouts/LawyerLayout.jsx"));
+const LawyerDashboardPage = lazy(() => import("./pages/LawyerDashboardPage.jsx"));
+const LawyerCasesPage = lazy(() => import("./pages/LawyerCasesPage.jsx"));
+const LawyerCaseDetailPage = lazy(() => import("./pages/LawyerCaseDetailPage.jsx"));
+const LawyerCalendarPage = lazy(() => import("./pages/LawyerCalendarPage.jsx"));
+const LawyerLawSearchPage = lazy(() => import("./pages/LawyerLawSearchPage.jsx"));
 import AskPage from "./pages/AskPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
@@ -23,11 +30,6 @@ import DocumentsPage from "./pages/DocumentsPage.jsx";
 import DraftsPage from "./pages/DraftsPage.jsx";
 import ForLawyersPage from "./pages/ForLawyersPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import LawyerCalendarPage from "./pages/LawyerCalendarPage.jsx";
-import LawyerCaseDetailPage from "./pages/LawyerCaseDetailPage.jsx";
-import LawyerCasesPage from "./pages/LawyerCasesPage.jsx";
-import LawyerDashboardPage from "./pages/LawyerDashboardPage.jsx";
-import LawyerLawSearchPage from "./pages/LawyerLawSearchPage.jsx";
 import LawyerRegisterPage from "./pages/LawyerRegisterPage.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -162,20 +164,57 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
 
-          {/* Lawyer routes (verification enforced inside LawyerLayout) */}
+          {/* Lawyer routes (lazy-loaded; verification enforced inside LawyerLayout) */}
           <Route
             path="/lawyer"
             element={
               <RequireRole allowedRoles={["lawyer"]}>
-                <LawyerLayout />
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerLayout />
+                </Suspense>
               </RequireRole>
             }
           >
-            <Route index element={<LawyerDashboardPage />} />
-            <Route path="cases" element={<LawyerCasesPage />} />
-            <Route path="cases/:caseId" element={<LawyerCaseDetailPage />} />
-            <Route path="calendar" element={<LawyerCalendarPage />} />
-            <Route path="search" element={<LawyerLawSearchPage />} />
+            <Route
+              index
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerDashboardPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="cases"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerCasesPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="cases/:caseId"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerCaseDetailPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="calendar"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerCalendarPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="search"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <LawyerLawSearchPage />
+                </Suspense>
+              }
+            />
           </Route>
 
           {/* Admin portal (web-only, lazy-loaded ONLY when VITE_ENABLE_ADMIN=true) */}
