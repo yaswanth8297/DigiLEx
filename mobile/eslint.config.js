@@ -6,7 +6,7 @@ const reactRefresh = require("eslint-plugin-react-refresh");
 
 module.exports = [
   {
-    ignores: ["dist/**", "android/**", "node_modules/**"],
+    ignores: ["dist/**", "android/**", "node_modules/**", "test-results/**", "playwright-report/**"],
   },
   {
     files: ["src/**/*.{js,jsx}"],
@@ -74,13 +74,24 @@ module.exports = [
     },
   },
   {
-    files: ["vite.config.js"],
+    files: ["vite.config.js", "playwright.config.js", "e2e/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
       globals: {
         ...globals.node,
+        ...globals.browser,
       },
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      "no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+        },
+      ],
     },
   },
 ];
