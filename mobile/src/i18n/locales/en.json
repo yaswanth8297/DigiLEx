@@ -59,7 +59,10 @@
     "privacyPoint2": "You can permanently delete your documents and account anytime in Settings.",
     "privacyPoint3": "Do not upload real confidential documents during demos.",
     "agreeButton": "I understand and agree",
-    "chooseLanguage": "Choose your language"
+    "chooseLanguage": "Choose your language",
+    "body": "DigiLEx masks personal data before calling AI services. Outputs are information, not legal advice.",
+    "checkboxLabel": "I understand that DigiLEx provides information (not legal advice) and agree to the privacy notice.",
+    "acceptButton": "Continue"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -83,7 +86,12 @@
     "signInLink": "Sign in",
     "invalidEmail": "Enter a valid email address.",
     "passwordTooShort": "Password must be at least 8 characters.",
-    "passwordRequired": "Enter your password."
+    "passwordRequired": "Enter your password.",
+    "consentRequired": "Please accept the privacy and disclaimer notice to continue.",
+    "roleMismatchTitle": "Different account type required",
+    "roleMismatchBody": "Your current account does not have permission to open that section.",
+    "goToRoleHome": "Go to my home",
+    "signOut": "Log out"
   },
   "nav": {
     "label": "Main navigation",
@@ -456,5 +464,204 @@
       "version": "Version",
       "serverTime": "Server time"
     }
+  },
+  "roles": {
+    "citizen": "Citizen",
+    "lawyer": "Lawyer",
+    "admin": "Admin"
+  },
+  "public": {
+    "nav": {
+      "label": "Public navigation",
+      "forLawyers": "For lawyers",
+      "login": "Log in",
+      "getStarted": "Get started"
+    },
+    "footer": {
+      "label": "Footer links",
+      "legalAid": "Legal aid",
+      "glossary": "Glossary",
+      "forLawyers": "For lawyers",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    },
+    "hero": {
+      "badge": "Plain-language legal help",
+      "title": "Understand any legal document in Telugu or English.",
+      "subtitle": "Upload a notice, rent agreement, or court order to get a plain summary, risk highlights, deadlines, and cited answers.",
+      "upload": "Upload a document",
+      "ask": "Ask the AI",
+      "legalAid": "Find legal aid"
+    },
+    "metrics": {
+      "documentsLabel": "Documents explained",
+      "documentsFallback": "PDF, DOCX & scans",
+      "documentsHint": "OCR for English, Telugu & Devanagari",
+      "questionsLabel": "Questions answered",
+      "questionsFallback": "Cited sources",
+      "questionsHint": "Every answer points to a clause or law",
+      "clausesLabel": "Clauses flagged",
+      "clausesFallback": "Risk levels",
+      "clausesHint": "Low, caution & high risk with reasons",
+      "speedLabel": "Median processing",
+      "speedFallback": "2 languages",
+      "speedHint": "Full English & Telugu output",
+      "last30Days": "Last 30 days",
+      "medianWindow": "Median over last 30 days"
+    },
+    "features": {
+      "title": "Everything citizens need to read before they act",
+      "subtitle": "Open any feature below. You will be asked to log in and then taken straight there.",
+      "items": {
+        "summaries": {
+          "title": "Plain summaries",
+          "body": "Key parties, rights, duties, amounts, and penalties in plain language.",
+          "cta": "Try summaries"
+        },
+        "risks": {
+          "title": "Risk highlighting",
+          "body": "Green, amber, and red risk flags paired with icons and short reasons.",
+          "cta": "Review risks"
+        },
+        "chat": {
+          "title": "Cited AI chat",
+          "body": "Ask questions and verify every answer against exact clauses and laws.",
+          "cta": "Ask the AI"
+        },
+        "deadlines": {
+          "title": "Deadlines & reminders",
+          "body": "Detect due dates and export reminders straight to your phone calendar.",
+          "cta": "Track deadlines"
+        },
+        "drafts": {
+          "title": "Guided drafts",
+          "body": "Generate editable notice replies, RTI applications, and complaint letters.",
+          "cta": "Create draft"
+        },
+        "nextSteps": {
+          "title": "Next-steps checklists",
+          "body": "Actionable steps per document type with urgent lawyer alerts.",
+          "cta": "See checklists"
+        },
+        "learn": {
+          "title": "Learn & glossary",
+          "body": "Plain legal definitions and Know-Your-Rights cards available offline.",
+          "cta": "Open Learn"
+        },
+        "voice": {
+          "title": "Voice input & read-aloud",
+          "body": "Speak questions and listen to answers in English or Telugu.",
+          "cta": "Use voice"
+        },
+        "compare": {
+          "title": "Document compare",
+          "body": "Spot added, removed, and changed clauses between two versions.",
+          "cta": "Compare versions"
+        },
+        "timeline": {
+          "title": "Case timeline",
+          "body": "Organize documents and deadlines tagged to the same case.",
+          "cta": "View timeline"
+        }
+      }
+    },
+    "howItWorks": {
+      "title": "How it works in three steps",
+      "step1Title": "Upload or photograph",
+      "step1Body": "Pick a PDF, DOCX, or phone photo of your legal document.",
+      "step2Title": "Read the explanation",
+      "step2Body": "Review the plain summary, risk flags, and cited answers in Telugu or English.",
+      "step3Title": "Act before the deadline",
+      "step3Body": "Save reminders, prepare drafts, or call free legal aid helplines."
+    },
+    "languages": {
+      "title": "Built for Telugu & English accessibility",
+      "body": "Switch languages at any time, scale text up to 200%, turn on high contrast, and use voice support."
+    },
+    "privacy": {
+      "title": "Private by design",
+      "body": "Names, phone numbers, Aadhaar, PAN, and emails are masked before AI calls. Delete your documents or account permanently at any time."
+    },
+    "lawyers": {
+      "title": "Case workspace for verified advocates",
+      "body": "Group case documents, generate pre-trial briefs with source links, track hearings, and search Indian laws.",
+      "pageSubtitle": "DigiLEx helps verified lawyers revisit a case before a hearing in two minutes.",
+      "loginButton": "Lawyer login",
+      "registerButton": "Register as a lawyer",
+      "highlights": {
+        "cases": {
+          "title": "Case workspace",
+          "body": "Keep client documents, tasks, notes, and evidence organized per matter."
+        },
+        "brief": {
+          "title": "Pre-trial case brief",
+          "body": "Sourced snapshot, chronology, claims, risks, and hearing countdown."
+        },
+        "hearings": {
+          "title": "Hearing diary",
+          "body": "Track outcomes, next dates, and local reminder notifications."
+        },
+        "privacy": {
+          "title": "Strict isolation",
+          "body": "Lawyers see only their own cases; client PII is masked before AI calls."
+        }
+      }
+    },
+    "legalAid": {
+      "title": "Free legal aid & helplines",
+      "subtitle": "Public directory of legal services authorities and national helplines.",
+      "searchPlaceholder": "Search by name, region, or number",
+      "emptyTitle": "No contacts found",
+      "emptyBody": "Try a different search term or check back once curated contacts are seeded."
+    },
+    "glossary": {
+      "title": "Legal glossary",
+      "subtitle": "Plain-language explanations of common legal terms.",
+      "searchPlaceholder": "Search legal terms",
+      "emptyTitle": "No terms found",
+      "emptyBody": "Try another word or switch between English and Telugu."
+    },
+    "privacyPage": {
+      "title": "Privacy notice",
+      "subtitle": "How DigiLEx handles your documents and personal data.",
+      "p1": "Personal identifiers including names, phone numbers, Aadhaar numbers, PAN numbers, and email addresses are masked on the server before text is sent to external AI providers.",
+      "p2": "Uploaded files are stored in private storage accessible only to the owning user. Administrators never read document text, chat messages, or case briefs.",
+      "p3": "You can permanently delete any document or your entire account and associated data from Settings at any time."
+    },
+    "termsPage": {
+      "title": "Terms of use",
+      "subtitle": "Please read these terms before using DigiLEx.",
+      "p1": "DigiLEx provides plain-language legal information, not legal advice. Always consult a qualified advocate before taking legal action.",
+      "p2": "AI-generated summaries, citations, briefs, and drafts may contain mistakes. Verify every detail against the original signed documents.",
+      "p3": "Do not upload confidential documents owned by others without authorization."
+    }
+  },
+  "lawyer": {
+    "pendingTitle": "Verification pending",
+    "pendingBody": "Your Bar Council details are awaiting admin review. You can use all citizen features right now.",
+    "openCitizenFeatures": "Open citizen dashboard",
+    "verifiedBadge": "Verified advocate workspace",
+    "registerTitle": "Lawyer registration",
+    "registerSubtitle": "Provide your Bar Council enrolment details. An admin will verify your account.",
+    "fullNameLabel": "Full name",
+    "enrolmentLabel": "Enrolment number",
+    "barCouncilLabel": "State Bar Council",
+    "practiceAreasLabel": "Practice areas",
+    "courtsLabel": "Courts",
+    "languagesLabel": "Languages",
+    "csvHint": "Comma-separated values",
+    "registerButton": "Submit lawyer registration",
+    "registerRequiredFields": "Please enter your full name, enrolment number, and State Bar Council.",
+    "workspaceTitle": "Lawyer workspace",
+    "workspaceSubtitle": "Your case management and pre-trial brief tools are connected to the v2 API.",
+    "workspaceReadyNote": "Case workspace screens, hearing calendar, brief editor, and court-room offline mode arrive in Task R9."
+  },
+  "admin": {
+    "barLabel": "ADMIN — Privileged workspace",
+    "desktopOnlyTitle": "Desktop screen required",
+    "desktopOnlyBody": "The admin portal requires a screen width of at least 1024 px.",
+    "portalTitle": "Admin portal",
+    "portalSubtitle": "System controls and audit logs are enforced by the admin API.",
+    "portalReadyNote": "Full admin tables, verification queue, logs, and settings screens arrive in Task R10."
   }
 }

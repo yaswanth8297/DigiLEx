@@ -4,13 +4,16 @@
 
 @layer base {
   :root {
-    --ease-out-calm: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-civic: cubic-bezier(0.22, 1, 0.36, 1);
+    --focus-citizen: rgba(15, 118, 110, 0.4);
+    --focus-lawyer: rgba(30, 64, 175, 0.4);
+    --focus-admin: rgba(31, 41, 55, 0.4);
   }
 
   html {
     font-size: 16px;
-    background-color: #f7f6f2;
-    color: #141923;
+    background-color: #fbfaf7;
+    color: #14202b;
   }
 
   html[data-text-size="normal"] {
@@ -28,35 +31,52 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #f7f6f2;
-    color: #141923;
+    background-color: #fbfaf7;
+    color: #14202b;
     font-family:
-      "Instrument Sans",
+      "Inter",
       "Noto Sans Telugu",
       system-ui,
       -apple-system,
-      "Segoe UI",
-      Roboto,
       sans-serif;
+    line-height: 1.6;
     text-rendering: optimizeLegibility;
   }
 
-  /* Tabular numerals for counts, dates, clause numbers, and confidence figures */
+  /* Telugu readability: extra line clearance and zero letter-spacing (D2) */
+  :lang(te) {
+    line-height: 1.75;
+    letter-spacing: 0 !important;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Calm focus rings on all interactive elements */
   :focus-visible {
-    outline: 2px solid #1b3b6f;
+    outline: 3px solid var(--focus-citizen);
     outline-offset: 2px;
   }
 
-  /* Subtle one-time entrance (no bounce, transform + opacity only) */
+  .focus-citizen:focus-visible {
+    outline: 3px solid var(--focus-citizen);
+    outline-offset: 2px;
+  }
+
+  .focus-lawyer:focus-visible {
+    outline: 3px solid var(--focus-lawyer);
+    outline-offset: 2px;
+  }
+
+  .focus-admin:focus-visible {
+    outline: 3px solid var(--focus-admin);
+    outline-offset: 2px;
+  }
+
   @keyframes enterRise {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -64,12 +84,22 @@
     }
   }
 
-  /* Use backwards fill so no lingering transform traps position:fixed descendants (e.g. chat composer). */
   .enter-rise {
-    animation: enterRise 360ms var(--ease-out-calm) backwards;
+    animation: enterRise 180ms var(--ease-civic) backwards;
   }
 
-  /* High contrast accessibility theme (NFR7 >= 4.5:1; 21:1 primary) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* High contrast accessibility theme (NFR7 >= 4.5:1) */
   html[data-contrast="high"],
   html[data-contrast="high"] body {
     background-color: #ffffff;
@@ -85,7 +115,7 @@
   }
 
   html[data-contrast="high"] .text-muted {
-    color: #141923 !important;
+    color: #14202b !important;
   }
 
   html[data-contrast="high"] .btn-primary {
@@ -119,20 +149,19 @@
   }
 
   .ui-btn-primary {
-    @apply btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-brand-700 px-5 text-sm font-medium text-white shadow-soft transition-colors hover:bg-brand-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-citizen-600 px-5 text-sm font-medium text-white shadow-soft transition-colors duration-150 hover:bg-citizen-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .ui-btn-secondary {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-raised active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .ui-input {
-    @apply min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-base text-ink-primary transition-colors placeholder:text-ink-muted focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100;
+    @apply min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-base text-ink transition-colors duration-150 placeholder:text-ink-3 focus:border-citizen-600 focus:outline-none focus:ring-2 focus:ring-citizen-50;
   }
 
-  /* Signature detail: fine-ruled legal margin */
   .legal-margin {
-    @apply border-l-2 border-brand-700 pl-3.5;
+    @apply border-l-2 border-citizen-600 pl-3.5;
   }
 }
 

@@ -5,6 +5,9 @@ import { clearTokens, saveTokens } from "./tokenStorage.js";
  * @typedef {Object} UserProfile
  * @property {string} id User UUID.
  * @property {string} email User email address.
+ * @property {"citizen" | "lawyer" | "admin"} [role] Account role.
+ * @property {"active" | "suspended"} [status] Account status.
+ * @property {"pending" | "verified" | "rejected" | null} [verification_status] Lawyer verification state.
  * @property {"en" | "te"} language Preferred UI and AI output language.
  * @property {"normal" | "large" | "xlarge"} text_size Preferred text scale.
  * @property {string} created_at ISO-8601 timestamp.
@@ -20,13 +23,43 @@ import { clearTokens, saveTokens } from "./tokenStorage.js";
  */
 
 /**
- * Register a new user account and store issued JWT tokens securely.
+ * Register a new citizen user account and store issued JWT tokens securely.
  *
  * @param {{ email: string, password: string, language?: "en" | "te", text_size?: "normal" | "large" | "xlarge" }} payload Registration fields.
  * @returns {Promise<AuthResponse>}
  */
 export async function registerUser(payload) {
   const data = await apiRequest("/auth/register", {
+    method: "POST",
+    body: payload,
+    auth: false,
+  });
+  await saveTokens({
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+  });
+  return data;
+}
+
+/**
+ * Register a new lawyer account (starts with verification_status="pending").
+ *
+ * @param {{
+ *   email: string,
+ *   password: string,
+ *   full_name: string,
+ *   enrolment_no: string,
+ *   state_bar_council: string,
+ *   practice_areas?: string[],
+ *   courts?: string[],
+ *   languages?: string[],
+ *   language?: "en" | "te",
+ *   text_size?: "normal" | "large" | "xlarge",
+ * }} payload Lawyer registration details.
+ * @returns {Promise<AuthResponse>}
+ */
+export async function registerLawyer(payload) {
+  const data = await apiRequest("/auth/lawyer/register", {
     method: "POST",
     body: payload,
     auth: false,
