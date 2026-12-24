@@ -34,7 +34,7 @@ services:
       - key: S3_REGION
         value: auto
       - key: CORS_ORIGINS
-        value: '["https://localhost","capacitor://localhost","http://localhost"]'
+        value: '["https://your-digilex-app.vercel.app","https://localhost","capacitor://localhost","http://localhost"]'
       - key: LLM_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY
@@ -53,3 +53,9 @@ services:
         value: gemini
       - key: GEMINI_EMBEDDING_MODEL
         value: gemini-embedding-001
+      - key: TOTP_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false

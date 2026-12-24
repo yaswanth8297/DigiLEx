@@ -28,8 +28,9 @@ This guide deploys DigiLEx end to end using only free-tier services (PRD Section
 ### Option B: Supabase Postgres (Free Tier)
 1. Create a free Supabase project.
 2. Go to **Database → Extensions**, search for **`vector`**, and enable it (or run `CREATE EXTENSION IF NOT EXISTS vector;` in SQL Editor).
-3. Copy the **Direct connection** or **Session pooler** URI from **Connect** and replace `postgresql://` with `postgresql+psycopg://` (keep `?sslmode=require`).
-4. Note: Free projects can pause when idle. Open the project the day before any review/demo.
+3. Copy the **Session pooler** URI from **Connect** (IPv4, port `5432`, host ending in `.pooler.supabase.com` — Render free tier cannot reach IPv6-only Direct connections).
+4. Replace `postgresql://` with `postgresql+psycopg://` (keep `?sslmode=require`). If the database password contains special characters (`@`, `#`, `:`, `/`, `%`, `?`), URL-encode them so `psycopg` does not mis-parse the hostname.
+5. Note: Free projects pause after inactivity (`[Errno -2] Name or service not known` if paused or if the hostname has a typo). Open the Supabase dashboard and click **Restore** before any review/demo.
 
 ---
 
@@ -56,7 +57,7 @@ Uploaded documents must stay **private**; the backend serves them only through s
 
 ## 3. Backend Hosting — Render (Docker Web Service via `render.yaml`)
 
-The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and production [backend/Dockerfile](../backend/Dockerfile) with [backend/start.sh](../backend/start.sh), which runs **`alembic upgrade head`** automatically before starting `uvicorn`.
+The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and production [backend/Dockerfile](../backend/Dockerfile) with [backend/start.sh](../backend/start.sh), which runs **`alembic upgrade head`** and **`python scripts/seed_content.py --if-empty`** automatically before starting `uvicorn` (it never creates an admin account automatically and never overwrites existing content rows).
 
 1. Push the repository to GitHub (make sure `.env` and keystores are NOT committed).
 2. In the **Render Dashboard**, click **New → Blueprint** and connect the GitHub repository.
@@ -80,7 +81,7 @@ The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and produc
 | `S3_ACCESS_KEY_ID` | Bucket API key ID | Yes |
 | `S3_SECRET_ACCESS_KEY` | Bucket API secret | Yes |
 | `S3_REGION` | `auto` (R2) or your Supabase region | Yes |
-| `CORS_ORIGINS` | `'["https://localhost","capacitor://localhost","http://localhost"]'` | Yes |
+| `CORS_ORIGINS` | `'["https://<your-vercel-app>.vercel.app","https://localhost","capacitor://localhost","http://localhost"]'` | Yes |
 | `LLM_PROVIDER` | `gemini` | Yes |
 | `GEMINI_API_KEY` | Free key from Google AI Studio | Yes |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Yes |
@@ -90,14 +91,16 @@ The repo ships a ready-to-use [render.yaml](../render.yaml) blueprint and produc
 | `LLM_FALLBACK_MODEL` | e.g. `llama-3.3-70b-versatile` | Optional |
 | `EMBEDDING_PROVIDER` | `gemini` (recommended for semantic Telugu/English RAG) | Yes |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Yes |
+| `TOTP_ENCRYPTION_KEY` | Fernet key generated below (required when `ENVIRONMENT=prod`) | Yes |
+| `ADMIN_EMAIL` | First admin email (temporary; used only by `scripts/create_admin.py`) | Bootstrap only |
+| `ADMIN_INITIAL_PASSWORD` | Strong temp password, 12+ chars (remove after first login) | Bootstrap only |
 
 5. Copy your **Deploy Hook URL** from **Render → Service → Settings → Deploy Hook**.
-6. After the first successful deploy, open **Render Shell** (or run locally pointing `DATABASE_URL` at prod) once to load curated data and sample laws:
+6. Curated glossary, rights cards, checklists, and legal aid contacts auto-seed on first start when `content_items` is empty (`scripts/seed_content.py --if-empty`). After the first successful deploy, open **Render Shell** (or run locally pointing `DATABASE_URL` at prod) once to ingest the law corpus (and optionally refresh content):
    ```bash
-   python scripts/seed_content.py
    python scripts/ingest_laws.py
    ```
-7. Verify `https://<your-service>.onrender.com/api/v1/health` returns `{"status":"ok",...}`.
+7. Verify `https://<your-service>.onrender.com/api/v1/health` returns `{"status":"ok",...}` and `https://<your-service>.onrender.com/api/v1/content/glossary?lang=en` returns the seeded terms.
 
 ### Append-Only `audit_logs` on PostgreSQL
 Migration `0005` installs a PostgreSQL trigger (`trg_audit_logs_no_update_delete`) calling `prevent_audit_log_mutation()` so any `UPDATE` or `DELETE` on `audit_logs` raises an exception. For defense in depth in production, also restrict the application database user so it holds only `INSERT` and `SELECT` privileges on `audit_logs`:
@@ -122,7 +125,54 @@ Never commit admin passwords or `TOTP_ENCRYPTION_KEY` to Git.
 
 ---
 
-## 4. Keep-Warm Monitoring — UptimeRobot
+## 4. Web Hosting — Vercel (Static SPA)
+
+The web client (including the citizen, lawyer, and lazy-loaded desktop admin portal) deploys from `mobile/` to Vercel's free Hobby tier using [mobile/vercel.json](../mobile/vercel.json).
+
+`mobile/vercel.json` configures:
+- **SPA rewrite** so deep links such as `/documents/add`, `/lawyer/cases`, and `/admin/login` load cleanly on browser refresh.
+- **Security headers**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a strict `Content-Security-Policy` allowing only `'self'` and the configured API origins.
+- **Long immutable caching** for hashed bundles and bundled fonts under `/assets/*`.
+
+> **Important:** If your Render backend URL is different from `https://digilex-api.onrender.com`, update the `connect-src` origin inside `mobile/vercel.json` before deploying.
+
+### Vercel Setup
+1. Sign in to **Vercel** → **Add New → Project** → import the GitHub repository.
+2. Configure:
+   - **Root Directory:** `mobile`
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. Under **Environment Variables**, add:
+   - `VITE_API_BASE_URL`: `https://<your-service>.onrender.com`
+   - `VITE_BACKUP_API_BASE_URL`: optional backup HTTPS URL (e.g. Cloudflare Tunnel)
+   - `VITE_ENABLE_ADMIN`: `true` *(web only — enables the desktop `/admin/login` portal)*
+4. Deploy and copy the production URL (e.g. `https://<your-app>.vercel.app`).
+5. Add that exact origin to `CORS_ORIGINS` in **Render → Environment** and redeploy the backend.
+
+### Web vs APK Build Commands
+
+The admin portal is lazy-loaded and gated by `VITE_ENABLE_ADMIN`. **APK builds must always force `VITE_ENABLE_ADMIN=false`.**
+
+```powershell
+# Web build (admin portal enabled)
+cd mobile
+$env:VITE_API_BASE_URL = "https://<your-service>.onrender.com"
+$env:VITE_BACKUP_API_BASE_URL = "https://<backup-tunnel>.trycloudflare.com"
+$env:VITE_ENABLE_ADMIN = "true"
+npm run build
+
+# Android APK build (admin portal strictly excluded)
+cd mobile
+$env:VITE_API_BASE_URL = "https://<your-service>.onrender.com"
+$env:VITE_ENABLE_ADMIN = "false"
+npm run build
+npx cap sync android
+```
+
+---
+
+## 5. Keep-Warm Monitoring — UptimeRobot
 
 Render's free web service sleeps after ~15 minutes of inactivity.
 
@@ -136,14 +186,19 @@ Render's free web service sleeps after ~15 minutes of inactivity.
 
 ---
 
-## 5. GitHub Actions CI/CD & Signed Release APK
+## 6. GitHub Actions CI/CD & Signed Release APK
 
-### Backend auto-deploy (`.github/workflows/deploy-backend.yml`)
-1. On pushes to `main` touching `backend/` or `render.yaml`, the workflow runs `ruff` and `pytest`, then sends a `POST` to `RENDER_DEPLOY_HOOK_URL`.
-2. In **GitHub → Repository → Settings → Secrets and variables → Actions → Secrets**, add:
-   - `RENDER_DEPLOY_HOOK_URL`: the Deploy Hook URL from Render.
+### Web CI (`.github/workflows/web-ci.yml`)
+- Runs `npm ci`, `npm run lint`, and `npm run build` (with `VITE_ENABLE_ADMIN=true`) on pushes and pull requests affecting `mobile/`.
+
+### Backend CI (`.github/workflows/backend-ci.yml`) & Auto-Deploy (`.github/workflows/deploy-backend.yml`)
+- `backend-ci.yml` runs `ruff`, explicitly verifies **every admin write route calls `audit()`** (`pytest tests/test_admin_api.py -k audit -v`), and runs the full test suite with coverage.
+- On pushes to `main` touching `backend/` or `render.yaml`, `deploy-backend.yml` runs `ruff` and `pytest`, then sends a `POST` to `RENDER_DEPLOY_HOOK_URL`.
+- In **GitHub → Repository → Settings → Secrets and variables → Actions → Secrets**, add:
+  - `RENDER_DEPLOY_HOOK_URL`: the Deploy Hook URL from Render.
 
 ### Android build & signed release APK (`.github/workflows/build-apk.yml`)
+- Always forces `VITE_ENABLE_ADMIN=false` and **fails the workflow** if `DIGILEX_ADMIN_PORTAL_CHUNK_MARKER` appears anywhere in `mobile/dist/assets/*.js`.
 - **PRs and pushes to `main`** build an unsigned **debug APK** and upload it as artifact `digilex-debug-apk`.
 - **Version tags** (e.g. `git tag v1.0.0 && git push origin v1.0.0`) decode the release keystore from GitHub Secrets, build a **signed release APK** (`app-release.apk`), upload it as an artifact, **and attach it to a GitHub Release**.
 
@@ -169,7 +224,7 @@ Under **Settings → Secrets and variables → Actions**:
 
 ---
 
-## 6. Presentation-Day Laptop Backup (Cloudflare Tunnel)
+## 7. Presentation-Day Laptop Backup (Cloudflare Tunnel)
 
 If Render sleeps, hits limits, or fails during the review, run the exact same backend on your laptop and switch the APK **without rebuilding**:
 
@@ -195,7 +250,25 @@ If Render sleeps, hits limits, or fails during the review, run the exact same ba
 
 ---
 
-## 7. Presentation-Day Checklist (PRD Section 10)
+## 8. Rollback to v1 (`v1-final` tag)
+
+If a v2 release breaks production, roll back **without deleting database tables or user data**:
+
+1. **Backend (Render):**
+   - Option A (fastest): In **Render → `digilex-api` → Events / Deploys**, click **Rollback** on the last known-good v1 deploy.
+   - Option B (from Git): Deploy from the `v1-final` tag (never force-push `main`):
+     ```powershell
+     git checkout -b hotfix/rollback-v1 v1-final
+     git push origin hotfix/rollback-v1
+     ```
+     Then temporarily point Render's branch to `hotfix/rollback-v1` and trigger a manual deploy.
+   - Migrations `0004`–`0008` are additive (new columns with defaults and new tables), so v1 code continues to read existing citizen data safely without dropping v2 tables.
+2. **Android APK:** Keep the signed v1 APK (`v1-final` release asset) installed on the spare demo phone.
+3. **Web client (Vercel):** In **Vercel → Deployments**, open the previous known-good deployment → **… → Promote to Production**.
+
+---
+
+## 9. Presentation-Day Checklist (PRD Section 10)
 
 - [ ] Final signed APK installed on two phones, with one spare phone fully charged.
 - [ ] Day before: run every demo flow once to wake the database and warm the server.

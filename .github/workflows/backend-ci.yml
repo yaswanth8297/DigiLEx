@@ -38,5 +38,8 @@ jobs:
       - name: Run Ruff lint
         run: ruff check .
 
+      - name: Verify admin audit-completeness test
+        run: pytest tests/test_admin_api.py -k audit -v
+
       - name: Run pytest with coverage
         run: pytest --cov=app --cov-report=term-missing --cov-report=xml
