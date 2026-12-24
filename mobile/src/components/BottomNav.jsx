@@ -3,19 +3,24 @@ import {
   BookOpen,
   Calendar,
   CheckSquare,
+  ChevronDown,
   FileEdit,
   FileText,
   GitCommitHorizontal,
   Home,
   MessageSquare,
+  MoreHorizontal,
   Settings,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import BrandLogo from "./BrandLogo.jsx";
+import LanguageToggle from "./LanguageToggle.jsx";
+import { Drawer } from "./ui/index.js";
 
 const PRIMARY_NAV = [
-  { to: "/", labelKey: "nav.home", Icon: Home, end: true },
+  { to: "/dashboard", labelKey: "nav.home", Icon: Home, end: true },
   { to: "/documents", labelKey: "nav.documents", Icon: FileText, end: false },
   { to: "/ask", labelKey: "nav.ask", Icon: MessageSquare, end: false },
   { to: "/learn", labelKey: "nav.learn", Icon: BookOpen, end: false },
@@ -32,83 +37,138 @@ const TOOL_NAV = [
 
 export default function BottomNav() {
   const { t } = useTranslation();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  const isToolRoute = TOOL_NAV.some((item) => location.pathname.startsWith(item.to));
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setSheetOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handleOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleEsc = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [menuOpen]);
 
   return (
     <>
-      {/* Desktop / wide tablet left rail (unslop: quiet 248px hairline sidebar) */}
-      <aside
-        aria-label={t("nav.label")}
-        className="surface-card fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col border-r border-line bg-surface px-4 py-6 lg:flex"
-      >
-        <div className="mb-6 px-2">
-          <BrandLogo size="md" wordmark={t("appName")} />
+      {/* Web / desktop top bar (Civic Clarity: no left rail for citizens) */}
+      <header className="sticky top-0 z-30 hidden border-b border-line bg-surface/95 backdrop-blur-sm lg:block">
+        <div className="mx-auto flex w-full max-w-public items-center justify-between gap-4 px-6 py-2.5">
+          <Link to="/dashboard" className="focus-citizen inline-flex items-center rounded-control">
+            <BrandLogo size="md" wordmark={t("appName")} />
+          </Link>
+
+          <nav aria-label={t("nav.label")} className="flex items-center gap-1">
+            {PRIMARY_NAV.map(({ to, labelKey, Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `focus-citizen inline-flex min-h-[48px] items-center gap-2 rounded-control px-3.5 text-sm font-medium transition-colors duration-150 ${
+                    isActive
+                      ? "bg-citizen-50 text-citizen-700"
+                      : "text-ink-2 hover:bg-sunken hover:text-ink"
+                  }`
+                }
+              >
+                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span className="whitespace-nowrap">{t(labelKey)}</span>
+              </NavLink>
+            ))}
+
+            {/* More tools dropdown */}
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className={`focus-citizen inline-flex min-h-[48px] items-center gap-1.5 rounded-control px-3.5 text-sm font-medium transition-colors duration-150 ${
+                  isToolRoute || menuOpen
+                    ? "bg-citizen-50 text-citizen-700"
+                    : "text-ink-2 hover:bg-sunken hover:text-ink"
+                }`}
+              >
+                <span>{t("nav.more")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {menuOpen ? (
+                <div
+                  role="menu"
+                  aria-label={t("nav.toolsMenu")}
+                  className="enter-rise absolute right-0 mt-2 w-60 rounded-card border border-line bg-surface p-1.5 shadow-float"
+                >
+                  {TOOL_NAV.map(({ to, labelKey, Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      role="menuitem"
+                      className={({ isActive }) =>
+                        `focus-citizen flex min-h-[48px] items-center gap-2.5 rounded-control px-3 text-sm font-medium transition-colors ${
+                          isActive
+                            ? "bg-citizen-50 text-citizen-700"
+                            : "text-ink hover:bg-sunken"
+                        }`
+                      }
+                    >
+                      <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                      <span>{t(labelKey)}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </nav>
+
+          <LanguageToggle />
         </div>
+      </header>
 
-        <nav className="flex flex-col gap-1">
-          {PRIMARY_NAV.map(({ to, labelKey, Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex min-h-[40px] items-center gap-2.5 rounded-control px-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-surface-raised text-brand-700"
-                    : "text-ink-secondary hover:bg-surface-raised hover:text-ink-primary"
-                }`
-              }
-            >
-              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span className="truncate">{t(labelKey)}</span>
-            </NavLink>
-          ))}
-        </nav>
+      {/* Phone / tablet compact top header for logo + language */}
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
+        <Link to="/dashboard" className="focus-citizen inline-flex items-center rounded-control">
+          <BrandLogo size="sm" wordmark={t("appName")} />
+        </Link>
+        <LanguageToggle />
+      </header>
 
-        <p className="text-muted mb-2 mt-6 px-2.5 text-xs font-medium text-ink-muted">
-          {t("home.quickToolsLabel")}
-        </p>
-        <nav className="flex flex-col gap-1">
-          {TOOL_NAV.map(({ to, labelKey, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `flex min-h-[36px] items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors ${
-                  isActive
-                    ? "bg-surface-raised font-medium text-brand-700"
-                    : "text-ink-secondary hover:bg-surface-raised hover:text-ink-primary"
-                }`
-              }
-            >
-              <Icon className="h-[16px] w-[16px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span className="truncate">{t(labelKey)}</span>
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="mt-auto border-t border-line pt-4">
-          <p className="legal-margin text-muted text-xs leading-relaxed text-ink-muted">
-            {t("disclaimer")}
-          </p>
-        </div>
-      </aside>
-
-      {/* Mobile / portrait tablet bottom navigation (>= 48dp touch targets) */}
+      {/* Phone / tablet bottom navigation: 5 items + More sheet (>= 48dp touch targets) */}
       <nav
         aria-label={t("nav.label")}
-        className="surface-card safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-sm lg:hidden"
       >
         <ul className="mx-auto flex max-w-2xl items-stretch justify-around px-1">
           {PRIMARY_NAV.map(({ to, labelKey, Icon, end }) => (
-            <li key={to} className="flex-1">
+            <li key={to} className="min-w-0 flex-1">
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `relative flex min-h-[56px] w-full flex-col items-center justify-center gap-1 px-1 py-1.5 text-xs font-medium transition-colors ${
-                    isActive
-                      ? "text-brand-700"
-                      : "text-ink-muted hover:text-ink-primary"
+                  `focus-citizen relative flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition-colors ${
+                    isActive ? "text-citizen-700" : "text-ink-3 hover:text-ink"
                   }`
                 }
               >
@@ -117,22 +177,71 @@ export default function BottomNav() {
                     {isActive ? (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-brand-700"
+                        className="absolute inset-x-3 top-0 h-[3px] rounded-pill bg-citizen-600"
                       />
                     ) : null}
                     <Icon
                       className="h-[18px] w-[18px] shrink-0"
-                      strokeWidth={isActive ? 1.9 : 1.5}
+                      strokeWidth={isActive ? 2 : 1.6}
                       aria-hidden="true"
                     />
-                    <span className="truncate">{t(labelKey)}</span>
+                    <span className="max-w-full truncate">{t(labelKey)}</span>
                   </>
                 )}
               </NavLink>
             </li>
           ))}
+
+          <li className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              aria-label={t("nav.toolsMenu")}
+              aria-expanded={sheetOpen}
+              className={`focus-citizen relative flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition-colors ${
+                isToolRoute ? "text-citizen-700" : "text-ink-3 hover:text-ink"
+              }`}
+            >
+              {isToolRoute ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 top-0 h-[3px] rounded-pill bg-citizen-600"
+                />
+              ) : null}
+              <MoreHorizontal className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+              <span className="max-w-full truncate">{t("nav.more")}</span>
+            </button>
+          </li>
         </ul>
       </nav>
+
+      {/* Mobile More tools sheet */}
+      <Drawer
+        open={sheetOpen}
+        title={t("nav.toolsMenu")}
+        module="citizen"
+        closeLabel={t("common.close", { defaultValue: "Close" })}
+        onClose={() => setSheetOpen(false)}
+      >
+        <nav aria-label={t("nav.toolsMenu")} className="flex flex-col gap-2">
+          {TOOL_NAV.map(({ to, labelKey, Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `focus-citizen flex min-h-[52px] items-center gap-3 rounded-card border px-4 text-base font-medium transition-colors ${
+                  isActive
+                    ? "border-citizen-600 bg-citizen-50 text-citizen-700"
+                    : "border-line bg-surface text-ink hover:bg-sunken"
+                }`
+              }
+            >
+              <Icon className="h-5 w-5 shrink-0 text-citizen-600" strokeWidth={1.6} aria-hidden="true" />
+              <span>{t(labelKey)}</span>
+            </NavLink>
+          ))}
+        </nav>
+      </Drawer>
     </>
   );
 }

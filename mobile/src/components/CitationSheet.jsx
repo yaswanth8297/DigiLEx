@@ -25,7 +25,7 @@ export default function CitationSheet({ citation, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink-primary/40 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="citation-sheet-title"
@@ -36,7 +36,7 @@ export default function CitationSheet({ citation, onClose }) {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 text-ink-muted">
+          <div className="flex items-center gap-2 text-ink-3">
             <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span className="text-xs font-medium">
               {isLaw ? t("chat.citationModalLaw") : t("chat.citationModalDoc")}
@@ -49,13 +49,13 @@ export default function CitationSheet({ citation, onClose }) {
             type="button"
             onClick={onClose}
             aria-label={t("glossary.close")}
-            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-surface-raised hover:text-ink-primary"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
           >
             <X className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        <h2 id="citation-sheet-title" className="mt-1 font-serif text-xl font-medium text-ink-primary">
+        <h2 id="citation-sheet-title" className="mt-1 font-serif text-xl font-medium text-ink">
           {isLaw
             ? `${citation.law_name ?? ""} — ${citation.section ?? ""}`
             : t("chat.citationPageClause", {
@@ -64,7 +64,7 @@ export default function CitationSheet({ citation, onClose }) {
               })}
         </h2>
 
-        <blockquote className="legal-margin mt-4 bg-surface-raised/60 py-3 pr-3 text-base leading-relaxed text-ink-primary">
+        <blockquote className="legal-margin mt-4 bg-sunken/60 py-3 pr-3 text-base leading-relaxed text-ink">
           {citation.excerpt}
         </blockquote>
 

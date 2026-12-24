@@ -24,9 +24,9 @@ import { useAppStore } from "../store/useAppStore.js";
 function BulletList({ title, items, glossary, onTermClick, emptyText }) {
   return (
     <div className="surface-card rounded-card border border-line bg-surface p-4 shadow-soft">
-      <h2 className="text-base font-semibold text-ink-primary">{title}</h2>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
       {items && items.length > 0 ? (
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink-secondary">
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink-2">
           {items.map((entry, idx) => (
             <li key={`${title}-${idx}`}>
               <GlossaryText text={entry} glossaryItems={glossary} onTermClick={onTermClick} />
@@ -34,7 +34,7 @@ function BulletList({ title, items, glossary, onTermClick, emptyText }) {
           ))}
         </ul>
       ) : (
-        <p className="text-muted mt-1 text-sm text-ink-muted">{emptyText}</p>
+        <p className="text-muted mt-1 text-sm text-ink-3">{emptyText}</p>
       )}
     </div>
   );
@@ -123,27 +123,27 @@ export default function SummaryPage() {
       <header className="flex flex-col gap-3">
         <Link
           to="/documents"
-          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-brand-700"
+          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-citizen-600"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{t("documents.title")}</span>
         </Link>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-brand-700">
+            <p className="text-sm font-semibold text-citizen-600">
               {t("summary.title")}
             </p>
-            <h1 className="mt-0.5 font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">
+            <h1 className="mt-0.5 font-serif text-3xl font-medium text-ink">
               {doc?.title ?? t("summary.title")}
             </h1>
           </div>
           <LanguageToggle />
         </div>
-        <p className="text-muted text-xs text-ink-muted">{t("summary.switchLanguageHint")}</p>
+        <p className="text-muted text-xs text-ink-3">{t("summary.switchLanguageHint")}</p>
       </header>
 
       {doc?.ocr_warning ? (
-        <div className="surface-card flex items-start gap-3 rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText">
+        <div className="surface-card flex items-start gap-3 rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amber">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="text-sm font-semibold">{t("processing.ocrWarningTitle")}</p>
@@ -155,7 +155,7 @@ export default function SummaryPage() {
       {isDevanagari ? (
         <div
           role="note"
-          className="surface-card flex items-start gap-3 rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText"
+          className="surface-card flex items-start gap-3 rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amber"
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
@@ -168,7 +168,7 @@ export default function SummaryPage() {
       {usingOfflineCopy ? (
         <p
           role="status"
-          className="rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-semibold text-risk-amberText"
+          className="rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-semibold text-risk-amber"
         >
           {t("offline.showingCachedSummary")}
         </p>
@@ -191,14 +191,14 @@ export default function SummaryPage() {
           <DisclaimerBanner />
 
           {hasPartial ? (
-            <p className="rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-medium text-risk-amberText">
+            <p className="rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 py-3 text-sm font-medium text-risk-amber">
               {t("summary.partialNote")}
             </p>
           ) : null}
 
           <section className="surface-card flex flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
-            <h2 className="text-lg font-semibold text-ink-primary">{t("summary.overview")}</h2>
-            <p className="text-base leading-relaxed text-ink-secondary">
+            <h2 className="text-lg font-semibold text-ink">{t("summary.overview")}</h2>
+            <p className="text-base leading-relaxed text-ink-2">
               <GlossaryText
                 text={analysis.summary.overview}
                 glossaryItems={glossary}
@@ -208,15 +208,15 @@ export default function SummaryPage() {
 
             <div className="flex flex-wrap gap-2 pt-2">
               <RiskBadge level="red" />
-              <span className="inline-flex items-center text-sm font-semibold text-risk-redText">
+              <span className="inline-flex items-center text-sm font-semibold text-risk-red">
                 {t("summary.redClauseCount", { count: analysis.red_clause_count })}
               </span>
               <RiskBadge level="amber" />
-              <span className="inline-flex items-center text-sm font-semibold text-ink-secondary">
+              <span className="inline-flex items-center text-sm font-semibold text-ink-2">
                 {analysis.yellow_clause_count}
               </span>
               <RiskBadge level="green" />
-              <span className="inline-flex items-center text-sm font-semibold text-ink-secondary">
+              <span className="inline-flex items-center text-sm font-semibold text-ink-2">
                 {analysis.green_clause_count}
               </span>
             </div>
@@ -224,14 +224,14 @@ export default function SummaryPage() {
             <div className="mt-2 flex flex-col gap-2">
               <Link
                 to={`/documents/${documentId}/clauses`}
-                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white hover:bg-brand-800"
+                className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control bg-citizen-600 px-4 py-2 text-base font-semibold text-white hover:bg-citizen-700"
               >
                 <span>{t("summary.reviewClauses")}</span>
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </Link>
               <Link
                 to={`/documents/${documentId}/chat`}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-brand-200 bg-brand-50 px-4 py-2 text-base font-semibold text-brand-800 hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-citizen-600/30 bg-citizen-50 px-4 py-2 text-base font-semibold text-citizen-700 hover:bg-citizen-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
               >
                 <MessageSquareText className="h-5 w-5" aria-hidden="true" />
                 <span>{t("dashboard.askCta")}</span>
@@ -242,7 +242,7 @@ export default function SummaryPage() {
                     ? `/next-steps?doc_type=${encodeURIComponent(doc.doc_type)}`
                     : "/next-steps"
                 }
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-primary hover:bg-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
               >
                 <CheckSquare className="h-5 w-5" aria-hidden="true" />
                 <span>{t("nextSteps.title")}</span>
@@ -251,23 +251,23 @@ export default function SummaryPage() {
           </section>
 
           <section className="surface-card rounded-card border border-line bg-surface p-5 shadow-soft">
-            <h2 className="text-base font-semibold text-ink-primary">{t("summary.keyFacts")}</h2>
+            <h2 className="text-base font-semibold text-ink">{t("summary.keyFacts")}</h2>
             <dl className="mt-2 divide-y divide-line text-sm">
               <div className="flex justify-between gap-4 py-2">
-                <dt className="font-medium text-ink-muted">{t("summary.documentType")}</dt>
-                <dd className="font-semibold text-ink-primary">
+                <dt className="font-medium text-ink-3">{t("summary.documentType")}</dt>
+                <dd className="font-semibold text-ink">
                   {analysis.fields.document_type || "—"}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-2">
-                <dt className="font-medium text-ink-muted">{t("summary.jurisdiction")}</dt>
-                <dd className="font-semibold text-ink-primary">
+                <dt className="font-medium text-ink-3">{t("summary.jurisdiction")}</dt>
+                <dd className="font-semibold text-ink">
                   {analysis.fields.jurisdiction || t("summary.noneListed")}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-2">
-                <dt className="font-medium text-ink-muted">{t("summary.purpose")}</dt>
-                <dd className="text-right text-ink-primary">{analysis.summary.purpose || "—"}</dd>
+                <dt className="font-medium text-ink-3">{t("summary.purpose")}</dt>
+                <dd className="text-right text-ink">{analysis.summary.purpose || "—"}</dd>
               </div>
             </dl>
           </section>
@@ -316,7 +316,7 @@ export default function SummaryPage() {
           />
 
           {analysis.summary.confidence_note ? (
-            <p className="rounded-control border border-line bg-surface-raised p-4 text-sm text-ink-secondary">
+            <p className="rounded-control border border-line bg-sunken p-4 text-sm text-ink-2">
               <strong>{t("summary.confidenceNote")}:</strong> {analysis.summary.confidence_note}
             </p>
           ) : null}

@@ -192,13 +192,13 @@ export default function AddDocumentPage() {
       <header className="flex flex-col gap-2">
         <Link
           to="/documents"
-          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-brand-700"
+          className="inline-flex min-h-[48px] w-fit items-center gap-1.5 text-sm font-semibold text-citizen-600"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{t("common.back")}</span>
         </Link>
-        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("addDocument.title")}</h1>
-        <p className="text-muted text-base text-ink-muted">{t("addDocument.subtitle")}</p>
+        <h1 className="font-serif text-3xl font-medium text-ink">{t("addDocument.title")}</h1>
+        <p className="text-muted text-base text-ink-3">{t("addDocument.subtitle")}</p>
       </header>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -209,7 +209,7 @@ export default function AddDocumentPage() {
             type="button"
             disabled={isUploading}
             onClick={handleTakePhoto}
-            className="surface-card flex min-h-[56px] items-center justify-center gap-2 rounded-control border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-900 hover:bg-brand-100"
+            className="surface-card flex min-h-[56px] items-center justify-center gap-2 rounded-control border border-citizen-600/30 bg-citizen-50 px-4 py-3 text-sm font-semibold text-citizen-700 hover:bg-citizen-50"
           >
             <CameraIcon className="h-5 w-5" aria-hidden="true" />
             <span>{t("addDocument.takePhoto")}</span>
@@ -219,7 +219,7 @@ export default function AddDocumentPage() {
             type="button"
             disabled={isUploading}
             onClick={() => galleryInputRef.current?.click()}
-            className="surface-card flex min-h-[56px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-3 text-sm font-semibold text-ink-secondary hover:bg-surface-raised/60"
+            className="surface-card flex min-h-[56px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-3 text-sm font-semibold text-ink-2 hover:bg-sunken/60"
           >
             <ImageIcon className="h-5 w-5" aria-hidden="true" />
             <span>{t("addDocument.chooseGallery")}</span>
@@ -229,7 +229,7 @@ export default function AddDocumentPage() {
             type="button"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
-            className="surface-card flex min-h-[56px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-3 text-sm font-semibold text-ink-secondary hover:bg-surface-raised/60"
+            className="surface-card flex min-h-[56px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 py-3 text-sm font-semibold text-ink-2 hover:bg-sunken/60"
           >
             <FileUp className="h-5 w-5" aria-hidden="true" />
             <span>{t("addDocument.chooseFile")}</span>
@@ -265,7 +265,7 @@ export default function AddDocumentPage() {
         {selectedFiles.length > 0 ? (
           <section className="surface-card rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-ink-primary">
+              <h2 className="text-sm font-semibold text-ink">
                 {t("addDocument.selectedPages", { count: selectedFiles.length })}
               </h2>
               <button
@@ -280,7 +280,7 @@ export default function AddDocumentPage() {
               {selectedFiles.map((item, idx) => (
                 <li
                   key={`${item.file.name}-${idx}`}
-                  className="relative overflow-hidden rounded-control border border-line bg-surface-raised/60 p-2"
+                  className="relative overflow-hidden rounded-control border border-line bg-sunken/60 p-2"
                 >
                   {item.previewUrl ? (
                     <img
@@ -289,11 +289,11 @@ export default function AddDocumentPage() {
                       className="h-24 w-full rounded-lg object-cover"
                     />
                   ) : (
-                    <div className="flex h-24 items-center justify-center rounded-lg bg-brand-50 p-2 text-center text-xs font-semibold text-brand-900">
+                    <div className="flex h-24 items-center justify-center rounded-lg bg-citizen-50 p-2 text-center text-xs font-semibold text-citizen-700">
                       {item.file.name}
                     </div>
                   )}
-                  <p className="mt-1 truncate text-xs text-ink-muted">{item.file.name}</p>
+                  <p className="mt-1 truncate text-xs text-ink-3">{item.file.name}</p>
                   <button
                     type="button"
                     onClick={() => handleRemoveIndex(idx)}
@@ -310,7 +310,7 @@ export default function AddDocumentPage() {
 
         <section className="surface-card flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="doc-title" className="text-sm font-semibold text-ink-secondary">
+            <label htmlFor="doc-title" className="text-sm font-semibold text-ink-2">
               {t("addDocument.docTitleLabel")}
             </label>
             <input
@@ -319,19 +319,19 @@ export default function AddDocumentPage() {
               value={docTitle}
               onChange={(event) => setDocTitle(event.target.value)}
               placeholder={t("addDocument.docTitlePlaceholder")}
-              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-4 text-base text-ink-primary"
+              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-4 text-base text-ink"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="doc-type" className="text-sm font-semibold text-ink-secondary">
+            <label htmlFor="doc-type" className="text-sm font-semibold text-ink-2">
               {t("addDocument.docTypeLabel")}
             </label>
             <select
               id="doc-type"
               value={docType}
               onChange={(event) => setDocType(event.target.value)}
-              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-4 text-base text-ink-primary"
+              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-4 text-base text-ink"
             >
               {DOC_TYPES.map((typeKey) => (
                 <option key={typeKey} value={typeKey}>
@@ -342,7 +342,7 @@ export default function AddDocumentPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="case-name" className="text-sm font-semibold text-ink-secondary">
+            <label htmlFor="case-name" className="text-sm font-semibold text-ink-2">
               {t("addDocument.caseNameLabel")}
             </label>
             <input
@@ -351,21 +351,21 @@ export default function AddDocumentPage() {
               value={caseName}
               onChange={(event) => setCaseName(event.target.value)}
               placeholder={t("addDocument.caseNamePlaceholder")}
-              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-4 text-base text-ink-primary"
+              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-4 text-base text-ink"
             />
           </div>
         </section>
 
         {isUploading ? (
-          <div className="surface-card rounded-control border border-brand-200 bg-brand-50 p-4">
-            <p className="text-sm font-semibold text-brand-900">
+          <div className="surface-card rounded-control border border-citizen-600/30 bg-citizen-50 p-4">
+            <p className="text-sm font-semibold text-citizen-700">
               {uploadStatus === "combining"
                 ? t("addDocument.combining")
                 : t("addDocument.uploading", { percent: progress })}
             </p>
-            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-brand-100">
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-citizen-50">
               <div
-                className="h-full bg-brand-700 transition-all"
+                className="h-full bg-citizen-600 transition-all"
                 style={{ width: `${uploadStatus === "combining" ? 10 : progress}%` }}
               />
             </div>
@@ -375,7 +375,7 @@ export default function AddDocumentPage() {
         <button
           type="submit"
           disabled={isUploading}
-          className="btn-primary min-h-[52px] w-full rounded-control bg-brand-700 px-5 py-3 text-base font-semibold text-white shadow-soft hover:bg-brand-800 disabled:opacity-60"
+          className="btn-primary min-h-[52px] w-full rounded-control bg-citizen-600 px-5 py-3 text-base font-semibold text-white shadow-soft hover:bg-citizen-700 disabled:opacity-60"
         >
           {t("addDocument.uploadButton")}
         </button>

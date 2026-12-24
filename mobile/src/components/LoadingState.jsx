@@ -9,8 +9,8 @@ export default function LoadingState({ message }) {
       aria-live="polite"
       className="ui-card flex flex-col items-center justify-center gap-3 p-8 text-center"
     >
-      <Loader2 className="h-5 w-5 animate-spin text-brand-700" strokeWidth={1.6} aria-hidden="true" />
-      <p className="text-sm text-ink-secondary">{message ?? t("common.loading")}</p>
+      <Loader2 className="h-5 w-5 animate-spin text-citizen-600" strokeWidth={1.6} aria-hidden="true" />
+      <p className="text-sm text-ink-2">{message ?? t("common.loading")}</p>
     </div>
   );
 }

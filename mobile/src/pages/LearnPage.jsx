@@ -151,15 +151,15 @@ export default function LearnPage() {
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("learn.title")}</h1>
-            <p className="text-muted mt-1 text-base text-ink-secondary">{t("learn.subtitle")}</p>
+            <h1 className="font-serif text-3xl font-medium text-ink">{t("learn.title")}</h1>
+            <p className="text-muted mt-1 text-base text-ink-2">{t("learn.subtitle")}</p>
           </div>
           <LanguageToggle />
         </div>
         {isUsingCache ? (
           <p
             role="status"
-            className="w-fit rounded-full border border-risk-amberBorder bg-risk-amberBg px-3 py-1 text-xs font-semibold text-risk-amberText"
+            className="w-fit rounded-full border border-risk-amberBorder bg-risk-amberBg px-3 py-1 text-xs font-semibold text-risk-amber"
           >
             {t("learn.offlineCachedBadge")}
           </p>
@@ -170,16 +170,16 @@ export default function LearnPage() {
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Link
           to="/next-steps"
-          className="surface-card flex min-h-[56px] items-center gap-3 rounded-card border border-brand-200 bg-brand-50 p-3.5 text-sm font-semibold text-brand-900 hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+          className="surface-card flex min-h-[56px] items-center gap-3 rounded-card border border-citizen-600/30 bg-citizen-50 p-3.5 text-sm font-semibold text-citizen-700 hover:bg-citizen-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
         >
-          <CheckSquare className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+          <CheckSquare className="h-5 w-5 shrink-0 text-citizen-600" aria-hidden="true" />
           <span>{t("learn.openNextSteps")}</span>
         </Link>
         <Link
           to="/drafts"
-          className="surface-card flex min-h-[56px] items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-sm font-semibold text-ink-primary hover:bg-surface-raised/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+          className="surface-card flex min-h-[56px] items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-sm font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
         >
-          <FileEdit className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+          <FileEdit className="h-5 w-5 shrink-0 text-citizen-600" aria-hidden="true" />
           <span>{t("learn.openDrafts")}</span>
         </Link>
       </div>
@@ -188,7 +188,7 @@ export default function LearnPage() {
       <div
         role="tablist"
         aria-label={t("learn.title")}
-        className="grid grid-cols-3 gap-2 rounded-card border border-line bg-surface-raised p-1"
+        className="grid grid-cols-3 gap-2 rounded-card border border-line bg-sunken p-1"
       >
         {TABS.map(({ id, labelKey, Icon }) => {
           const active = tab === id;
@@ -204,10 +204,10 @@ export default function LearnPage() {
                 setTab(id);
                 setSearch("");
               }}
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-control px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-control px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citizen-600 ${
                 active
-                  ? "btn-primary bg-brand-700 text-white shadow-soft"
-                  : "text-ink-secondary hover:bg-surface"
+                  ? "btn-primary bg-citizen-600 text-white shadow-soft"
+                  : "text-ink-2 hover:bg-surface"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -219,7 +219,7 @@ export default function LearnPage() {
 
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
           aria-hidden="true"
         />
         <input
@@ -228,7 +228,7 @@ export default function LearnPage() {
           onChange={(event) => setSearch(event.target.value)}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
-          className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-base text-ink-primary focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+          className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-base text-ink focus:border-citizen-600 focus:outline-none focus:ring-2 focus:ring-citizen-600/30"
         />
       </div>
 
@@ -256,13 +256,13 @@ export default function LearnPage() {
                   key={item.id}
                   className="surface-card rounded-card border border-line bg-surface p-4 shadow-soft"
                 >
-                  <h2 className="text-lg font-semibold text-ink-primary">{item.term}</h2>
-                  <p className="mt-1.5 text-base leading-relaxed text-ink-secondary">
+                  <h2 className="text-lg font-semibold text-ink">{item.term}</h2>
+                  <p className="mt-1.5 text-base leading-relaxed text-ink-2">
                     {item.definition}
                   </p>
                   {item.example ? (
-                    <div className="mt-3 rounded-control border border-brand-100 bg-brand-50 p-3">
-                      <p className="text-xs font-semibold text-brand-800">
+                    <div className="mt-3 rounded-control border border-citizen-50 bg-citizen-50 p-3">
+                      <p className="text-xs font-semibold text-citizen-700">
                         {t("glossary.exampleLabel")}
                       </p>
                       <p className="mt-1 text-sm text-brand-950">{item.example}</p>
@@ -299,12 +299,12 @@ export default function LearnPage() {
                   key={card.id}
                   className="surface-card flex flex-col gap-2 rounded-card border border-line bg-surface p-5 shadow-soft"
                 >
-                  <span className="w-fit rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
+                  <span className="w-fit rounded-full border border-citizen-600/30 bg-citizen-50 px-2.5 py-0.5 text-xs font-semibold text-citizen-700">
                     {card.topic.replace(/_/g, " ")}
                   </span>
-                  <h2 className="text-lg font-semibold text-ink-primary">{card.title}</h2>
-                  <p className="text-muted text-sm font-medium text-ink-secondary">{card.summary}</p>
-                  <ul className="mt-1 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink-primary">
+                  <h2 className="text-lg font-semibold text-ink">{card.title}</h2>
+                  <p className="text-muted text-sm font-medium text-ink-2">{card.summary}</p>
+                  <ul className="mt-1 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink">
                     {(card.points ?? []).map((pt, idx) => (
                       <li key={`${card.id}-pt-${idx}`}>{pt}</li>
                     ))}
@@ -339,23 +339,23 @@ export default function LearnPage() {
                   className="surface-card flex flex-col gap-2 rounded-card border border-line bg-surface p-4 shadow-soft"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
+                    <span className="rounded-full border border-citizen-600/30 bg-citizen-50 px-2.5 py-0.5 text-xs font-semibold text-citizen-700">
                       {t(`aid.categories.${contact.category}`, {
                         defaultValue: contact.category,
                       })}
                     </span>
-                    <span className="text-muted text-xs font-medium text-ink-secondary">
+                    <span className="text-muted text-xs font-medium text-ink-2">
                       {contact.region}
                     </span>
                   </div>
-                  <h2 className="text-base font-semibold text-ink-primary">{contact.name}</h2>
-                  <p className="text-sm leading-relaxed text-ink-secondary">{contact.description}</p>
+                  <h2 className="text-base font-semibold text-ink">{contact.name}</h2>
+                  <p className="text-reading leading-relaxed text-ink-2">{contact.description}</p>
                   <div className="mt-1 flex flex-wrap gap-2">
                     {contact.phone ? (
                       <a
                         href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
                         aria-label={`${contact.name}: ${t("aid.callButton", { phone: contact.phone })}`}
-                        className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-control bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                        className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-control bg-citizen-600 px-4 py-2 text-sm font-semibold text-white hover:bg-citizen-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                       >
                         <PhoneCall className="h-4 w-4" aria-hidden="true" />
                         <span>{t("aid.callButton", { phone: contact.phone })}</span>
@@ -367,7 +367,7 @@ export default function LearnPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${contact.name} — ${t("aid.websiteButton")}`}
-                        className="inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink-primary hover:bg-surface-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+                        className="inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
                       >
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                         <span>{t("aid.websiteButton")}</span>
@@ -381,7 +381,7 @@ export default function LearnPage() {
         </section>
       ) : null}
 
-      <p className="text-muted text-xs text-ink-muted">{t("learn.reviewNote")}</p>
+      <p className="text-muted text-xs text-ink-3">{t("learn.reviewNote")}</p>
       <DisclaimerBanner />
     </div>
   );

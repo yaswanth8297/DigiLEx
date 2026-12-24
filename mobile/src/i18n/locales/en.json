@@ -99,7 +99,9 @@
     "documents": "Documents",
     "ask": "Ask",
     "learn": "Learn",
-    "settings": "Settings"
+    "settings": "Settings",
+    "more": "More",
+    "toolsMenu": "More tools"
   },
   "home": {
     "greeting": "Overview",
@@ -109,7 +111,18 @@
     "addDocumentHint": "Take photos, pick from gallery, or upload a PDF or DOCX up to 15 MB",
     "riskGuideTitle": "How risk levels work",
     "riskGuideDesc": "Every risky clause is labeled with a color, icon, and word",
-    "quickToolsLabel": "Tools"
+    "quickToolsLabel": "Tools",
+    "explainDocumentTitle": "Explain a document",
+    "explainDocumentBody": "Upload a PDF, DOCX, or photo to get a plain summary, risk flags, and deadlines.",
+    "explainDocumentCta": "Upload & explain",
+    "askAiTitle": "Ask the AI",
+    "askAiBody": "Ask questions about your documents or Indian laws and get cited answers.",
+    "askAiCta": "Ask a question",
+    "learnTileBody": "Legal glossary and Know-Your-Rights cards available offline.",
+    "nextStepsTileBody": "Action checklists and urgent lawyer alerts.",
+    "draftsTileBody": "Notice replies, RTI applications, and complaints.",
+    "compareTileBody": "Spot changes between two document versions.",
+    "timelineTileBody": "View documents and deadlines in date order."
   },
   "documents": {
     "title": "Documents",

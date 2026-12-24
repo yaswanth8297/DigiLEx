@@ -21,8 +21,8 @@ export default function AskPage() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">{t("ask.title")}</h1>
-        <p className="text-muted mt-1 text-base text-ink-muted">{t("ask.subtitle")}</p>
+        <h1 className="font-serif text-3xl font-medium text-ink">{t("ask.title")}</h1>
+        <p className="text-muted mt-1 text-base text-ink-3">{t("ask.subtitle")}</p>
       </header>
 
       {docsQuery.isLoading ? (
@@ -44,7 +44,7 @@ export default function AskPage() {
           action={
             <Link
               to="/documents/add"
-              className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-brand-700 px-4 py-2 text-base font-semibold text-white"
+              className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-citizen-600 px-4 py-2 text-base font-semibold text-white"
             >
               {t("documents.addButton")}
             </Link>
@@ -59,10 +59,10 @@ export default function AskPage() {
                 className="surface-card flex min-h-[64px] items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-soft hover:border-brand-400"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-semibold text-ink-primary">{doc.title}</p>
-                  <p className="text-sm font-medium text-brand-700">{t("ask.openChat")}</p>
+                  <p className="truncate text-base font-semibold text-ink">{doc.title}</p>
+                  <p className="text-sm font-medium text-citizen-600">{t("ask.openChat")}</p>
                 </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
+                <ChevronRight className="h-5 w-5 shrink-0 text-ink-3" aria-hidden="true" />
               </Link>
             </li>
           ))}

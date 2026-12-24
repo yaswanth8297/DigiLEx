@@ -86,14 +86,14 @@ export default function ProcessingPage() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink-primary">
+        <h1 className="font-serif text-3xl font-medium text-ink">
           {isReady
             ? t("processing.completedTitle")
             : isFailed
               ? t("processing.failedTitle")
               : t("processing.title")}
         </h1>
-        <p className="text-muted mt-1 text-base text-ink-muted">
+        <p className="text-muted mt-1 text-base text-ink-3">
           {doc?.title} · {t("processing.subtitle")}
         </p>
       </header>
@@ -101,7 +101,7 @@ export default function ProcessingPage() {
       {showOcrWarning ? (
         <section
           role="alert"
-          className="surface-card flex flex-col gap-3 rounded-card border border-risk-amberBorder bg-risk-amberBg p-5 text-risk-amberText"
+          className="surface-card flex flex-col gap-3 rounded-card border border-risk-amberBorder bg-risk-amberBg p-5 text-risk-amber"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
@@ -117,13 +117,13 @@ export default function ProcessingPage() {
           </div>
           <Link
             to="/documents/add"
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-control border border-risk-amberBorder bg-surface px-4 py-2 text-sm font-semibold text-risk-amberText hover:bg-amber-100"
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-control border border-risk-amberBorder bg-surface px-4 py-2 text-sm font-semibold text-risk-amber hover:bg-amber-100"
           >
             {t("processing.retakeButton")}
           </Link>
         </section>
       ) : doc?.ocr_confidence != null ? (
-        <p className="text-sm font-semibold text-risk-greenText">
+        <p className="text-sm font-semibold text-risk-green">
           {t("processing.ocrLabel", { score: Math.round(doc.ocr_confidence) })}
         </p>
       ) : null}
@@ -138,15 +138,15 @@ export default function ProcessingPage() {
                 {done ? (
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-risk-greenBorder" aria-hidden="true" />
                 ) : active ? (
-                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand-700" aria-hidden="true" />
+                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-citizen-600" aria-hidden="true" />
                 ) : isFailed && idx === currentIdx ? (
                   <XCircle className="h-5 w-5 shrink-0 text-risk-redBorder" aria-hidden="true" />
                 ) : (
-                  <Clock className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
+                  <Clock className="h-5 w-5 shrink-0 text-ink-3" aria-hidden="true" />
                 )}
                 <span
                   className={`text-sm ${
-                    done || active ? "font-semibold text-ink-primary" : "text-ink-muted"
+                    done || active ? "font-semibold text-ink" : "text-ink-3"
                   }`}
                 >
                   {t(`processing.steps.${step}`)}
@@ -160,12 +160,12 @@ export default function ProcessingPage() {
       {isReady ? (
         <section className="surface-card flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-secondary">
+            <span className="text-sm font-semibold text-ink-2">
               {t("processing.detectedLanguageLabel")}:{" "}
               <strong className="">{doc.language}</strong>
             </span>
             {langFeedback ? (
-              <span className="text-xs font-semibold text-brand-700">{langFeedback}</span>
+              <span className="text-xs font-semibold text-citizen-600">{langFeedback}</span>
             ) : null}
           </div>
           <div className="flex gap-2">
@@ -176,8 +176,8 @@ export default function ProcessingPage() {
                 onClick={() => handleLanguageFix(code)}
                 className={`min-h-[48px] flex-1 rounded-control border px-3 text-sm font-semibold ${
                   doc.language === code
-                    ? "btn-primary border-brand-700 bg-brand-700 text-white"
-                    : "border-line-strong bg-surface text-ink-secondary"
+                    ? "btn-primary border-citizen-600 bg-citizen-600 text-white"
+                    : "border-line-strong bg-surface text-ink-2"
                 }`}
               >
                 {code === "en" ? "English" : "తెలుగు"}
@@ -190,7 +190,7 @@ export default function ProcessingPage() {
       {isReady && (doc.language === "hi" || doc.language === "sa") ? (
         <div
           role="note"
-          className="surface-card rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amberText"
+          className="surface-card rounded-card border border-risk-amberBorder bg-risk-amberBg p-4 text-risk-amber"
         >
           <p className="text-sm font-semibold">{t("devanagari.warningTitle")}</p>
           <p className="mt-1 text-sm">{t("devanagari.warningBody")}</p>
@@ -201,7 +201,7 @@ export default function ProcessingPage() {
         <button
           type="button"
           onClick={() => navigate(`/documents/${documentId}/summary`)}
-          className="btn-primary min-h-[52px] w-full rounded-control bg-brand-700 px-5 py-3 text-base font-semibold text-white hover:bg-brand-800"
+          className="btn-primary min-h-[52px] w-full rounded-control bg-citizen-600 px-5 py-3 text-base font-semibold text-white hover:bg-citizen-700"
         >
           {t("processing.viewSummary")}
         </button>
@@ -213,7 +213,7 @@ export default function ProcessingPage() {
           />
           <Link
             to="/documents/add"
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-secondary"
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-control border border-line-strong bg-surface px-4 py-2 text-base font-semibold text-ink-2"
           >
             {t("processing.retryUpload")}
           </Link>
