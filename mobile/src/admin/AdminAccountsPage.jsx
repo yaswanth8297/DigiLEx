@@ -20,7 +20,7 @@ export default function AdminAccountsPage() {
     mutationFn: () =>
       adminRequest("/admin/admins", {
         method: "POST",
-        body: { email: email.trim(), password },
+        body: { email: email.trim(), initial_password: password },
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-accounts"] });
@@ -31,8 +31,15 @@ export default function AdminAccountsPage() {
   });
 
   const disableMut = useMutation({
-    mutationFn: (id) => adminRequest(`/admin/admins/${id}/disable`, { method: "POST" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-accounts"] }),
+    mutationFn: (id) =>
+      adminRequest(`/admin/admins/${id}/disable`, {
+        method: "POST",
+        body: { reason: "Disabled by admin" },
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-accounts"] });
+      setToast("Admin account disabled.");
+    },
   });
 
   const resetTotpMut = useMutation({
@@ -49,6 +56,9 @@ export default function AdminAccountsPage() {
     <div className="flex flex-col gap-5">
       <PageHeader module="admin" title="Admin accounts" subtitle="Create, disable, or reset 2FA for admins." />
       {toast ? <Toast module="admin" tone="success" message={toast} onDismiss={() => setToast("")} /> : null}
+      {createMut.isError ? <Toast module="admin" tone="error" message={createMut.error.message} /> : null}
+      {disableMut.isError ? <Toast module="admin" tone="error" message={disableMut.error.message} /> : null}
+      {resetTotpMut.isError ? <Toast module="admin" tone="error" message={resetTotpMut.error.message} /> : null}
 
       <Card module="admin" className="grid gap-3 p-5 md:grid-cols-3">
         <FormField id="new-admin-email" label="Email" module="admin" required>

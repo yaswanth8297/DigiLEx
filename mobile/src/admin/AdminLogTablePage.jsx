@@ -99,7 +99,15 @@ export default function AdminLogTablePage({ logKind = "audit" }) {
     queryFn: () => adminRequest(`${cfg.endpoint}?${sp.toString()}`),
   });
 
-  const rows = query.data?.items || [];
+  const rows = logKind === "errors" ? query.data?.request_errors || [] : query.data?.items || [];
+  const failedJobs = logKind === "errors" ? query.data?.failed_jobs || [] : [];
+  const jobColumns = [
+    { key: "updated_at", header: "Updated" },
+    { key: "document_id", header: "Document ID" },
+    { key: "step", header: "Step" },
+    { key: "status", header: "Status" },
+    { key: "error", header: "Error" },
+  ];
 
   const handleExport = async () => {
     setExportErr("");
@@ -126,17 +134,19 @@ export default function AdminLogTablePage({ logKind = "audit" }) {
 
       {exportErr ? <Toast module="admin" tone="error" message={exportErr} onDismiss={() => setExportErr("")} /> : null}
 
-      <Card module="admin" className="p-4">
-        <input
-          value={filterText}
-          onChange={(e) => {
-            setFilterText(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Filter by action, feature, event kind, or route"
-          className="ui-input max-w-md"
-        />
-      </Card>
+      {logKind !== "errors" ? (
+        <Card module="admin" className="p-4">
+          <input
+            value={filterText}
+            onChange={(e) => {
+              setFilterText(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Filter by action, feature, event kind, or route"
+            className="ui-input max-w-md"
+          />
+        </Card>
+      ) : null}
 
       {query.isLoading ? (
         <LoadingState />
@@ -145,6 +155,12 @@ export default function AdminLogTablePage({ logKind = "audit" }) {
       ) : (
         <>
           <Table columns={cfg.columns} rows={rows} emptyMessage="No records found." />
+          {logKind === "errors" ? (
+            <div className="flex flex-col gap-2">
+              <h2 className="text-base font-semibold text-admin-800">Failed background jobs</h2>
+              <Table columns={jobColumns} rows={failedJobs} emptyMessage="No failed jobs." />
+            </div>
+          ) : null}
           <div className="flex items-center justify-between gap-2">
             <Button module="admin" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               Previous

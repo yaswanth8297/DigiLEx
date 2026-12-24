@@ -23,7 +23,7 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null); // { type, user, newRole? }
-  const [adminPassword, setAdminPassword] = useState("");
+  const [reason, setReason] = useState("");
   const [toast, setToast] = useState("");
 
   const sp = new URLSearchParams({ page: String(page), page_size: "20" });
@@ -43,26 +43,35 @@ export default function AdminUsersPage() {
   });
 
   const actionMutation = useMutation({
-    mutationFn: async ({ type, user, newRole, password }) => {
+    mutationFn: async ({ type, user, newRole, actionReason }) => {
+      const safeReason = (actionReason || "").trim();
       if (type === "suspend") {
-        return adminRequest(`/admin/users/${user.id}/suspend`, { method: "POST" });
+        return adminRequest(`/admin/users/${user.id}/suspend`, {
+          method: "POST",
+          body: { reason: safeReason },
+        });
       }
       if (type === "reactivate") {
-        return adminRequest(`/admin/users/${user.id}/reactivate`, { method: "POST" });
+        return adminRequest(`/admin/users/${user.id}/reactivate`, {
+          method: "POST",
+          body: { reason: safeReason },
+        });
       }
       if (type === "force_reset") {
-        return adminRequest(`/admin/users/${user.id}/force-password-reset`, { method: "POST" });
+        return adminRequest(`/admin/users/${user.id}/force-password-reset`, {
+          method: "POST",
+          body: { reason: safeReason },
+        });
       }
       if (type === "role") {
         return adminRequest(`/admin/users/${user.id}/role`, {
           method: "PATCH",
-          body: { role: newRole, current_password: password },
+          body: { role: newRole, reason: safeReason },
         });
       }
       if (type === "delete") {
         return adminRequest(`/admin/users/${user.id}`, {
           method: "DELETE",
-          body: { confirm: true, current_password: password },
         });
       }
       return null;
@@ -70,8 +79,9 @@ export default function AdminUsersPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
       qc.invalidateQueries({ queryKey: ["admin-user-detail"] });
+      qc.invalidateQueries({ queryKey: ["admin-metrics"] });
       setConfirmAction(null);
-      setAdminPassword("");
+      setReason("");
       setToast("User action applied and audited.");
     },
   });
@@ -234,7 +244,7 @@ export default function AdminUsersPage() {
         title={`Confirm ${confirmAction?.type} — ${confirmAction?.user?.email}`}
         onClose={() => {
           setConfirmAction(null);
-          setAdminPassword("");
+          setReason("");
         }}
         footer={
           <>
@@ -244,11 +254,11 @@ export default function AdminUsersPage() {
             <Button
               module="admin"
               variant={confirmAction?.type === "delete" ? "destructive" : "primary"}
-              disabled={actionMutation.isPending || (isDangerous && !adminPassword)}
+              disabled={actionMutation.isPending}
               onClick={() =>
                 actionMutation.mutate({
                   ...confirmAction,
-                  password: adminPassword,
+                  actionReason: reason,
                 })
               }
             >
@@ -260,6 +270,12 @@ export default function AdminUsersPage() {
         <p className="text-sm text-ink-2">
           Target account: <strong>{confirmAction?.user?.email}</strong>
         </p>
+        {isDangerous ? (
+          <p className="mt-2 rounded-control border border-risk-amberBorder bg-admin-warnBg px-3 py-2 text-xs text-risk-amber">
+            Sensitive action: requires an admin login verified within the last 5 minutes.
+            If denied, log out and sign in again.
+          </p>
+        ) : null}
         {actionMutation.isError ? (
           <div className="mt-3"><Toast module="admin" tone="error" message={actionMutation.error.message} /></div>
         ) : null}
@@ -277,13 +293,12 @@ export default function AdminUsersPage() {
             </select>
           </FormField>
         ) : null}
-        {isDangerous ? (
-          <FormField id="admin-reauth-pwd" label="Re-enter your admin password" module="admin" required className="mt-3">
+        {confirmAction?.type !== "delete" ? (
+          <FormField id="admin-action-reason" label="Reason (recorded in audit log)" module="admin" className="mt-3">
             <input
-              id="admin-reauth-pwd"
-              type="password"
-              value={adminPassword}
-              onChange={(e) => setAdminPassword(e.target.value)}
+              id="admin-action-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
               className="ui-input"
             />
           </FormField>

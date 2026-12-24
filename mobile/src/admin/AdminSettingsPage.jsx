@@ -22,12 +22,13 @@ export default function AdminSettingsPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    const s = settingsQuery.data;
-    if (s) {
-      setMaintenance(Boolean(s.maintenance_mode?.enabled));
-      setMaintMessage(String(s.maintenance_mode?.message || ""));
-      setRetentionDays(String(s.log_retention_days?.days ?? 90));
-    }
+    const raw = settingsQuery.data;
+    if (!Array.isArray(raw)) return;
+    const maint = raw.find((item) => item.key === "maintenance_mode")?.value_json || {};
+    const ret = raw.find((item) => item.key === "log_retention_days")?.value_json || {};
+    setMaintenance(Boolean(maint.enabled));
+    setMaintMessage(String(maint.message || ""));
+    setRetentionDays(String(ret.days ?? 90));
   }, [settingsQuery.data]);
 
   const toggleFlagMut = useMutation({
@@ -69,6 +70,8 @@ export default function AdminSettingsPage() {
         subtitle="Toggle platform features and configure maintenance mode."
       />
       {toast ? <Toast module="admin" tone="success" message={toast} onDismiss={() => setToast("")} /> : null}
+      {saveSettingsMut.isError ? <Toast module="admin" tone="error" message={saveSettingsMut.error.message} /> : null}
+      {toggleFlagMut.isError ? <Toast module="admin" tone="error" message={toggleFlagMut.error.message} /> : null}
 
       <Card module="admin" className="p-5">
         <h2 className="mb-3 text-base font-semibold text-admin-800">Feature flags</h2>

@@ -22,7 +22,12 @@ export default function AdminAnnouncementsPage() {
     mutationFn: () =>
       adminRequest("/admin/announcements", {
         method: "POST",
-        body: { text_en: textEn.trim(), text_te: textTe.trim(), starts_at: startsAt, ends_at: endsAt },
+        body: {
+          text_en: textEn.trim(),
+          text_te: textTe.trim(),
+          starts_at: new Date(startsAt).toISOString(),
+          ends_at: new Date(endsAt).toISOString(),
+        },
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-announcements"] });
@@ -43,6 +48,8 @@ export default function AdminAnnouncementsPage() {
     <div className="flex flex-col gap-5">
       <PageHeader module="admin" title="Announcements" subtitle="Schedule bilingual banners for all users." />
       {toast ? <Toast module="admin" tone="success" message={toast} onDismiss={() => setToast("")} /> : null}
+      {createMut.isError ? <Toast module="admin" tone="error" message={createMut.error.message} /> : null}
+      {deleteMut.isError ? <Toast module="admin" tone="error" message={deleteMut.error.message} /> : null}
       <Card module="admin" className="grid gap-3 p-5 md:grid-cols-2">
         <FormField id="ann-en" label="English text" module="admin" required>
           <input id="ann-en" value={textEn} onChange={(e) => setTextEn(e.target.value)} className="ui-input" />

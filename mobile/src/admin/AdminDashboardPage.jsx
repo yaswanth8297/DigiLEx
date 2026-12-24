@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat module="admin" label="Total users" value={totalUsers} />
-        <Stat module="admin" label="Failed jobs" value={m.failed_jobs ?? 0} />
+        <Stat module="admin" label="Failed jobs" value={m.failed_jobs_total ?? 0} />
         <Stat module="admin" label="Queue depth" value={m.queue_depth ?? 0} />
         <Stat
           module="admin"
@@ -82,8 +82,8 @@ export default function AdminDashboardPage() {
         <SvgBarChart title="New users per day (30d)" series={m.new_users_per_day || []} />
         <SvgBarChart title="Documents processed per day" series={m.documents_processed_per_day || []} />
         <SvgBarChart title="Questions answered per day" series={m.questions_per_day || []} />
-        <SvgBarChart title="LLM calls per day" series={m.llm_usage_per_day || []} valueKey="calls" />
-        <SvgBarChart title="LLM estimated cost (USD)" series={m.llm_usage_per_day || []} valueKey="estimated_cost" />
+        <SvgBarChart title="LLM calls per day" series={m.llm_per_day || []} valueKey="calls" />
+        <SvgBarChart title="LLM estimated cost (USD)" series={m.llm_per_day || []} valueKey="estimated_cost" />
       </div>
     </div>
   );

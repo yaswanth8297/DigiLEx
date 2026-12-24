@@ -29,10 +29,12 @@ export default function AdminLawyersPage() {
     mutationFn: ({ userId, decision, rejectionReason }) =>
       adminRequest(`/admin/lawyers/${userId}/decision`, {
         method: "POST",
-        body: { decision, reason: rejectionReason || null },
+        body: { decision, reason: (rejectionReason || "").trim() },
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-lawyers-pending"] });
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+      qc.invalidateQueries({ queryKey: ["admin-metrics"] });
       setRejectTarget(null);
       setReason("");
       setToast("Verification decision saved and audited.");
@@ -51,6 +53,14 @@ export default function AdminLawyersPage() {
         subtitle="Review Bar Council enrolment details before unlocking the lawyer workspace."
       />
       {toast ? <Toast module="admin" tone="success" message={toast} onDismiss={() => setToast("")} /> : null}
+      {decisionMutation.isError ? (
+        <Toast
+          module="admin"
+          tone="error"
+          message={decisionMutation.error.message}
+          onDismiss={() => decisionMutation.reset()}
+        />
+      ) : null}
       {queueQuery.isLoading ? (
         <LoadingState />
       ) : queueQuery.isError ? (

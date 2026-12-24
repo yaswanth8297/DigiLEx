@@ -16,9 +16,9 @@ import { adminRequest } from "./adminApi.js";
 
 const CONTENT_TABS = [
   { key: "glossary", label: "Glossary" },
-  { key: "rights", label: "Rights cards" },
-  { key: "checklists", label: "Checklists" },
-  { key: "aid", label: "Legal aid" },
+  { key: "rights_card", label: "Rights cards" },
+  { key: "checklist", label: "Checklists" },
+  { key: "aid_contact", label: "Legal aid" },
   { key: "laws", label: "Laws" },
 ];
 
@@ -48,11 +48,11 @@ export default function AdminContentPage() {
       return Promise.all([
         adminRequest(`/admin/content/${kind}`, {
           method: "POST",
-          body: { language: "en", data_json: { ...enObj, reviewed } },
+          body: { language: "en", data_json: enObj, reviewed },
         }),
         adminRequest(`/admin/content/${kind}`, {
           method: "POST",
-          body: { language: "te", data_json: { ...teObj, reviewed } },
+          body: { language: "te", data_json: teObj, reviewed },
         }),
       ]);
     },

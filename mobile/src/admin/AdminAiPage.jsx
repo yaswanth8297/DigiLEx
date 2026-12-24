@@ -22,7 +22,7 @@ export default function AdminAiPage() {
     if (query.data) {
       setProvider(query.data.provider || "");
       setModel(query.data.model || "");
-      setRpm(String(query.data.ai_rate_limit_per_minute ?? 10));
+      setRpm(String(query.data.rpm_limit ?? 10));
     }
   }, [query.data]);
 
@@ -30,7 +30,7 @@ export default function AdminAiPage() {
     mutationFn: () =>
       adminRequest("/admin/ai/settings", {
         method: "PATCH",
-        body: { provider, model, ai_rate_limit_per_minute: Number(rpm) },
+        body: { provider, model, rpm_limit: Number(rpm) },
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-ai-settings"] });
@@ -54,6 +54,8 @@ export default function AdminAiPage() {
         subtitle="Configure provider, model, rate limits, and run a fixed sample prompt check."
       />
       {toast ? <Toast module="admin" tone="success" message={toast} onDismiss={() => setToast("")} /> : null}
+      {saveMut.isError ? <Toast module="admin" tone="error" message={saveMut.error.message} /> : null}
+      {testMut.isError ? <Toast module="admin" tone="error" message={testMut.error.message} /> : null}
       <Card module="admin" className="grid max-w-2xl gap-4 p-5">
         <FormField id="ai-prov" label="Provider" module="admin">
           <input id="ai-prov" value={provider} onChange={(e) => setProvider(e.target.value)} className="ui-input" />
