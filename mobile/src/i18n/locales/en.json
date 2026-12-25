@@ -20,7 +20,8 @@
     "wakingTitle": "Waking up the server",
     "wakingMessage": "The server may take up to 60 seconds to start. Please wait.",
     "errorTitle": "Something went wrong",
-    "emptyTitle": "Nothing here yet"
+    "emptyTitle": "Nothing here yet",
+    "pressBackToExit": "Press back again to exit DigiLEx"
   },
   "risk": {
     "green": "Standard",

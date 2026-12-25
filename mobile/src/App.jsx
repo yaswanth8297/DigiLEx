@@ -2,6 +2,7 @@ import { Network } from "@capacitor/network";
 import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { setUnauthorizedListener, setWakingListener } from "./api/client.js";
+import BackButtonHandler from "./components/BackButtonHandler.jsx";
 import LoadingState from "./components/LoadingState.jsx";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import ServerWakingBanner from "./components/ServerWakingBanner.jsx";
@@ -110,6 +111,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <BackButtonHandler />
       <div className="min-h-screen bg-page text-ink">
         <OfflineBanner />
         <ServerWakingBanner />
