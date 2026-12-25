@@ -59,7 +59,7 @@ export default function LawyerDashboardPage() {
 
       {dashQuery.isError ? <ErrorState message={t("errors.UNKNOWN")} onRetry={() => dashQuery.refetch()} /> : null}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat module="lawyer" label={t("lawyer.dashboard.openCases")} value={stats.open_cases} />
         <Stat
           module="lawyer"

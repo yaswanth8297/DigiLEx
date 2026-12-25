@@ -681,7 +681,10 @@
       "calendar": "క్యాలెండర్",
       "search": "చట్ట శోధన",
       "tasks": "పనులు",
-      "citizenView": "పౌర వీక్షణ"
+      "citizenView": "పౌర వీక్షణ",
+      "citizenShort": "పౌరుడు",
+      "backToLawyer": "న్యాయవాది వీక్షణ",
+      "viewingCitizen": "పౌర వర్క్‌స్పేస్ చూస్తున్నారు"
     },
     "dashboard": {
       "title": "న్యాయవాది డ్యాష్‌బోర్డ్",

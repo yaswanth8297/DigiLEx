@@ -32,7 +32,7 @@ export default function LanguageToggle({ onChange }) {
             type="button"
             onClick={() => handleSelect(lang.code)}
             aria-pressed={isActive}
-            className={`min-h-[48px] min-w-[72px] rounded-[7px] px-3.5 text-sm font-medium transition-colors sm:min-h-[40px] ${
+            className={`min-h-[44px] min-w-[54px] rounded-[7px] px-2.5 text-xs font-medium transition-colors sm:min-h-[40px] sm:min-w-[72px] sm:px-3.5 sm:text-sm ${
               isActive
                 ? "btn-primary bg-surface text-ink shadow-soft"
                 : "text-ink-2 hover:text-ink"

@@ -151,3 +151,37 @@ test("open-redirect next=https://evil.com is ignored and lands on citizen dashbo
   await fillLoginForm(page, "citizen@digilex.example");
   await expect(page).toHaveURL(/\/dashboard$/);
 });
+
+test("lawyer mobile (360px): no overflow, Dashboard first, synced Citizen/Lawyer view switchers", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await seedConsentAndLogin(page, "lawyer", "verified");
+  await page.goto("/login");
+  await fillLoginForm(page, "lawyer@digilex.example");
+  await expect(page).toHaveURL(/\/lawyer$/);
+
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
+
+  const mobileNavLinks = page.locator("nav.fixed a");
+  const labels = (await mobileNavLinks.allInnerTexts()).map((s) => s.trim());
+  expect(labels).toEqual(["Dashboard", "Cases", "Calendar", "Law Search", "Citizen"]);
+
+  await mobileNavLinks.last().click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("link", { name: /Lawyer view/i }).first()).toBeVisible();
+
+  await page.getByRole("link", { name: /Lawyer view/i }).first().click();
+  await expect(page).toHaveURL(/\/lawyer$/);
+});
+
+test("citizen mobile (360px): never sees Lawyer view button", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await seedConsentAndLogin(page, "citizen");
+  await page.goto("/login");
+  await fillLoginForm(page, "citizen@digilex.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("link", { name: /Lawyer view/i })).toHaveCount(0);
+});

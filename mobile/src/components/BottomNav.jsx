@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BookOpen,
+  Briefcase,
   Calendar,
   CheckSquare,
   ChevronDown,
@@ -19,6 +20,7 @@ import BrandLogo from "./BrandLogo.jsx";
 import LanguageToggle from "./LanguageToggle.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { Drawer } from "./ui/index.js";
+import { useAppStore } from "../store/useAppStore.js";
 
 const PRIMARY_NAV = [
   { to: "/dashboard", labelKey: "nav.home", Icon: Home, end: true },
@@ -39,6 +41,8 @@ const TOOL_NAV = [
 export default function BottomNav() {
   const { t } = useTranslation();
   const location = useLocation();
+  const user = useAppStore((state) => state.user);
+  const isLawyer = user?.role === "lawyer";
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const menuRef = useRef(null);
@@ -144,7 +148,16 @@ export default function BottomNav() {
             </div>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            {isLawyer ? (
+              <Link
+                to="/lawyer"
+                className="focus-lawyer inline-flex min-h-[42px] items-center gap-1.5 rounded-control bg-lawyer-700 px-3 text-sm font-medium text-white transition-colors hover:bg-lawyer-800"
+              >
+                <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="whitespace-nowrap">{t("lawyer.nav.backToLawyer")}</span>
+              </Link>
+            ) : null}
             <ThemeToggle module="citizen" />
             <LanguageToggle />
           </div>
@@ -152,14 +165,32 @@ export default function BottomNav() {
       </header>
 
       {/* Phone / tablet compact top header for logo + language */}
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
-        <Link to="/dashboard" className="focus-citizen inline-flex items-center rounded-control">
-          <BrandLogo size="sm" wordmark={t("appName")} />
-        </Link>
-        <div className="flex items-center gap-2">
-          <ThemeToggle module="citizen" />
-          <LanguageToggle />
+      <header className="safe-top sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm lg:hidden">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5">
+          <Link to="/dashboard" className="focus-citizen inline-flex min-w-0 items-center rounded-control">
+            <BrandLogo size="sm" wordmark={t("appName")} />
+          </Link>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeToggle module="citizen" />
+            <LanguageToggle />
+          </div>
         </div>
+
+        {/* Shown ONLY for lawyer accounts browsing citizen view */}
+        {isLawyer ? (
+          <div className="flex items-center justify-between gap-2 border-t border-line bg-lawyer-50 px-3 py-1.5 sm:px-4">
+            <span className="truncate text-xs font-medium text-lawyer-900">
+              {t("lawyer.nav.viewingCitizen")}
+            </span>
+            <Link
+              to="/lawyer"
+              className="focus-lawyer inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-control bg-lawyer-700 px-3 text-xs font-semibold text-white hover:bg-lawyer-800"
+            >
+              <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap">{t("lawyer.nav.backToLawyer")}</span>
+            </Link>
+          </div>
+        ) : null}
       </header>
 
       {/* Phone / tablet bottom navigation: 5 items + More sheet (>= 48dp touch targets) */}
