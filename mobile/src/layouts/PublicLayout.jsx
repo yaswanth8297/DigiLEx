@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { Button, ModuleShell } from "../components/ui/index.js";
 
 export default function PublicLayout() {
@@ -26,6 +27,7 @@ export default function PublicLayout() {
               {t("public.nav.forLawyers")}
             </Link>
             <LanguageToggle />
+            <ThemeToggle module="citizen" />
             <Link to="/login">
               <Button module="citizen" variant="secondary" className="px-3.5 text-sm">
                 {t("public.nav.login")}

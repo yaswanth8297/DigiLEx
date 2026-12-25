@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { Badge, Button, Card, ModuleShell } from "../components/ui/index.js";
 import { useAppStore } from "../store/useAppStore.js";
 
@@ -44,6 +45,7 @@ export default function LawyerLayout() {
               <Badge module="lawyer">{t("roles.lawyer")}</Badge>
             </div>
             <div className="flex items-center gap-2">
+              <ThemeToggle module="lawyer" />
               <LanguageToggle />
               <Button module="lawyer" variant="secondary" onClick={clearSession}>
                 {t("auth.signOut")}
@@ -135,6 +137,7 @@ export default function LawyerLayout() {
             {t("lawyer.verifiedBadge")}
           </span>
           <div className="flex items-center gap-2">
+            <ThemeToggle module="lawyer" />
             <LanguageToggle />
             <button
               type="button"

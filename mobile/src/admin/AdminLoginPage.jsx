@@ -1,6 +1,7 @@
 import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { Badge, Button, Card, FormField, Toast } from "../components/ui/index.js";
 import { adminRequest } from "./adminApi.js";
 import { ADMIN_PORTAL_MARKER, useAdminStore } from "./adminStore.js";
@@ -139,14 +140,17 @@ export default function AdminLoginPage() {
       </div>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-admin-800 text-white">
-            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <div>
-            <Badge module="admin" tone="warn">ADMIN</Badge>
-            <h1 className="mt-1 text-2xl font-semibold text-admin-800">DigiLEx Admin Portal</h1>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-admin-800 text-white">
+              <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <Badge module="admin" tone="warn">ADMIN</Badge>
+              <h1 className="mt-1 text-2xl font-semibold text-admin-800">DigiLEx Admin Portal</h1>
+            </div>
           </div>
+          <ThemeToggle module="admin" />
         </div>
 
         <Card module="admin" className="p-6">

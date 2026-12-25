@@ -237,3 +237,38 @@ test("perf: public home page loads under 3s on throttled Fast 3G", async ({ page
   console.log(`PERF [public-home Fast-3G] visible_ms=${elapsedMs}`);
   expect(elapsedMs).toBeLessThan(3000);
 });
+
+async function switchToDarkAndAudit(page, label) {
+  const darkBtn = page.getByRole("button", { name: /Switch to dark theme/i }).first();
+  await expect(darkBtn).toBeVisible();
+  await darkBtn.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await auditPage(page, `${label}-dark`);
+}
+
+test("dark theme axe audit: public home page", async ({ page }) => {
+  await mockA11yBackend(page);
+  await page.goto("/");
+  await switchToDarkAndAudit(page, "public-home");
+});
+
+test("dark theme axe audit: citizen dashboard", async ({ page }) => {
+  await loginViaUi(page, "citizen");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await switchToDarkAndAudit(page, "citizen-dashboard");
+});
+
+test("dark theme axe audit: lawyer case page", async ({ page }) => {
+  await loginViaUi(page, "lawyer", "verified");
+  await expect(page).toHaveURL(/\/lawyer$/);
+  await page.goto("/lawyer/cases/case-1");
+  await expect(page.getByText(/Rao v\. Sharma Tenancy Dispute/i)).toBeVisible();
+  await switchToDarkAndAudit(page, "lawyer-case-detail");
+});
+
+test("dark theme axe audit: admin login", async ({ page }) => {
+  await mockA11yBackend(page);
+  await page.goto("/admin/login");
+  await expect(page.locator("#admin-email, input[type='email']").first()).toBeVisible();
+  await switchToDarkAndAudit(page, "admin-login");
+});

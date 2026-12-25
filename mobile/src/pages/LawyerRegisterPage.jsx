@@ -8,6 +8,7 @@ import BrandLogo from "../components/BrandLogo.jsx";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import ErrorState from "../components/ErrorState.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { Badge, Button, Card, FormField } from "../components/ui/index.js";
 import { useAppStore } from "../store/useAppStore.js";
 
@@ -95,7 +96,10 @@ export default function LawyerRegisterPage() {
           <Link to="/" className="focus-lawyer rounded-control">
             <BrandLogo size="md" wordmark={t("appName")} />
           </Link>
-          <LanguageToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle module="lawyer" />
+            <LanguageToggle />
+          </div>
         </header>
 
         <div>

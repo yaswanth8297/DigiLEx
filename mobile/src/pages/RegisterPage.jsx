@@ -8,6 +8,7 @@ import BrandLogo from "../components/BrandLogo.jsx";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import ErrorState from "../components/ErrorState.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { Button, Card, FormField } from "../components/ui/index.js";
 import { useAppStore } from "../store/useAppStore.js";
 import { getRoleHome, validateNextPath } from "../utils/navigation.js";
@@ -89,7 +90,10 @@ export default function RegisterPage() {
           <Link to="/" className="focus-citizen rounded-control">
             <BrandLogo size="md" wordmark={t("appName")} />
           </Link>
-          <LanguageToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle module="citizen" />
+            <LanguageToggle />
+          </div>
         </header>
 
         <div>

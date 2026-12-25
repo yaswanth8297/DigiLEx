@@ -38,9 +38,11 @@ export default function SettingsPage() {
   const textSize = useAppStore((state) => state.textSize);
   const highContrast = useAppStore((state) => state.highContrast);
   const readingLevel = useAppStore((state) => state.readingLevel);
+  const theme = useAppStore((state) => state.theme);
   const setTextSize = useAppStore((state) => state.setTextSize);
   const setHighContrast = useAppStore((state) => state.setHighContrast);
   const setReadingLevel = useAppStore((state) => state.setReadingLevel);
+  const setTheme = useAppStore((state) => state.setTheme);
   const clearSession = useAppStore((state) => state.clearSession);
 
   const [saveMessage, setSaveMessage] = useState(null);
@@ -205,6 +207,22 @@ export default function SettingsPage() {
             })}
           </div>
         </div>
+
+        <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 rounded-control border border-line p-3">
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              {t("settings.darkThemeLabel")}
+            </p>
+            <p className="text-muted text-sm text-ink-3">{t("settings.darkThemeHelp")}</p>
+          </div>
+          <input
+            type="checkbox"
+            checked={theme === "dark"}
+            onChange={(event) => setTheme(event.target.checked ? "dark" : "light")}
+            aria-label={t("settings.darkThemeLabel")}
+            className="h-6 w-6 shrink-0 accent-citizen-600"
+          />
+        </label>
 
         <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 rounded-control border border-line p-3">
           <div>

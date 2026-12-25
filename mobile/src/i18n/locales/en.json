@@ -2,6 +2,10 @@
   "appName": "DigiLEx",
   "tagline": "Plain-language legal document explainer",
   "languageLabel": "Language",
+  "theme": {
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
+  },
   "disclaimer": "This is information, not legal advice.",
   "common": {
     "loading": "Loading...",
@@ -431,6 +435,8 @@
     "textSizeXLarge": "Extra large",
     "highContrastLabel": "High contrast mode",
     "highContrastHelp": "Stronger borders and darker text for easier reading.",
+    "darkThemeLabel": "Dark theme",
+    "darkThemeHelp": "Switch between light paper and dark slate-navy across all pages.",
     "readingLevelLabel": "Reading level",
     "readingLevelSimple": "Simple",
     "readingLevelDetailed": "Detailed",

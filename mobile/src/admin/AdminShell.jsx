@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 import { Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { Badge, Button, Card, Toast } from "../components/ui/index.js";
 import { adminRequest } from "./adminApi.js";
 import { ADMIN_PORTAL_MARKER, useAdminStore } from "./adminStore.js";
@@ -136,10 +137,13 @@ export default function AdminShell() {
               <Badge module="admin" tone="warn">ADMIN</Badge>
               <span className="text-sm font-medium text-ink-2">{email}</span>
             </div>
-            <Button module="admin" variant="secondary" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Log out
-            </Button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle module="admin" />
+              <Button module="admin" variant="secondary" onClick={handleLogout}>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Log out
+              </Button>
+            </div>
           </header>
 
           {sessionWarning ? (

@@ -5,16 +5,23 @@ import { clearTokens, loadTokens } from "../api/tokenStorage.js";
 import i18n from "../i18n/index.js";
 import { readStoredNext, writeStoredNext } from "../utils/navigation.js";
 
-function applyDisplayPreferences({ textSize, highContrast, readingLevel }) {
+function applyDisplayPreferences({ textSize, highContrast, readingLevel, theme }) {
   if (typeof document === "undefined") {
     return;
   }
+  const activeTheme = theme === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-text-size", textSize);
   document.documentElement.setAttribute("data-contrast", highContrast ? "high" : "normal");
   document.documentElement.setAttribute(
     "data-reading-level",
     readingLevel === "detailed" ? "detailed" : "simple"
   );
+  document.documentElement.setAttribute("data-theme", activeTheme);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", activeTheme === "dark" ? "#0B1220" : "#0F766E");
+  }
 }
 
 export const useAppStore = create((set, get) => ({
@@ -26,6 +33,7 @@ export const useAppStore = create((set, get) => ({
   textSize: "normal",
   highContrast: false,
   readingLevel: "simple",
+  theme: "light",
   isOffline: typeof navigator !== "undefined" ? navigator.onLine === false : false,
   isServerWaking: false,
   pendingNext: typeof window !== "undefined" ? readStoredNext() : null,
@@ -75,6 +83,7 @@ export const useAppStore = create((set, get) => ({
       textSize: prefs.textSize,
       highContrast: prefs.highContrast,
       readingLevel: prefs.readingLevel,
+      theme: prefs.theme,
       user,
       isAuthenticated: Boolean(user),
     });
@@ -98,6 +107,7 @@ export const useAppStore = create((set, get) => ({
       textSize: nextTextSize,
       highContrast: get().highContrast,
       readingLevel: get().readingLevel,
+      theme: get().theme,
     });
     set({
       user,
@@ -130,6 +140,7 @@ export const useAppStore = create((set, get) => ({
       textSize: normalized,
       highContrast: get().highContrast,
       readingLevel: get().readingLevel,
+      theme: get().theme,
     });
     set((state) => ({
       textSize: normalized,
@@ -144,6 +155,7 @@ export const useAppStore = create((set, get) => ({
       textSize: get().textSize,
       highContrast: enabled,
       readingLevel: get().readingLevel,
+      theme: get().theme,
     });
     set({ highContrast: enabled });
   },
@@ -155,8 +167,21 @@ export const useAppStore = create((set, get) => ({
       textSize: get().textSize,
       highContrast: get().highContrast,
       readingLevel: normalized,
+      theme: get().theme,
     });
     set({ readingLevel: normalized });
+  },
+
+  setTheme: async (theme) => {
+    const normalized = theme === "dark" ? "dark" : "light";
+    await savePreference("theme", normalized);
+    applyDisplayPreferences({
+      textSize: get().textSize,
+      highContrast: get().highContrast,
+      readingLevel: get().readingLevel,
+      theme: normalized,
+    });
+    set({ theme: normalized });
   },
 
   setOffline: (isOffline) => set({ isOffline: Boolean(isOffline) }),

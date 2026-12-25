@@ -8,12 +8,124 @@
     --focus-citizen: rgba(15, 118, 110, 0.4);
     --focus-lawyer: rgba(30, 64, 175, 0.4);
     --focus-admin: rgba(31, 41, 55, 0.4);
+    --shadow-soft: 0 1px 3px rgba(20, 32, 43, 0.06), 0 1px 2px rgba(20, 32, 43, 0.04);
+    --shadow-float: 0 8px 24px rgba(20, 32, 43, 0.08);
+
+    /* Civic Clarity — Light theme RGB channels */
+    color-scheme: light;
+    --color-page: 251 250 247;          /* #FBFAF7 */
+    --color-surface: 255 255 255;       /* #FFFFFF */
+    --color-sunken: 243 241 235;        /* #F3F1EB */
+    --color-line: 228 224 214;          /* #E4E0D6 */
+    --color-line-strong: 207 201 188;   /* #CFC9BC */
+    --color-ink: 20 32 43;              /* #14202B */
+    --color-ink-2: 71 84 103;           /* #475467 */
+    --color-ink-3: 102 112 133;         /* #667085 */
+
+    --color-citizen-50: 230 244 241;    /* #E6F4F1 */
+    --color-citizen-600: 15 118 110;    /* #0F766E */
+    --color-citizen-700: 17 94 89;      /* #115E59 */
+    --color-citizen-800: 13 77 73;      /* #0D4D49 */
+
+    --color-lawyer-50: 239 246 255;     /* #EFF6FF */
+    --color-lawyer-100: 219 234 254;    /* #DBEAFE */
+    --color-lawyer-700: 30 64 175;      /* #1E40AF */
+    --color-lawyer-800: 29 59 158;      /* #1D3B9E */
+    --color-lawyer-900: 30 58 138;      /* #1E3A8A */
+
+    --color-admin-50: 243 244 246;      /* #F3F4F6 */
+    --color-admin-700: 55 65 81;        /* #374151 */
+    --color-admin-800: 31 41 55;        /* #1F2937 */
+    --color-admin-900: 17 24 39;        /* #111827 */
+    --color-admin-warn: 180 83 9;       /* #B45309 */
+    --color-admin-warn-bg: 254 243 199; /* #FEF3C7 */
+
+    --color-highlight: 245 158 11;      /* #F59E0B */
+
+    --color-risk-green: 22 101 52;      /* #166534 */
+    --color-risk-green-bg: 220 252 231; /* #DCFCE7 */
+    --color-risk-green-border: 134 239 172; /* #86EFAC */
+    --color-risk-amber: 146 64 14;      /* #92400E */
+    --color-risk-amber-bg: 254 243 199; /* #FEF3C7 */
+    --color-risk-amber-border: 252 211 77;  /* #FCD34D */
+    --color-risk-red: 153 27 27;        /* #991B1B */
+    --color-risk-red-bg: 254 226 226;   /* #FEE2E2 */
+    --color-risk-red-border: 252 165 165;   /* #FCA5A5 */
+  }
+
+  /* Civic Clarity — Dark theme RGB channels (WCAG AA >= 4.5:1) */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --focus-citizen: rgba(94, 234, 212, 0.45);
+    --focus-lawyer: rgba(147, 197, 253, 0.45);
+    --focus-admin: rgba(203, 213, 225, 0.45);
+    --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.5);
+
+    --color-page: 11 18 32;             /* #0B1220 */
+    --color-surface: 18 26 43;          /* #121A2B */
+    --color-sunken: 27 38 59;           /* #1B263B */
+    --color-line: 42 54 78;             /* #2A364E */
+    --color-line-strong: 66 82 112;     /* #425270 */
+    --color-ink: 241 245 249;           /* #F1F5F9 (16.9:1 on page) */
+    --color-ink-2: 203 213 225;         /* #CBD5E1 (12.7:1 on page) */
+    --color-ink-3: 148 163 184;         /* #94A3B8 (5.7:1 on sunken) */
+
+    --color-citizen-50: 13 59 55;       /* #0D3B37 */
+    --color-lawyer-50: 23 37 84;        /* #172554 */
+    --color-lawyer-100: 30 58 138;      /* #1E3A8A */
+    --color-admin-50: 31 41 55;         /* #1F2937 */
+    --color-admin-warn-bg: 69 26 3;     /* #451A03 */
+
+    --color-risk-green: 134 239 172;    /* #86EFAC */
+    --color-risk-green-bg: 5 46 22;     /* #052E16 */
+    --color-risk-green-border: 22 101 52; /* #166534 */
+    --color-risk-amber: 253 230 138;    /* #FDE68A */
+    --color-risk-amber-bg: 69 26 3;     /* #451A03 */
+    --color-risk-amber-border: 180 83 9;  /* #B45309 */
+    --color-risk-red: 254 202 202;      /* #FECACA */
+    --color-risk-red-bg: 69 10 10;      /* #450A0A */
+    --color-risk-red-border: 153 27 27; /* #991B1B */
+  }
+
+  /* Keep foreground module-accent text high-contrast on dark surfaces */
+  html[data-theme="dark"] .text-citizen-600,
+  html[data-theme="dark"] .text-citizen-700,
+  html[data-theme="dark"] .hover\:text-citizen-600:hover {
+    color: #5eead4;
+  }
+
+  html[data-theme="dark"] .text-citizen-800 {
+    color: #99f6e4;
+  }
+
+  html[data-theme="dark"] .text-lawyer-700,
+  html[data-theme="dark"] .hover\:text-lawyer-700:hover {
+    color: #93c5fd;
+  }
+
+  html[data-theme="dark"] .text-lawyer-900 {
+    color: #bfdbfe;
+  }
+
+  html[data-theme="dark"] .text-admin-800,
+  html[data-theme="dark"] .text-admin-700 {
+    color: #e2e8f0;
+  }
+
+  html[data-theme="dark"] .text-admin-warn {
+    color: #fde68a;
+  }
+
+  /* Keep dark ink text on bright amber highlight badge in dark mode (7.7:1) */
+  html[data-theme="dark"] .bg-highlight {
+    color: #14202b;
   }
 
   html {
     font-size: 16px;
-    background-color: #fbfaf7;
-    color: #14202b;
+    background-color: rgb(var(--color-page));
+    color: rgb(var(--color-ink));
   }
 
   html[data-text-size="normal"] {
@@ -31,8 +143,8 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #fbfaf7;
-    color: #14202b;
+    background-color: rgb(var(--color-page));
+    color: rgb(var(--color-ink));
     font-family:
       "Inter",
       "Noto Sans Telugu",
@@ -41,6 +153,9 @@
       sans-serif;
     line-height: 1.6;
     text-rendering: optimizeLegibility;
+    transition:
+      background-color 180ms var(--ease-civic),
+      color 180ms var(--ease-civic);
   }
 
   /* Telugu readability: extra line clearance and zero letter-spacing (D2) */
@@ -99,11 +214,17 @@
     }
   }
 
-  /* High contrast accessibility theme (NFR7 >= 4.5:1) */
+  /* High contrast accessibility theme (light & dark variants, NFR7 >= 4.5:1) */
   html[data-contrast="high"],
   html[data-contrast="high"] body {
     background-color: #ffffff;
     color: #000000;
+  }
+
+  html[data-theme="dark"][data-contrast="high"],
+  html[data-theme="dark"][data-contrast="high"] body {
+    background-color: #000000;
+    color: #ffffff;
   }
 
   html[data-contrast="high"] .surface-card {
@@ -114,14 +235,32 @@
     box-shadow: none !important;
   }
 
+  html[data-theme="dark"][data-contrast="high"] .surface-card {
+    background-color: #000000 !important;
+    border-color: #ffffff !important;
+    border-width: 2px !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
   html[data-contrast="high"] .text-muted {
     color: #14202b !important;
+  }
+
+  html[data-theme="dark"][data-contrast="high"] .text-muted {
+    color: #f8fafc !important;
   }
 
   html[data-contrast="high"] .btn-primary {
     background-color: #000000 !important;
     color: #ffffff !important;
     border: 2px solid #000000 !important;
+  }
+
+  html[data-theme="dark"][data-contrast="high"] .btn-primary {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
   }
 
   html[data-contrast="high"] input,
@@ -133,12 +272,26 @@
     background-color: #ffffff !important;
   }
 
+  html[data-theme="dark"][data-contrast="high"] input,
+  html[data-theme="dark"][data-contrast="high"] select,
+  html[data-theme="dark"][data-contrast="high"] textarea {
+    border-color: #ffffff !important;
+    border-width: 2px !important;
+    color: #ffffff !important;
+    background-color: #000000 !important;
+  }
+
   html[data-contrast="high"] a {
     text-decoration: underline;
   }
 
   html[data-contrast="high"] :focus-visible {
     outline: 3px solid #000000 !important;
+    outline-offset: 2px;
+  }
+
+  html[data-theme="dark"][data-contrast="high"] :focus-visible {
+    outline: 3px solid #ffffff !important;
     outline-offset: 2px;
   }
 }
@@ -169,8 +322,16 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Print stylesheet for Lawyer Case Brief PDF export (L15) — preserves bundled Telugu fonts */
+/* Print stylesheet for Lawyer Case Brief PDF export (L15) — always print on light paper */
 @media print {
+  html,
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --color-page: 255 255 255;
+    --color-surface: 255 255 255;
+    --color-ink: 20 32 43;
+    --color-ink-2: 71 84 103;
+  }
   header,
   aside,
   nav,

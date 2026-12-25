@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import BrandLogo from "./BrandLogo.jsx";
 import LanguageToggle from "./LanguageToggle.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import { Drawer } from "./ui/index.js";
 
 const PRIMARY_NAV = [
@@ -143,7 +144,10 @@ export default function BottomNav() {
             </div>
           </nav>
 
-          <LanguageToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle module="citizen" />
+            <LanguageToggle />
+          </div>
         </div>
       </header>
 
@@ -152,7 +156,10 @@ export default function BottomNav() {
         <Link to="/dashboard" className="focus-citizen inline-flex items-center rounded-control">
           <BrandLogo size="sm" wordmark={t("appName")} />
         </Link>
-        <LanguageToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle module="citizen" />
+          <LanguageToggle />
+        </div>
       </header>
 
       {/* Phone / tablet bottom navigation: 5 items + More sheet (>= 48dp touch targets) */}

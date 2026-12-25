@@ -2,6 +2,10 @@
   "appName": "DigiLEx",
   "tagline": "సరళమైన భాషలో న్యాయ పత్రాల వివరణ",
   "languageLabel": "భాష",
+  "theme": {
+    "switchToDark": "డార్క్ థీమ్‌కు మార్చండి",
+    "switchToLight": "లైట్ థీమ్‌కు మార్చండి"
+  },
   "disclaimer": "ఇది కేవలం సమాచారం మాత్రమే, న్యాయ సలహా కాదు.",
   "common": {
     "loading": "లోడ్ అవుతోంది...",
@@ -431,6 +435,8 @@
     "textSizeXLarge": "చాలా పెద్దది",
     "highContrastLabel": "అధిక కాంట్రాస్ట్ మోడ్",
     "highContrastHelp": "సులభంగా చదవడానికి స్పష్టమైన అంచులు మరియు ముదురు అక్షరాలు.",
+    "darkThemeLabel": "డార్క్ థీమ్",
+    "darkThemeHelp": "అన్ని పేజీలలో లైట్ మరియు డార్క్ రంగుల మధ్య మార్చండి.",
     "readingLevelLabel": "చదివే స్థాయి",
     "readingLevelSimple": "సరళం",
     "readingLevelDetailed": "వివరంగా",
