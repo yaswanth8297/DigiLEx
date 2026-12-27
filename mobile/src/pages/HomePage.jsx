@@ -7,7 +7,6 @@ import {
   CheckSquare,
   ChevronRight,
   FileEdit,
-  GitCommitHorizontal,
   MessageSquareText,
   Upload,
 } from "lucide-react";
@@ -29,7 +28,6 @@ const BENTO_TOOLS = [
   { to: "/next-steps", labelKey: "nextSteps.title", bodyKey: "home.nextStepsTileBody", Icon: CheckSquare },
   { to: "/drafts", labelKey: "drafts.title", bodyKey: "home.draftsTileBody", Icon: FileEdit },
   { to: "/compare", labelKey: "compare.title", bodyKey: "home.compareTileBody", Icon: ArrowLeftRight },
-  { to: "/timeline", labelKey: "timeline.title", bodyKey: "home.timelineTileBody", Icon: GitCommitHorizontal },
   { to: "/learn", labelKey: "nav.learn", bodyKey: "home.learnTileBody", Icon: BookOpen },
 ];
 
@@ -311,15 +309,13 @@ export default function HomePage() {
           )}
         </Card>
 
-        {/* Secondary tool tiles: Next steps, Drafts, Compare, Timeline, Learn */}
+        {/* Secondary tool tiles: Next steps, Drafts, Compare, Learn */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-6">
-          {BENTO_TOOLS.map(({ to, labelKey, bodyKey, Icon }, idx) => (
+          {BENTO_TOOLS.map(({ to, labelKey, bodyKey, Icon }) => (
             <Link
               key={to}
               to={to}
-              className={`focus-citizen group flex flex-col justify-between rounded-card border border-line bg-surface p-4 shadow-soft transition-colors hover:border-citizen-600/40 hover:bg-citizen-50/40 ${
-                idx === BENTO_TOOLS.length - 1 ? "sm:col-span-2" : ""
-              }`}
+              className="focus-citizen group flex flex-col justify-between rounded-card border border-line bg-surface p-4 shadow-soft transition-colors hover:border-citizen-600/40 hover:bg-citizen-50/40"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-citizen-50 text-citizen-700">

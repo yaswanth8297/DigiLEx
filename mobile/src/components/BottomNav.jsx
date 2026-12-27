@@ -7,7 +7,6 @@ import {
   ChevronDown,
   FileEdit,
   FileText,
-  GitCommitHorizontal,
   Home,
   MessageSquare,
   MoreHorizontal,
@@ -35,7 +34,6 @@ const TOOL_NAV = [
   { to: "/next-steps", labelKey: "nextSteps.title", Icon: CheckSquare },
   { to: "/drafts", labelKey: "drafts.title", Icon: FileEdit },
   { to: "/compare", labelKey: "compare.title", Icon: ArrowLeftRight },
-  { to: "/timeline", labelKey: "timeline.title", Icon: GitCommitHorizontal },
 ];
 
 export default function BottomNav() {

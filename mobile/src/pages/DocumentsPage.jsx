@@ -6,7 +6,6 @@ import {
   Clock,
   FilePlus2,
   FileText,
-  GitCommitHorizontal,
   Search,
   Trash2,
   XCircle,
@@ -96,22 +95,13 @@ export default function DocumentsPage() {
 
       {actionError ? <ErrorState message={t(actionError.key)} code={actionError.code} /> : null}
 
-      <div className="grid grid-cols-2 gap-2">
-        <Link
-          to="/compare"
-          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
-        >
-          <ArrowLeftRight className="h-4 w-4 text-citizen-600" aria-hidden="true" />
-          <span>{t("compare.title")}</span>
-        </Link>
-        <Link
-          to="/timeline"
-          className="surface-card flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
-        >
-          <GitCommitHorizontal className="h-4 w-4 text-citizen-600" aria-hidden="true" />
-          <span>{t("timeline.title")}</span>
-        </Link>
-      </div>
+      <Link
+        to="/compare"
+        className="surface-card flex min-h-[48px] w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-sunken/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citizen-600"
+      >
+        <ArrowLeftRight className="h-4 w-4 text-citizen-600" aria-hidden="true" />
+        <span>{t("compare.title")}</span>
+      </Link>
 
       <div className="relative">
         <Search
