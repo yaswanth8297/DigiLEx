@@ -5,7 +5,6 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
-  Search,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router-dom";
@@ -19,16 +18,14 @@ const DESKTOP_NAV = [
   { to: "/lawyer", labelKey: "lawyer.nav.dashboard", Icon: LayoutDashboard, end: true },
   { to: "/lawyer/cases", labelKey: "lawyer.nav.cases", Icon: Briefcase, end: false },
   { to: "/lawyer/calendar", labelKey: "lawyer.nav.calendar", Icon: CalendarDays, end: false },
-  { to: "/lawyer/search", labelKey: "lawyer.nav.search", Icon: Search, end: false },
 ];
 
-// Synced 1:1 with DESKTOP_NAV: Dashboard first, followed by Cases, Calendar, Law Search,
+// Synced 1:1 with DESKTOP_NAV: Dashboard first, followed by Cases, Calendar,
 // plus Citizen view so lawyers on mobile can switch between both workspaces cleanly.
 const MOBILE_NAV = [
   { to: "/lawyer", labelKey: "lawyer.nav.dashboard", Icon: LayoutDashboard, end: true },
   { to: "/lawyer/cases", labelKey: "lawyer.nav.cases", Icon: Briefcase, end: false },
   { to: "/lawyer/calendar", labelKey: "lawyer.nav.calendar", Icon: CalendarDays, end: false },
-  { to: "/lawyer/search", labelKey: "lawyer.nav.search", Icon: Search, end: false },
   { to: "/dashboard", labelKey: "lawyer.nav.citizenShort", Icon: Home, end: true },
 ];
 

@@ -21,17 +21,6 @@ export async function fetchUpcomingHearings(days = 30) {
 }
 
 /**
- * Search the shared Indian law corpus by keyword and optional section.
- * @param {{ q: string, section?: string, limit?: number }} params Search query.
- * @returns {Promise<Array<Record<string, any>>>}
- */
-export async function searchLawyerLaw({ q, section = "", limit = 15 }) {
-  const sp = new URLSearchParams({ q: q.trim(), limit: String(limit) });
-  if (section.trim()) sp.set("section", section.trim());
-  return apiRequest(`/lawyer/search/law?${sp.toString()}`, { method: "GET", auth: true });
-}
-
-/**
  * List owned cases with search, filters, and pagination.
  * @param {{ q?: string, status?: string, stage?: string, tag?: string, page?: number, page_size?: number }} [params]
  * @returns {Promise<{ items: Array<Record<string, any>>, total: number, page: number, page_size: number }>}

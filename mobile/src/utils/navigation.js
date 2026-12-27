@@ -15,7 +15,6 @@ const ALLOWED_EXACT_ROUTES = new Set([
   "/lawyer",
   "/lawyer/cases",
   "/lawyer/calendar",
-  "/lawyer/search",
   "/admin",
 ]);
 

@@ -551,11 +551,6 @@ export default function LawyerCaseDetailPage() {
 
       {tab === "authorities" ? (
         <div className="flex flex-col gap-4">
-          <Link to="/lawyer/search">
-            <Button module="lawyer" variant="secondary">
-              {t("lawyer.authorities.searchTitle")}
-            </Button>
-          </Link>
           {authorities.length === 0 ? (
             <EmptyState module="lawyer" title={t("lawyer.authorities.emptyTitle")} />
           ) : (

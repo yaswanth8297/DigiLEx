@@ -20,7 +20,6 @@ const LawyerDashboardPage = lazy(() => import("./pages/LawyerDashboardPage.jsx")
 const LawyerCasesPage = lazy(() => import("./pages/LawyerCasesPage.jsx"));
 const LawyerCaseDetailPage = lazy(() => import("./pages/LawyerCaseDetailPage.jsx"));
 const LawyerCalendarPage = lazy(() => import("./pages/LawyerCalendarPage.jsx"));
-const LawyerLawSearchPage = lazy(() => import("./pages/LawyerLawSearchPage.jsx"));
 import AskPage from "./pages/AskPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ClauseReviewPage from "./pages/ClauseReviewPage.jsx";
@@ -208,14 +207,6 @@ export default function App() {
               element={
                 <Suspense fallback={<LoadingState />}>
                   <LawyerCalendarPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path="search"
-              element={
-                <Suspense fallback={<LoadingState />}>
-                  <LawyerLawSearchPage />
                 </Suspense>
               }
             />
