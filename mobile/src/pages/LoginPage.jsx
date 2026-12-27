@@ -165,6 +165,15 @@ export default function LoginPage() {
               {submitting ? t("auth.signingIn") : t("auth.loginButton")}
             </Button>
 
+            <div className="text-center">
+              <Link
+                to="/forgot-password"
+                className="inline-flex min-h-[48px] items-center text-sm font-medium text-ink-2 underline underline-offset-4 hover:text-ink"
+              >
+                {t("auth.forgotPasswordLink")}
+              </Link>
+            </div>
+
             <p className="pt-1 text-center text-sm text-ink-2">
               {t("auth.noAccount")}{" "}
               <Link

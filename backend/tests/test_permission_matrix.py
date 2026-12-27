@@ -36,6 +36,8 @@ EXPECTED_ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", "/api/v1/auth/lawyer/register"): "public",
     ("POST", "/api/v1/auth/login"): "public",
     ("POST", "/api/v1/auth/refresh"): "public",
+    ("POST", "/api/v1/auth/forgot-password"): "public",
+    ("POST", "/api/v1/auth/reset-password"): "public",
     # Authenticated user (citizen or lawyer)
     ("GET", "/api/v1/me"): "user",
     ("PATCH", "/api/v1/me"): "user",

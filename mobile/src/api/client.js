@@ -52,6 +52,8 @@ export function mapErrorCodeToI18nKey(code) {
     "NETWORK_ERROR",
     "INVALID_CREDENTIALS",
     "EMAIL_ALREADY_EXISTS",
+    "EMAIL_UNAVAILABLE",
+    "INVALID_RESET_CODE",
     "RATE_LIMITED",
     "VALIDATION_ERROR",
     "UNAUTHORIZED",

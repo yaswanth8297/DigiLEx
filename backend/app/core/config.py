@@ -50,6 +50,17 @@ class Settings(BaseSettings):
     admin_lockout_minutes: int = 15
     totp_encryption_key: str = ""
 
+    # Password reset & SMTP email (Gmail App Password supported)
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from_name: str = "DigiLEx Support"
+    smtp_timeout_seconds: float = 15.0
+    password_reset_code_expire_minutes: int = 15
+    password_reset_max_attempts: int = 5
+    password_reset_rate_limit_per_minute: int = 3
+
     # Storage
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_dir: str = "./storage"

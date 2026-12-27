@@ -124,6 +124,34 @@ export async function deleteAccount() {
 }
 
 /**
+ * Request a 6-digit password reset code sent to the user's email address.
+ *
+ * @param {{ email: string }} payload Account email address.
+ * @returns {Promise<{ message: string }>}
+ */
+export async function requestPasswordReset(payload) {
+  return apiRequest("/auth/forgot-password", {
+    method: "POST",
+    body: payload,
+    auth: false,
+  });
+}
+
+/**
+ * Verify a 6-digit email reset code and set a new password.
+ *
+ * @param {{ email: string, code: string, new_password: string }} payload Reset details.
+ * @returns {Promise<{ message: string }>}
+ */
+export async function confirmPasswordReset(payload) {
+  return apiRequest("/auth/reset-password", {
+    method: "POST",
+    body: payload,
+    auth: false,
+  });
+}
+
+/**
  * Clear local tokens without calling the backend (client-side sign out).
  *
  * @returns {Promise<void>}

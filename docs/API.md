@@ -526,6 +526,18 @@ Suspend a user account (A2).
   - `200`: Successful Response (`AdminActionResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `POST /api/v1/auth/forgot-password`
+
+**Forgot Password**
+
+Send a 6-digit password reset code via SMTP without revealing account existence.
+
+- **Auth:** Public
+- **Request body:** `application/json` → `ForgotPasswordRequest`
+- **Responses:**
+  - `200`: Successful Response (`ForgotPasswordResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `POST /api/v1/auth/lawyer/register`
 
 **Register Lawyer**
@@ -572,6 +584,18 @@ Register a new citizen account (always role=citizen) and issue tokens.
 - **Request body:** `application/json` → `RegisterRequest`
 - **Responses:**
   - `201`: Successful Response (`AuthResponse`)
+  - `422`: Validation Error (`HTTPValidationError`)
+
+### `POST /api/v1/auth/reset-password`
+
+**Reset Password**
+
+Verify a 6-digit email reset code and set a new password.
+
+- **Auth:** Public
+- **Request body:** `application/json` → `ResetPasswordRequest`
+- **Responses:**
+  - `200`: Successful Response (`ResetPasswordResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
 ### `GET /api/v1/cases/{case_id}/timeline`
@@ -2526,6 +2550,18 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `message_id` | `string` | yes |
 | `feedback` | `string` | yes |
 
+### `ForgotPasswordRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+
+### `ForgotPasswordResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `message` | `string` | yes |
+
 ### `HTTPValidationError`
 
 | Field | Type | Required |
@@ -2767,6 +2803,20 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | `password` | `string` | yes |
 | `language` | `string` | no |
 | `text_size` | `string` | no |
+
+### `ResetPasswordRequest`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `email` | `string` | yes |
+| `code` | `string` | yes |
+| `new_password` | `string` | yes |
+
+### `ResetPasswordResponse`
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `message` | `string` | yes |
 
 ### `RiskIssueItem`
 
@@ -8023,6 +8073,35 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         "title": "FeedbackResponse",
         "type": "object"
       },
+      "ForgotPasswordRequest": {
+        "description": "Payload to request a 6-digit password reset code via email.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ForgotPasswordRequest",
+        "type": "object"
+      },
+      "ForgotPasswordResponse": {
+        "description": "Generic response returned regardless of whether the email exists.",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ForgotPasswordResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -9214,6 +9293,49 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           "password"
         ],
         "title": "RegisterRequest",
+        "type": "object"
+      },
+      "ResetPasswordRequest": {
+        "description": "Payload to reset a user password using a 6-digit email code.",
+        "properties": {
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "new_password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "new_password"
+        ],
+        "title": "ResetPasswordRequest",
+        "type": "object"
+      },
+      "ResetPasswordResponse": {
+        "description": "Confirmation message returned after a password reset succeeds.",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ResetPasswordResponse",
         "type": "object"
       },
       "RiskIssueItem": {
@@ -12090,6 +12212,48 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
         ]
       }
     },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "description": "Send a 6-digit password reset code via SMTP without revealing account existence.",
+        "operationId": "forgot_password_api_v1_auth_forgot_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forgot Password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/lawyer/register": {
       "post": {
         "description": "Register a lawyer account starting with verification_status='pending' (L1).",
@@ -12253,6 +12417,48 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
           }
         },
         "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "description": "Verify a 6-digit email reset code and set a new password.",
+        "operationId": "reset_password_api_v1_auth_reset_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset Password",
         "tags": [
           "auth"
         ]

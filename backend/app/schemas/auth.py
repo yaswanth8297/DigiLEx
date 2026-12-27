@@ -121,3 +121,37 @@ class AuthResponse(TokenResponse):
     """Authentication response including the user profile."""
 
     user: UserResponse
+
+
+class ForgotPasswordRequest(BaseModel):
+    """Payload to request a 6-digit password reset code via email."""
+
+    email: EmailStr
+
+
+class ForgotPasswordResponse(BaseModel):
+    """Generic response returned regardless of whether the email exists."""
+
+    message: str
+
+
+class ResetPasswordRequest(BaseModel):
+    """Payload to reset a user password using a 6-digit email code."""
+
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("code")
+    @classmethod
+    def validate_code_digits(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned.isdigit() or len(cleaned) != 6:
+            raise ValueError("Reset code must be exactly 6 digits")
+        return cleaned
+
+
+class ResetPasswordResponse(BaseModel):
+    """Confirmation message returned after a password reset succeeds."""
+
+    message: str

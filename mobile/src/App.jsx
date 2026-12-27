@@ -30,6 +30,7 @@ import DevStylePage from "./pages/DevStylePage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
 import DraftsPage from "./pages/DraftsPage.jsx";
 import ForLawyersPage from "./pages/ForLawyersPage.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LawyerRegisterPage from "./pages/LawyerRegisterPage.jsx";
 import LearnPage from "./pages/LearnPage.jsx";
@@ -130,6 +131,10 @@ export default function App() {
           <Route
             path="/login"
             element={isAuthenticated ? <Navigate to={roleHome} replace /> : <LoginPage />}
+          />
+          <Route
+            path="/forgot-password"
+            element={isAuthenticated ? <Navigate to={roleHome} replace /> : <ForgotPasswordPage />}
           />
           <Route
             path="/register"
