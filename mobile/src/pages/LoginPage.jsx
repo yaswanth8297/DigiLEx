@@ -165,32 +165,32 @@ export default function LoginPage() {
               {submitting ? t("auth.signingIn") : t("auth.loginButton")}
             </Button>
 
-            <div className="text-center">
+            <div className="flex flex-col items-center">
               <Link
                 to="/forgot-password"
                 className="inline-flex min-h-[48px] items-center text-sm font-medium text-ink-2 underline underline-offset-4 hover:text-ink"
               >
                 {t("auth.forgotPasswordLink")}
               </Link>
+              <p className="-mt-2 text-center text-sm text-ink-2">
+                {t("auth.noAccount")}{" "}
+                <Link
+                  to={registerHref}
+                  className="inline-flex min-h-[48px] items-center font-medium text-citizen-600 underline underline-offset-4"
+                >
+                  {t("auth.createAccountLink")}
+                </Link>
+              </p>
             </div>
 
-            <p className="pt-1 text-center text-sm text-ink-2">
-              {t("auth.noAccount")}{" "}
-              <Link
-                to={registerHref}
-                className="inline-flex min-h-[48px] items-center font-medium text-citizen-600 underline underline-offset-4"
-              >
-                {t("auth.createAccountLink")}
-              </Link>
-            </p>
-            <p className="text-center text-sm text-ink-2">
+            <div className="border-t border-line pt-3">
               <Link
                 to="/lawyer/register"
-                className="inline-flex min-h-[48px] items-center font-medium text-lawyer-700 underline underline-offset-4"
+                className="focus-lawyer inline-flex min-h-[52px] w-full items-center justify-center rounded-control border border-lawyer-700/40 bg-lawyer-50 px-6 text-base font-medium text-lawyer-900 transition-colors duration-150 hover:bg-lawyer-100"
               >
                 {t("public.lawyers.registerButton")}
               </Link>
-            </p>
+            </div>
           </form>
         </Card>
       </div>

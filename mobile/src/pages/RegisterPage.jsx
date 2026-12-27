@@ -197,7 +197,7 @@ export default function RegisterPage() {
               {submitting ? t("auth.creatingAccount") : t("auth.registerButton")}
             </Button>
 
-            <p className="pt-1 text-center text-sm text-ink-2">
+            <p className="text-center text-sm text-ink-2">
               {t("auth.haveAccount")}{" "}
               <Link
                 to={loginHref}
@@ -206,6 +206,15 @@ export default function RegisterPage() {
                 {t("auth.signInLink")}
               </Link>
             </p>
+
+            <div className="border-t border-line pt-3">
+              <Link
+                to="/lawyer/register"
+                className="focus-lawyer inline-flex min-h-[52px] w-full items-center justify-center rounded-control border border-lawyer-700/40 bg-lawyer-50 px-6 text-base font-medium text-lawyer-900 transition-colors duration-150 hover:bg-lawyer-100"
+              >
+                {t("public.lawyers.registerButton")}
+              </Link>
+            </div>
           </form>
         </Card>
       </div>
