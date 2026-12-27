@@ -27,7 +27,9 @@ export default function RegisterPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorInfo, setErrorInfo] = useState(null);
@@ -50,6 +52,10 @@ export default function RegisterPage() {
     }
     if (password.length < 8) {
       setErrorInfo({ key: "auth.passwordTooShort", code: null });
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorInfo({ key: "auth.passwordsDoNotMatch", code: null });
       return;
     }
     if (!consentChecked) {
@@ -138,6 +144,37 @@ export default function RegisterPage() {
                   className="absolute inset-y-0 right-0 flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-control text-ink-3 hover:text-ink"
                 >
                   {showPassword ? (
+                    <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </FormField>
+
+            <FormField id="register-confirm-password" label={t("auth.confirmPasswordLabel")} required>
+              <div className="relative">
+                <input
+                  id="register-confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder={t("auth.confirmPasswordPlaceholder")}
+                  className="ui-input pr-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={
+                    showConfirmPassword
+                      ? t("auth.hideConfirmPassword")
+                      : t("auth.showConfirmPassword")
+                  }
+                  aria-pressed={showConfirmPassword}
+                  className="absolute inset-y-0 right-0 flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-control text-ink-3 hover:text-ink"
+                >
+                  {showConfirmPassword ? (
                     <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
                   ) : (
                     <Eye className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
