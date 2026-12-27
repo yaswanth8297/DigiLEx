@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftRight, FileText, Upload } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../../api/client.js";
 import {
   compareCaseDocuments,
   fetchLawyerDocumentClauses,
@@ -70,7 +71,16 @@ export default function LawyerDocumentsTab({
         </label>
       </div>
 
-      {uploadMutation.isError ? <ErrorState message={t("errors.UNKNOWN")} /> : null}
+      {uploadMutation.isError ? (
+        <ErrorState
+          message={t(
+            uploadMutation.error instanceof ApiError
+              ? uploadMutation.error.i18nKey
+              : "errors.UNKNOWN"
+          )}
+          code={uploadMutation.error instanceof ApiError ? uploadMutation.error.code : null}
+        />
+      ) : null}
 
       {documents.length === 0 ? (
         <EmptyState
