@@ -166,24 +166,12 @@ export async function patchCaseBrief(caseId, sections) {
 }
 
 /**
- * Export complete case package (brief, timeline, notes, hearings, tasks, evidence, authorities).
+ * Export complete case package (brief, notes, hearings, tasks, evidence, authorities).
  * @param {string} caseId Case UUID.
  * @returns {Promise<Record<string, any>>}
  */
 export async function exportCaseJson(caseId) {
   return apiRequest(`/lawyer/cases/${encodeURIComponent(caseId)}/export`, {
-    method: "GET",
-    auth: true,
-  });
-}
-
-/**
- * Fetch extended timeline for a case (documents, filings, deadlines, hearings, notes).
- * @param {string} caseId Case UUID.
- * @returns {Promise<Record<string, any>>}
- */
-export async function getCaseTimeline(caseId) {
-  return apiRequest(`/lawyer/cases/${encodeURIComponent(caseId)}/timeline`, {
     method: "GET",
     auth: true,
   });

@@ -10,7 +10,6 @@ const ALLOWED_EXACT_ROUTES = new Set([
   "/next-steps",
   "/drafts",
   "/compare",
-  "/timeline",
   "/learn",
   "/settings",
   "/lawyer",
@@ -22,7 +21,6 @@ const ALLOWED_EXACT_ROUTES = new Set([
 
 const ALLOWED_PREFIX_PATTERNS = [
   /^\/documents\/[a-zA-Z0-9_-]+\/(processing|summary|clauses|chat)$/,
-  /^\/cases\/[a-zA-Z0-9_-]+\/timeline$/,
   /^\/lawyer\/cases\/[a-zA-Z0-9_-]+$/,
 ];
 

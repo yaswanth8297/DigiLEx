@@ -6,7 +6,6 @@ import {
   FileCheck2,
   FileDiff,
   FileText,
-  GitBranch,
   Languages,
   ListChecks,
   Lock,
@@ -33,7 +32,6 @@ const FEATURE_ITEMS = [
   { key: "learn", icon: BookOpen, next: "/learn" },
   { key: "voice", icon: Mic, next: "/ask" },
   { key: "compare", icon: FileDiff, next: "/compare" },
-  { key: "timeline", icon: GitBranch, next: "/timeline" },
 ];
 
 export default function PublicHomePage() {

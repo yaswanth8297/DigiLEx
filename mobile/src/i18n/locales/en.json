@@ -149,8 +149,7 @@
     "learnTileBody": "Legal glossary and Know-Your-Rights cards available offline.",
     "nextStepsTileBody": "Action checklists and urgent lawyer alerts.",
     "draftsTileBody": "Notice replies, RTI applications, and complaints.",
-    "compareTileBody": "Spot changes between two document versions.",
-    "timelineTileBody": "View documents and deadlines in date order."
+    "compareTileBody": "Spot changes between two document versions."
   },
   "documents": {
     "title": "Documents",
@@ -418,18 +417,6 @@
     "removed": "Removed",
     "identical": "No clause differences were found between these two documents."
   },
-  "timeline": {
-    "title": "Timeline",
-    "subtitle": "Documents and deadlines grouped by case name.",
-    "allCases": "All cases",
-    "openCase": "Open case timeline",
-    "docCount": "{{count}} document(s) in this case",
-    "eventDocument": "Document uploaded",
-    "eventDeadline": "Deadline",
-    "undatedHeading": "Deadlines waiting for a base date",
-    "emptyTitle": "No case tags yet",
-    "emptyMessage": "Add the same Case Name when uploading related documents to build a timeline."
-  },
   "offline": {
     "showingCachedSummary": "Offline lite mode: showing the saved copy of this summary (last 20 cached on this phone)."
   },
@@ -607,11 +594,6 @@
           "title": "Document compare",
           "body": "Spot added, removed, and changed clauses between two versions.",
           "cta": "Compare versions"
-        },
-        "timeline": {
-          "title": "Case timeline",
-          "body": "Organize documents and deadlines tagged to the same case.",
-          "cta": "View timeline"
         }
       }
     },
@@ -759,7 +741,6 @@
     "tabs": {
       "brief": "Brief",
       "documents": "Documents",
-      "timeline": "Timeline",
       "hearings": "Hearings",
       "notes": "Notes",
       "tasks": "Tasks",

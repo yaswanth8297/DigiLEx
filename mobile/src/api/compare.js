@@ -19,16 +19,3 @@ export async function compareDocuments(documentAId, documentBId, lang) {
     auth: true,
   });
 }
-
-/**
- * Load chronological case timeline combining documents and deadlines for one case tag (FR25).
- *
- * @param {string} caseId Case grouping name.
- * @returns {Promise<any>} CaseTimelineResponse matching docs/API.md.
- */
-export async function getCaseTimeline(caseId) {
-  return apiRequest(`/cases/${encodeURIComponent(caseId)}/timeline`, {
-    method: "GET",
-    auth: true,
-  });
-}

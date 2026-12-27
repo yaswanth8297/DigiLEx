@@ -20,7 +20,6 @@ import {
   deleteCaseTask,
   fetchLawyerDocumentClauses,
   getCaseBrief,
-  getCaseTimeline,
   getLawyerCase,
   listCaseAuthorities,
   listCaseDocuments,
@@ -95,11 +94,6 @@ export default function LawyerCaseDetailPage() {
     queryFn: () => listCaseDocuments(caseId),
     enabled: !isOffline,
   });
-  const timelineQuery = useQuery({
-    queryKey: ["lawyer-case-timeline", caseId],
-    queryFn: () => getCaseTimeline(caseId),
-    enabled: !isOffline,
-  });
   const hearingsQuery = useQuery({
     queryKey: ["lawyer-case-hearings", caseId],
     queryFn: () => listCaseHearings(caseId),
@@ -129,7 +123,6 @@ export default function LawyerCaseDetailPage() {
   const caseData = isOffline ? offlineBundle?.case : caseQuery.data ?? offlineBundle?.case;
   const briefRow = isOffline ? offlineBundle?.brief : briefQuery.data ?? offlineBundle?.brief;
   const docs = isOffline ? offlineBundle?.documents || [] : docsQuery.data || [];
-  const timeline = isOffline ? offlineBundle?.timeline : timelineQuery.data;
   const hearings = isOffline ? offlineBundle?.hearings || [] : hearingsQuery.data || [];
   const notes = isOffline ? offlineBundle?.notes || [] : notesQuery.data || [];
   const tasks = isOffline ? offlineBundle?.tasks || [] : tasksQuery.data || [];
@@ -156,7 +149,6 @@ export default function LawyerCaseDetailPage() {
         case: caseData,
         brief: briefRow,
         documents: docs,
-        timeline,
         hearings,
         notes,
         tasks,
@@ -262,7 +254,6 @@ export default function LawyerCaseDetailPage() {
   const tabList = [
     "brief",
     "documents",
-    "timeline",
     "hearings",
     "notes",
     "tasks",
@@ -364,29 +355,6 @@ export default function LawyerCaseDetailPage() {
           isOffline={isOffline}
           initialDocId={selectedDocId}
         />
-      ) : null}
-
-      {tab === "timeline" ? (
-        <Card module="lawyer" className="p-5">
-          {(timeline?.events || []).length === 0 ? (
-            <EmptyState module="lawyer" title={t("lawyer.hearings.emptyTitle")} />
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {timeline.events.map((ev, idx) => (
-                <li key={idx} className="border-l-2 border-lawyer-700 pl-3.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="tabular-nums text-xs font-semibold text-lawyer-900">
-                      {ev.date || "—"}
-                    </span>
-                    <Badge module="lawyer" tone="neutral">{ev.event_type}</Badge>
-                  </div>
-                  <p className="mt-1 text-base font-medium text-ink">{ev.title}</p>
-                  {ev.context ? <p className="text-sm text-ink-2">{ev.context}</p> : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
       ) : null}
 
       {tab === "hearings" ? (

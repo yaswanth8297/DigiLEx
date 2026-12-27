@@ -45,7 +45,6 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import SummaryPage from "./pages/SummaryPage.jsx";
 import TermsPage from "./pages/TermsPage.jsx";
-import TimelinePage from "./pages/TimelinePage.jsx";
 import { useAppStore } from "./store/useAppStore.js";
 import { getRoleHome } from "./utils/navigation.js";
 
@@ -164,8 +163,6 @@ export default function App() {
             <Route path="/next-steps" element={<NextStepsPage />} />
             <Route path="/drafts" element={<DraftsPage />} />
             <Route path="/compare" element={<ComparePage />} />
-            <Route path="/timeline" element={<TimelinePage />} />
-            <Route path="/cases/:caseId/timeline" element={<TimelinePage />} />
             <Route path="/ask" element={<AskPage />} />
             <Route path="/learn" element={<LearnPage />} />
             <Route path="/settings" element={<SettingsPage />} />
