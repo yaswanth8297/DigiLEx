@@ -11,7 +11,7 @@ export default function Card({
   const bgClass = tinted ? `${accent.softBg} border-transparent` : "bg-surface border-line";
   return (
     <div
-      className={`surface-card rounded-card border shadow-soft ${bgClass} ${className}`}
+      className={`surface-card min-w-0 max-w-full rounded-card border shadow-soft ${bgClass} ${className}`}
       {...props}
     >
       {children}

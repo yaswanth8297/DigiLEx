@@ -41,7 +41,7 @@ export default function LawyerDashboardPage() {
   const hearings = hearingsQuery.data ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 max-w-full flex-col gap-6">
       <PageHeader
         module="lawyer"
         serif
@@ -79,18 +79,18 @@ export default function LawyerDashboardPage() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card module="lawyer" className="p-5 lg:col-span-7">
-          <div className="flex items-center justify-between gap-2 pb-3">
-            <h2 className="text-base font-semibold text-lawyer-900">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
+        <Card module="lawyer" className="min-w-0 overflow-hidden p-4 sm:p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3">
+            <h2 className="min-w-0 text-base font-semibold text-lawyer-900">
               {t("lawyer.dashboard.recentCases")}
             </h2>
             <Link
               to="/lawyer/cases"
-              className="focus-lawyer inline-flex min-h-[48px] items-center gap-1 text-sm font-medium text-lawyer-700 hover:underline"
+              className="focus-lawyer inline-flex min-h-[48px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-lawyer-700 hover:underline"
             >
               {t("lawyer.dashboard.viewAllCases")}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>
 
@@ -105,18 +105,20 @@ export default function LawyerDashboardPage() {
           ) : (
             <ul className="divide-y divide-line border-t border-line">
               {recentCases.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className="min-w-0">
                   <Link
                     to={`/lawyer/cases/${c.id}`}
-                    className="focus-lawyer flex min-h-[56px] flex-wrap items-center justify-between gap-2 py-2.5 hover:text-lawyer-700"
+                    className="focus-lawyer flex min-h-[56px] min-w-0 items-center justify-between gap-2 py-2.5 hover:text-lawyer-700"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-base font-medium text-ink">{c.title}</p>
                       <p className="truncate text-xs text-ink-3">
                         {[c.case_number, c.court].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    <Badge module="lawyer">{c.status}</Badge>
+                    <Badge module="lawyer" className="shrink-0">
+                      {c.status}
+                    </Badge>
                   </Link>
                 </li>
               ))}
@@ -124,17 +126,17 @@ export default function LawyerDashboardPage() {
           )}
         </Card>
 
-        <Card module="lawyer" className="p-5 lg:col-span-5">
-          <div className="flex items-center justify-between gap-2 pb-3">
-            <h2 className="text-base font-semibold text-lawyer-900">
+        <Card module="lawyer" className="min-w-0 overflow-hidden p-4 sm:p-5 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3">
+            <h2 className="min-w-0 text-base font-semibold text-lawyer-900">
               {t("lawyer.dashboard.hearingsThisWeek")}
             </h2>
             <Link
               to="/lawyer/calendar"
-              className="focus-lawyer inline-flex min-h-[48px] items-center gap-1 text-sm font-medium text-lawyer-700 hover:underline"
+              className="focus-lawyer inline-flex min-h-[48px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-lawyer-700 hover:underline"
             >
               {t("lawyer.nav.calendar")}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>
 
@@ -145,8 +147,8 @@ export default function LawyerDashboardPage() {
           ) : (
             <ul className="divide-y divide-line border-t border-line">
               {hearings.map((h) => (
-                <li key={h.id} className="flex items-center justify-between gap-2 py-3">
-                  <div className="min-w-0">
+                <li key={h.id} className="flex min-w-0 items-center justify-between gap-2 py-3">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">{h.case_title || h.stage}</p>
                     <p className="truncate text-xs text-ink-3">{h.stage}</p>
                   </div>
