@@ -1,5 +1,5 @@
 import { ApiError, REQUEST_TIMEOUT_MS, apiRequest, mapErrorCodeToI18nKey } from "./client.js";
-import { getApiBaseUrl } from "./config.js";
+import { getApiBaseUrl, getExtraApiHeaders } from "./config.js";
 import { loadTokens } from "./tokenStorage.js";
 
 /**
@@ -75,6 +75,9 @@ export async function uploadDocument({
     xhr.open("POST", `${baseUrl}/api/v1/documents`, true);
     xhr.timeout = REQUEST_TIMEOUT_MS;
     xhr.setRequestHeader("Accept", "application/json");
+    for (const [k, v] of Object.entries(getExtraApiHeaders(baseUrl))) {
+      xhr.setRequestHeader(k, v);
+    }
     if (accessToken) {
       xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
     }

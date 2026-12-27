@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "./config.js";
+import { getApiBaseUrl, getExtraApiHeaders } from "./config.js";
 import { clearTokens, loadTokens, saveTokens } from "./tokenStorage.js";
 
 /** Delay before showing the "waking up the server" banner during cold starts. */
@@ -115,6 +115,7 @@ async function performTokenRefresh() {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
+          ...getExtraApiHeaders(baseUrl),
         },
         body: JSON.stringify({ refresh_token: refreshToken }),
       });
@@ -191,6 +192,7 @@ export async function apiRequest(path, options = {}) {
 
   const headers = {
     Accept: "application/json",
+    ...getExtraApiHeaders(baseUrl),
   };
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";

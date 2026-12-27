@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "../api/config.js";
+import { getApiBaseUrl, getExtraApiHeaders } from "../api/config.js";
 import { useAdminStore } from "./adminStore.js";
 
 /**
@@ -17,7 +17,7 @@ export async function adminRequest(path, options = {}) {
   const baseUrl = resolved.url;
   const token = tokenOverride ?? useAdminStore.getState().accessToken;
 
-  const headers = {};
+  const headers = { ...getExtraApiHeaders(baseUrl) };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }

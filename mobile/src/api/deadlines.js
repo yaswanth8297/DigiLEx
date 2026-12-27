@@ -1,5 +1,5 @@
 import { ApiError, REQUEST_TIMEOUT_MS, apiRequest, mapErrorCodeToI18nKey } from "./client.js";
-import { getApiBaseUrl } from "./config.js";
+import { getApiBaseUrl, getExtraApiHeaders } from "./config.js";
 import { loadTokens } from "./tokenStorage.js";
 
 /**
@@ -66,6 +66,7 @@ export async function exportDeadlineIcs(deadlineId) {
       method: "GET",
       headers: {
         Accept: "text/calendar",
+        ...getExtraApiHeaders(baseUrl),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
       signal: controller.signal,

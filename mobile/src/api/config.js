@@ -107,3 +107,23 @@ export function getApiBaseUrl() {
   }
   return validateUrl(candidate);
 }
+
+/**
+ * Return tunnel-specific headers required when talking to free ngrok endpoints
+ * so Android WebView receives JSON instead of ngrok's ERR_NGROK_6024 HTML warning page.
+ *
+ * @param {string | null | undefined} baseUrl Active API base URL.
+ * @returns {Record<string, string>}
+ */
+export function getExtraApiHeaders(baseUrl) {
+  if (!baseUrl) return {};
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase();
+    if (host.endsWith(".ngrok-free.dev") || host.endsWith(".ngrok-free.app")) {
+      return { "ngrok-skip-browser-warning": "true" };
+    }
+  } catch {
+    // Ignore malformed URLs.
+  }
+  return {};
+}
