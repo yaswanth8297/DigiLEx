@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -8,12 +8,18 @@ import ErrorState from "../components/ErrorState.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { Badge, Button, Card, EmptyState, PageHeader } from "../components/ui/index.js";
 
+function formatMonthLabel(year, month) {
+  return new Date(year, month, 1).toLocaleString(undefined, {
+    month: "long",
+    year: "numeric",
+  });
+}
+
 export default function LawyerCalendarPage() {
   const { t } = useTranslation();
   const [view, setView] = useState("list");
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
+  const [calYear, setCalYear] = useState(() => new Date().getFullYear());
+  const [calMonth, setCalMonth] = useState(() => new Date().getMonth());
 
   const hearingsQuery = useQuery({
     queryKey: ["lawyer-upcoming-hearings", 90],
@@ -22,13 +28,24 @@ export default function LawyerCalendarPage() {
 
   const hearings = useMemo(() => hearingsQuery.data ?? [], [hearingsQuery.data]);
 
+  const stepMonth = (delta) => {
+    const next = new Date(calYear, calMonth + delta, 1);
+    setCalYear(next.getFullYear());
+    setCalMonth(next.getMonth());
+  };
+
+  const monthItems = useMemo(() => {
+    const prefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
+    return hearings.filter((h) => (h.hearing_date ?? "").startsWith(prefix));
+  }, [hearings, calYear, calMonth]);
+
   const calendarCells = useMemo(() => {
-    const firstDay = new Date(year, month, 1).getDay();
-    const totalDays = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
     const cells = [];
     for (let i = 0; i < firstDay; i += 1) cells.push(null);
     for (let d = 1; d <= totalDays; d += 1) {
-      const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       cells.push({
         day: d,
         dateStr,
@@ -36,7 +53,7 @@ export default function LawyerCalendarPage() {
       });
     }
     return cells;
-  }, [hearings, year, month]);
+  }, [hearings, calYear, calMonth]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,8 +87,29 @@ export default function LawyerCalendarPage() {
       ) : hearingsQuery.isError ? (
         <ErrorState message={t("errors.UNKNOWN")} onRetry={() => hearingsQuery.refetch()} />
       ) : view === "month" ? (
-        <Card module="lawyer" className="p-4">
-          <div className="grid grid-cols-7 gap-1 pb-2 text-center text-xs font-semibold text-ink-3">
+        <Card module="lawyer" className="flex flex-col gap-4 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => stepMonth(-1)}
+              aria-label={t("deadlines.prevMonth")}
+              className="focus-lawyer inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-control border border-line-strong text-ink-2 hover:bg-sunken"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <h2 className="text-center text-base font-semibold text-lawyer-900">
+              {formatMonthLabel(calYear, calMonth)}
+            </h2>
+            <button
+              type="button"
+              onClick={() => stepMonth(1)}
+              aria-label={t("deadlines.nextMonth")}
+              className="focus-lawyer inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-control border border-line-strong text-ink-2 hover:bg-sunken"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-3">
             {["S", "M", "T", "W", "T", "F", "S"].map((lbl, i) => (
               <div key={i}>{lbl}</div>
             ))}
@@ -99,6 +137,33 @@ export default function LawyerCalendarPage() {
               )
             )}
           </div>
+          {monthItems.length === 0 ? (
+            <p className="border-t border-line pt-3 text-sm text-ink-3">
+              {t("lawyer.hearings.emptyTitle")}
+            </p>
+          ) : (
+            <ul className="divide-y divide-line border-t border-line">
+              {monthItems.map((h) => (
+                <li
+                  key={h.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/lawyer/cases/${h.case_id}`}
+                      className="focus-lawyer block truncate text-sm font-semibold text-lawyer-900 hover:underline"
+                    >
+                      {h.case_title || h.stage || t("lawyer.tabs.hearings")}
+                    </Link>
+                    {h.stage ? <p className="truncate text-xs text-ink-3">{h.stage}</p> : null}
+                  </div>
+                  <Badge module="lawyer" className="shrink-0 tabular-nums">
+                    {h.hearing_date}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       ) : hearings.length === 0 ? (
         <EmptyState
