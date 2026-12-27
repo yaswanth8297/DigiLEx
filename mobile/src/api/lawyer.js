@@ -249,13 +249,3 @@ export const deleteCaseAuthority = (caseId, authorityId) =>
     `/lawyer/cases/${encodeURIComponent(caseId)}/authorities/${encodeURIComponent(authorityId)}`,
     { method: "DELETE", auth: true }
   );
-
-export const getCaseChatHistory = (caseId) =>
-  apiRequest(`/lawyer/cases/${encodeURIComponent(caseId)}/chat`, { method: "GET", auth: true });
-export const askCaseChat = (caseId, payload) =>
-  apiRequest(`/lawyer/cases/${encodeURIComponent(caseId)}/chat`, {
-    method: "POST",
-    body: payload,
-    auth: true,
-    timeoutMs: 90_000,
-  });

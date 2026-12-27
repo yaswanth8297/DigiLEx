@@ -33,7 +33,6 @@ import {
 import ErrorState from "../components/ErrorState.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import LawyerBriefTab from "../components/lawyer/LawyerBriefTab.jsx";
-import LawyerChatTab from "../components/lawyer/LawyerChatTab.jsx";
 import LawyerDocumentsTab from "../components/lawyer/LawyerDocumentsTab.jsx";
 import LawyerHearingsTab from "../components/lawyer/LawyerHearingsTab.jsx";
 import { Badge, Button, Card, EmptyState, Tabs, Toast } from "../components/ui/index.js";
@@ -259,7 +258,6 @@ export default function LawyerCaseDetailPage() {
     "tasks",
     "evidence",
     "authorities",
-    "chat",
   ].map((key) => ({ key, label: t(`lawyer.tabs.${key}`) }));
 
   const openDocumentSource = (src) => {
@@ -574,15 +572,6 @@ export default function LawyerCaseDetailPage() {
             ))
           )}
         </div>
-      ) : null}
-
-      {tab === "chat" ? (
-        <LawyerChatTab
-          caseId={caseId}
-          language={language}
-          isOffline={isOffline}
-          onOpenCitation={openDocumentSource}
-        />
       ) : null}
     </div>
   );
