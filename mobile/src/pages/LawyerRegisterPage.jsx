@@ -20,7 +20,7 @@ function splitCsv(value) {
 }
 
 function formatEnrolmentNo(rawValue, prevValue) {
-  const cleaned = rawValue
+  let cleaned = rawValue
     .toUpperCase()
     .replace(/\s+/g, "/")
     .replace(/[^A-Z0-9/-]/g, "")
@@ -32,14 +32,26 @@ function formatEnrolmentNo(rawValue, prevValue) {
     return cleaned;
   }
 
-  // Auto-insert "/" right after a 2-letter state code (e.g. "AP" -> "AP/").
+  // Handle pasted values without slashes (e.g. "AP46538645" -> "AP/4653/8645").
+  if (rawValue.length - prevValue.length > 1) {
+    if (!cleaned.includes("/") && /^[A-Z]{2}\d/.test(cleaned)) {
+      cleaned = `${cleaned.slice(0, 2)}/${cleaned.slice(2)}`;
+    }
+    const secondSlashPaste = cleaned.match(/^([A-Z]{1,3}\/\d{4})(\d+)$/);
+    if (secondSlashPaste) {
+      cleaned = `${secondSlashPaste[1]}/${secondSlashPaste[2]}`;
+    }
+    return cleaned;
+  }
+
+  // Auto-insert first "/" right after a 2-letter state code (e.g. "AP" -> "AP/").
   if (prevValue.length === 1 && /^[A-Z]{2}$/.test(cleaned)) {
     return `${cleaned}/`;
   }
 
-  // Handle pasted values like "AP23/2021" without a slash after the state code.
-  if (!cleaned.includes("/") && /^[A-Z]{2}\d/.test(cleaned)) {
-    return `${cleaned.slice(0, 2)}/${cleaned.slice(2)}`;
+  // Auto-insert second "/" right after the first 4 digits (e.g. "AP/4653" -> "AP/4653/").
+  if (/^[A-Z]{1,3}\/\d{3}$/.test(prevValue) && /^[A-Z]{1,3}\/\d{4}$/.test(cleaned)) {
+    return `${cleaned}/`;
   }
 
   return cleaned;
