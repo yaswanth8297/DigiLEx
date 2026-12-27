@@ -19,6 +19,32 @@ function splitCsv(value) {
     .filter(Boolean);
 }
 
+function formatEnrolmentNo(rawValue, prevValue) {
+  const cleaned = rawValue
+    .toUpperCase()
+    .replace(/\s+/g, "/")
+    .replace(/[^A-Z0-9/-]/g, "")
+    .replace(/\/{2,}/g, "/")
+    .slice(0, 64);
+
+  // Never auto-insert while deleting so Backspace can always remove "/".
+  if (rawValue.length < prevValue.length) {
+    return cleaned;
+  }
+
+  // Auto-insert "/" right after a 2-letter state code (e.g. "AP" -> "AP/").
+  if (prevValue.length === 1 && /^[A-Z]{2}$/.test(cleaned)) {
+    return `${cleaned}/`;
+  }
+
+  // Handle pasted values like "AP23/2021" without a slash after the state code.
+  if (!cleaned.includes("/") && /^[A-Z]{2}\d/.test(cleaned)) {
+    return `${cleaned.slice(0, 2)}/${cleaned.slice(2)}`;
+  }
+
+  return cleaned;
+}
+
 export default function LawyerRegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -134,8 +160,10 @@ export default function LawyerRegisterPage() {
                 <input
                   id="law-enrol"
                   value={enrolmentNo}
-                  onChange={(e) => setEnrolmentNo(e.target.value)}
-                  placeholder="TS/1234/2020"
+                  onChange={(e) => setEnrolmentNo((prev) => formatEnrolmentNo(e.target.value, prev))}
+                  placeholder="AP/23/2021"
+                  autoCapitalize="characters"
+                  spellCheck={false}
                   className="ui-input"
                 />
               </FormField>
