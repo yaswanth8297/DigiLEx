@@ -1,15 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Calendar as CalendarIcon, CheckCircle2, Clock, List } from "lucide-react";
+import { Bell, Calendar as CalendarIcon, CheckCircle2, Clock, List, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/client.js";
-import { exportDeadlineIcs, listDeadlines, updateDeadline } from "../api/deadlines.js";
+import {
+  deleteDeadline,
+  exportDeadlineIcs,
+  listDeadlines,
+  updateDeadline,
+} from "../api/deadlines.js";
 import DisclaimerBanner from "../components/DisclaimerBanner.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorState from "../components/ErrorState.jsx";
 import LoadingState from "../components/LoadingState.jsx";
+import { Button, Modal } from "../components/ui/index.js";
 import { exportAndOpenIcs } from "../features/calendarExport.js";
 import {
+  cancelDeadlineReminders,
   checkNotificationPermission,
   reconcileReminders,
   requestNotificationPermission,
@@ -35,6 +42,7 @@ export default function DeadlinesPage() {
   const [permState, setPermState] = useState("web");
   const [statusNotice, setStatusNotice] = useState(null);
   const [errorInfo, setErrorInfo] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const now = new Date();
   const [calYear, setCalYear] = useState(now.getFullYear());
@@ -59,18 +67,43 @@ export default function DeadlinesPage() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, patch }) => updateDeadline(id, patch),
-    onSuccess: async (updated) => {
+    onSuccess: async (updated, variables) => {
       setEditingId(null);
       setErrorInfo(null);
-      const scheduledCount = await scheduleDeadlineReminders(updated, t);
-      setStatusNotice(
-        scheduledCount > 0
-          ? t("deadlines.reminderScheduled", { count: scheduledCount })
-          : t("deadlines.confirmedBadge")
-      );
+      if (variables.patch.clear_due_date) {
+        await cancelDeadlineReminders(updated.id);
+        setStatusNotice(t("deadlines.dateCleared"));
+      } else {
+        const scheduledCount = await scheduleDeadlineReminders(updated, t);
+        setStatusNotice(
+          scheduledCount > 0
+            ? t("deadlines.reminderScheduled", { count: scheduledCount })
+            : t("deadlines.confirmedBadge")
+        );
+      }
       queryClient.invalidateQueries({ queryKey: ["deadlines"] });
     },
     onError: (error) => {
+      setErrorInfo(
+        error instanceof ApiError
+          ? { key: error.i18nKey, code: error.code }
+          : { key: "errors.UNKNOWN", code: null }
+      );
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteDeadline(id),
+    onSuccess: async (_res, id) => {
+      setPendingDelete(null);
+      setEditingId(null);
+      setErrorInfo(null);
+      await cancelDeadlineReminders(id);
+      setStatusNotice(t("deadlines.deletedNotice"));
+      queryClient.invalidateQueries({ queryKey: ["deadlines"] });
+    },
+    onError: (error) => {
+      setPendingDelete(null);
       setErrorInfo(
         error instanceof ApiError
           ? { key: error.i18nKey, code: error.code }
@@ -296,13 +329,23 @@ export default function DeadlinesPage() {
                     <p className="text-sm font-semibold text-ink">{dl.title}</p>
                     <p className="text-xs text-ink-3">{dl.due_date}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleExportIcs(dl)}
-                    className="min-h-[48px] rounded-lg border border-citizen-600/30 bg-citizen-50 px-3 text-xs font-semibold text-citizen-700"
-                  >
-                    .ics
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleExportIcs(dl)}
+                      className="min-h-[48px] rounded-lg border border-citizen-600/30 bg-citizen-50 px-3 text-xs font-semibold text-citizen-700"
+                    >
+                      .ics
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingDelete(dl)}
+                      aria-label={`${t("deadlines.delete")} ${dl.title}`}
+                      className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-lg border border-risk-redBorder bg-risk-redBg text-risk-red"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -382,7 +425,7 @@ export default function DeadlinesPage() {
                         />
                       </label>
                     )}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         disabled={updateMutation.isPending}
@@ -391,6 +434,21 @@ export default function DeadlinesPage() {
                       >
                         {t("deadlines.saveConfirm")}
                       </button>
+                      {dl.due_date ? (
+                        <button
+                          type="button"
+                          disabled={updateMutation.isPending}
+                          onClick={() =>
+                            updateMutation.mutate({
+                              id: dl.id,
+                              patch: { clear_due_date: true, confirmed: false },
+                            })
+                          }
+                          className="min-h-[48px] rounded-control border border-risk-amberBorder bg-risk-amberBg px-4 text-sm font-semibold text-risk-amber"
+                        >
+                          {t("deadlines.clearDate")}
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
@@ -418,6 +476,15 @@ export default function DeadlinesPage() {
                         {t("deadlines.exportIcs")}
                       </button>
                     ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setPendingDelete(dl)}
+                      aria-label={`${t("deadlines.delete")} ${dl.title}`}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-control border border-risk-redBorder bg-risk-redBg px-4 text-sm font-semibold text-risk-red hover:opacity-90"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <span>{t("deadlines.delete")}</span>
+                    </button>
                   </div>
                 )}
               </li>
@@ -427,6 +494,41 @@ export default function DeadlinesPage() {
       )}
 
       <DisclaimerBanner />
+
+      <Modal
+        open={Boolean(pendingDelete)}
+        title={t("deadlines.deleteConfirmTitle")}
+        module="citizen"
+        onClose={() => {
+          if (!deleteMutation.isPending) setPendingDelete(null);
+        }}
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <Button
+              variant="secondary"
+              module="citizen"
+              disabled={deleteMutation.isPending}
+              onClick={() => setPendingDelete(null)}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant="danger"
+              module="citizen"
+              disabled={deleteMutation.isPending}
+              onClick={() => {
+                if (pendingDelete) deleteMutation.mutate(pendingDelete.id);
+              }}
+            >
+              {deleteMutation.isPending ? t("deadlines.deleting") : t("deadlines.delete")}
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm text-ink-2">
+          {t("deadlines.deleteConfirmBody", { title: pendingDelete?.title ?? "" })}
+        </p>
+      </Modal>
     </div>
   );
 }

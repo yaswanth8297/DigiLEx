@@ -166,3 +166,22 @@ def test_deadline_endpoints_base_date_confirm_ics_and_ownership(client: TestClie
         == 404
     )
     assert client.get(f"/api/v1/deadlines/{relative['id']}/ics", headers=bob).status_code == 404
+
+    # Bob cannot delete Alice's deadline.
+    assert client.delete(f"/api/v1/deadlines/{relative['id']}", headers=bob).status_code == 404
+
+    # Alice can clear the due date without deleting the deadline.
+    cleared = client.patch(
+        f"/api/v1/deadlines/{relative['id']}",
+        headers=alice,
+        json={"clear_due_date": True},
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["due_date"] is None
+    assert cleared.json()["confirmed"] is False
+
+    # Alice can delete her own deadline.
+    deleted = client.delete(f"/api/v1/deadlines/{relative['id']}", headers=alice)
+    assert deleted.status_code == 204
+    remaining_ids = [item["id"] for item in client.get("/api/v1/deadlines", headers=alice).json()]
+    assert relative["id"] not in remaining_ids

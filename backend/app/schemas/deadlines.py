@@ -27,5 +27,6 @@ class DeadlineUpdateRequest(BaseModel):
 
     title: str | None = Field(default=None, min_length=1, max_length=255)
     due_date: date | None = None
+    clear_due_date: bool = False
     base_date: date | None = None
     confirmed: bool | None = None

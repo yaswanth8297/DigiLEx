@@ -31,13 +31,26 @@ export async function listDeadlines(documentId) {
  * Confirm, edit, or resolve a relative deadline by providing base_date (FR13).
  *
  * @param {string} deadlineId Deadline UUID.
- * @param {{ title?: string, due_date?: string, base_date?: string, confirmed?: boolean }} patch Fields to update.
+ * @param {{ title?: string, due_date?: string, base_date?: string, confirmed?: boolean, clear_due_date?: boolean }} patch Fields to update.
  * @returns {Promise<DeadlineItem>}
  */
 export async function updateDeadline(deadlineId, patch) {
   return apiRequest(`/deadlines/${deadlineId}`, {
     method: "PATCH",
     body: patch,
+    auth: true,
+  });
+}
+
+/**
+ * Permanently delete a deadline owned by the authenticated user.
+ *
+ * @param {string} deadlineId Deadline UUID.
+ * @returns {Promise<void>}
+ */
+export async function deleteDeadline(deadlineId) {
+  await apiRequest(`/deadlines/${deadlineId}`, {
+    method: "DELETE",
     auth: true,
   });
 }

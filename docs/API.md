@@ -695,6 +695,18 @@ Confirm or edit a deadline, or supply base_date to resolve a relative deadline.
   - `200`: Successful Response (`DeadlineResponse`)
   - `422`: Validation Error (`HTTPValidationError`)
 
+### `DELETE /api/v1/deadlines/{deadline_id}`
+
+**Delete Deadline**
+
+Permanently delete a deadline owned by the authenticated user.
+
+- **Auth:** Bearer JWT
+- **Parameters:** `deadline_id` (path, required)
+- **Responses:**
+  - `204`: Successful Response
+  - `422`: Validation Error (`HTTPValidationError`)
+
 ### `GET /api/v1/deadlines/{deadline_id}/ics`
 
 **Export Deadline Ics**
@@ -2432,6 +2444,7 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
 | --- | --- | --- |
 | `title` | `string` | `null` | no |
 | `due_date` | `string` | `null` | no |
+| `clear_due_date` | `boolean` | no |
 | `base_date` | `string` | `null` | no |
 | `confirmed` | `boolean` | `null` | no |
 
@@ -7507,6 +7520,11 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
               }
             ],
             "title": "Base Date"
+          },
+          "clear_due_date": {
+            "default": false,
+            "title": "Clear Due Date",
+            "type": "boolean"
           },
           "confirmed": {
             "anyOf": [
@@ -12907,6 +12925,45 @@ Return cached (10 min) anonymous aggregate metrics; counts < 50 return null.
       }
     },
     "/api/v1/deadlines/{deadline_id}": {
+      "delete": {
+        "description": "Permanently delete a deadline owned by the authenticated user.",
+        "operationId": "delete_deadline_api_v1_deadlines__deadline_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deadline_id",
+            "required": true,
+            "schema": {
+              "title": "Deadline Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Deadline",
+        "tags": [
+          "deadlines"
+        ]
+      },
       "patch": {
         "description": "Confirm or edit a deadline, or supply base_date to resolve a relative deadline.",
         "operationId": "update_deadline_api_v1_deadlines__deadline_id__patch",

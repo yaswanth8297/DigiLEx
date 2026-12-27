@@ -91,7 +91,11 @@ def update_deadline(
                 message="Could not compute a due date from base_date for this deadline text",
             )
         deadline.due_date = computed
-    if payload.due_date is not None:
+    if payload.clear_due_date:
+        deadline.due_date = None
+        if payload.confirmed is None:
+            deadline.confirmed = False
+    elif payload.due_date is not None:
         deadline.due_date = payload.due_date
     if payload.confirmed is not None:
         deadline.confirmed = payload.confirmed
@@ -100,6 +104,19 @@ def update_deadline(
     db.commit()
     db.refresh(deadline)
     return _to_response(deadline, document.title)
+
+
+@router.delete("/{deadline_id}", status_code=204)
+def delete_deadline(
+    deadline_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Response:
+    """Permanently delete a deadline owned by the authenticated user."""
+    deadline, _document = _get_owned_deadline(db, deadline_id, current_user.id)
+    db.delete(deadline)
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.get("/{deadline_id}/ics")

@@ -54,6 +54,7 @@ EXPECTED_ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", "/api/v1/messages/{message_id}/feedback"): "user",
     ("GET", "/api/v1/deadlines"): "user",
     ("PATCH", "/api/v1/deadlines/{deadline_id}"): "user",
+    ("DELETE", "/api/v1/deadlines/{deadline_id}"): "user",
     ("GET", "/api/v1/deadlines/{deadline_id}/ics"): "user",
     ("POST", "/api/v1/drafts"): "user",
     ("POST", "/api/v1/compare"): "user",
